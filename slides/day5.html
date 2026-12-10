@@ -1,0 +1,142 @@
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>Today is theirs: keep your own talking to the opening and the closing. Confirm the running order and the screen sharing first, and check that every participant has pushed a repository you can clone.</p></aside>
+</section>
+
+<section class="slide" data-label="Agenda" id="agenda">
+  <div class="kicker">Capstone</div>
+  <h2>How the day runs</h2>
+  <div class="agenda">
+    <div class="item now"><div><b>The brief, the rubric and the last build</b><small>what the assessor re-runs, then the morning to finish</small></div></div>
+    <div class="item"><div><b>Defences</b><small>eight minutes each, with questions after</small></div></div>
+    <div class="item"><div><b>Review and closing</b><small>the trainer's review, the follow-up task</small></div></div>
+  </div>
+</section>
+
+<section class="slide" data-label="The brief" id="the-brief" data-lo="LO1 LO2 LO3">
+  <div class="kicker">What you build</div>
+  <h2>Qafila's margin mart, from the raw extracts to an Iceberg table</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li><b>Ingest</b> the API and the change feed; supplier history as type 2.</li>
+      <li><b>Model</b> a star at order-line grain, cost as of the order date.</li>
+      <li><b>Test</b> and reconcile with finance's five answers.</li>
+    </ul>
+    <ul class="bullets small">
+      <li><b>Gate</b> each batch with the contract: a broken one changes nothing.</li>
+      <li><b>Store</b> the mart as Iceberg, read by a second engine.</li>
+      <li><b>Govern</b> the fields: register, masking, access tests.</li>
+    </ul>
+  </div>
+  <div class="callout note small mt"><b>Starter:</b> <code>labs/capstone/pipeline.py</code> has the nine steps, each naming the lab it reuses. The first is done.</div>
+  <aside class="notes"><p>Each bullet is one lab they have already done: 2.1 and 2.3 for ingestion, 3.1 and 3.2 for the model, 3.3 for the gate, 3.4 for orchestration, 4.1 for Iceberg, 4.4 for governance. The capstone is the first time the pieces run in one pipeline, in order, on one database. The trainer's reference solution is labs/solutions/capstone_pipeline.py: it runs end to end in about 25 seconds on a laptop and passes 13 tests, 14 with the backfill; do not share it before the defences.</p></aside>
+</section>
+
+<section class="slide" data-label="What the assessor re-runs" id="rerun" data-lo="LO3 LO4">
+  <div class="kicker">Reproducibility</div>
+  <h2>The assessor clones your repository and runs it from nothing</h2>
+  <div class="cols cols-2">
+    <div class="code"><pre><code>git clone &lt;your repository&gt;
+# then the commands of your README; with the starter:
+cd &lt;it&gt;/labs &amp;&amp; uv sync
+uv run python capstone/pipeline.py
+uv run python capstone/pipeline.py --batch broken
+uv run python capstone/pipeline.py --backfill 2026-10</code></pre></div>
+    <table class="t small">
+      <tr><th>Run</th><th>Must show</th></tr>
+      <tr><td>Fixed batch</td><td>row counts and test results equal to your README</td></tr>
+      <tr><td>Broken batch</td><td>the contract's failed checks, and the mart not refreshed</td></tr>
+      <tr><td>Second run</td><td>no new rows from the API</td></tr>
+      <tr><td>Backfill</td><td>one month rebuilt, the others untouched</td></tr>
+    </table>
+  </div>
+  <div class="callout warn small mt"><b>Clone it yourself first,</b> into a new folder. A file only on your laptop fails the run.</div>
+  <aside class="notes"><p>The two most common failures in a clean clone are a path that only exists on the author's laptop and a generated file that was never committed or that should have been generated. Ask them to test the clone before lunch, not after. Compare the row counts the run prints with the table in their README: a mismatch costs reproducibility points even if the mart is right.</p></aside>
+</section>
+
+<section class="slide" data-label="Rubric" id="rubric" data-lo="LO1 LO2 LO3 LO4 LO5 LO6">
+  <div class="kicker">How the repository is scored</div>
+  <h2>The rubric</h2>
+  <div class="bars">
+    <div class="row"><span>Correctness of the mart</span><div class="bar c-teal" style="--w:100%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Ingestion and history</span><div class="bar c-cyan" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Tests and contract</span><div class="bar c-coral" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Orchestration and recovery</span><div class="bar c-purple" style="--w:60%"></div><span class="val">15%</span></div>
+    <div class="row"><span>Table format and governance</span><div class="bar c-amber" style="--w:40%"></div><span class="val">10%</span></div>
+    <div class="row"><span>Reproducibility</span><div class="bar c-teal" style="--w:40%"></div><span class="val">10%</span></div>
+  </div>
+  <div class="callout tip mt"><b>The repository is 60% of your result</b> and needs at least 60% on this rubric. The defence is 20%, the supervised checks 20%. The pass mark is 70% overall.</div>
+  <aside class="notes"><p>Every number in a README must come from a committed run report: a claim without one is a plan, not a result. Full marks on correctness means the five finance answers reconcile within one riyal and the fact has exactly one row per order line. On ingestion, a second run adds nothing and no supplier has overlapping validity ranges. On orchestration, the run log of the broken batch shows the failed checks and that the mart was not rebuilt, and a backfill of the month after the fix. The repository is 60% of the course result and needs at least 60% on this rubric; the defence is 20% and the supervised checks the other 20%; the pass mark is 70%.</p></aside>
+</section>
+
+<section class="slide" data-label="Defence" id="defence-format">
+  <div class="kicker">Format</div>
+  <h2>Eight minutes for each defence</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>3 · One modelling decision</h4><p class="small mb0">What you chose, the alternative, and the number that shows you were right.</p></div>
+    <div class="card c-cyan"><h4>3 · A transformation we pick</h4><p class="small mb0">What it reads, what it writes, and what would break it.</p></div>
+    <div class="card c-coral"><h4>2 · The broken batch</h4><p class="small mb0">The run log: what was caught, what stayed in place.</p></div>
+  </div>
+  <div class="callout note mt"><b>AI-full.</b> Coding agents were allowed. Explaining what they wrote is part of the defence.</div>
+  <aside class="notes"><p>Pick the transformation from their repository before the talk starts, ideally one with a join or a window: the freight allocation and the as-of cost lookup are good choices. If an agent wrote it and the participant cannot say what it reads and writes, note it: authorship is the point of this part. Keep strictly to time; questions come after the eight minutes.</p></aside>
+</section>
+
+<section class="slide order" data-label="Running order" id="running-order">
+  <div class="kicker">Running order</div>
+  <h2>Who defends when</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Participant</th><th>Transformation selected</th></tr>
+    <tr><td>1</td><td><input placeholder="name"></td><td><input placeholder="model or step"></td></tr>
+    <tr><td>2</td><td><input placeholder="name"></td><td><input placeholder="model or step"></td></tr>
+    <tr><td>3</td><td><input placeholder="name"></td><td><input placeholder="model or step"></td></tr>
+    <tr><td>4</td><td><input placeholder="name"></td><td><input placeholder="model or step"></td></tr>
+    <tr><td>5</td><td><input placeholder="name"></td><td><input placeholder="model or step"></td></tr>
+    <tr><td>6</td><td><input placeholder="name"></td><td><input placeholder="model or step"></td></tr>
+    <tr><td>7</td><td><input placeholder="name"></td><td><input placeholder="model or step"></td></tr>
+    <tr><td>8</td><td><input placeholder="name"></td><td><input placeholder="model or step"></td></tr>
+  </table>
+  <aside class="notes"><p>Type the names in at the start; the fields can be edited live and are not saved, so keep the list in your notes too.</p></aside>
+</section>
+
+<section class="slide dark" data-label="Final prep" id="final-prep">
+  <div class="kicker">Before the first defence</div>
+  <h1>Final prep · 20 minutes</h1>
+  <div class="timer" data-minutes="20"></div>
+  <p class="lead">Clone your repository into a new folder and run it twice.</p>
+  <aside class="notes"><p>Press T to start the timer. Breaks are not slides: press B when the room needs one.</p></aside>
+</section>
+
+<section class="slide dark presenting" data-label="Now defending" id="now-presenting">
+  <div class="kicker center">Now defending</div>
+  <div class="center"><input placeholder="Participant · transformation"></div>
+  <div class="timers mt">
+    <div><h3>Defence</h3><div class="timer" data-minutes="8"></div></div>
+  </div>
+  <aside class="notes"><p>Type the participant's name and press T to start the timer. Reuse this slide for every participant.</p></aside>
+</section>
+
+<section class="slide" data-label="Review" id="review">
+  <div class="kicker">Trainer review</div>
+  <h2>What the defences showed</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several marts got right.</p></div>
+    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most would fix next.</p></div>
+    <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
+  </div>
+  <aside class="notes"><p>Fill these in from your scoring notes during the last break. Name repositories for strengths; keep gaps anonymous. Gaps worth checking for: freight joined at line grain again, costs from the current price instead of the price on the order date, and a governance step that masks the mart but leaves the raw customer table readable.</p></aside>
+</section>
+
+<section class="slide" data-label="What next" id="what-next">
+  <div class="kicker">What next</div>
+  <h2>The follow-up task, and the AE Associate badge</h2>
+  <ul class="bullets">
+    <li><b>Follow-up task.</b> Within four weeks, put one contract gate in front of a feed at work and report what it caught.</li>
+    <li><b>Keep the repository.</b> It is the evidence the AE Associate badge looks at.</li>
+  </ul>
+  <aside class="notes"><p>The catalog names a tracked follow-up task for this format; confirm its exact wording and deadline with the programme office before the cohort, then replace the first bullet if it differs.</p></aside>
+</section>
+
+<section class="slide dark" data-label="Thank you" id="thanks">
+  <div class="kicker">SDAIA Academy</div>
+  <h1>Thank you</h1>
+  <p class="lead">Modern Data Engineering</p>
+</section>

@@ -1,0 +1,398 @@
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>The last teaching day. The pipeline exists; today is about where its output lives (LO5, an open table two engines read), when scale needs more machines (measured, not assumed), events that do not wait for the batch, and the people in the data (LO6). Tomorrow is the capstone: remind the room to bring yesterday's labs/models and the contract.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda">
+  <aside class="notes"><p>Lab 4.1 downloads DuckDB's iceberg extension on first use: if the room's network blocks it, Lab 4.1 still runs its PyIceberg half and the trainer shows the DuckDB half.</p></aside>
+</section>
+
+<section class="slide" id="review-day-3" data-lo="LO4">
+  <div class="kicker">Review of Day 3</div>
+  <h2>The run that half failed</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">Last night the supplier API timed out twice and then answered, and the contract check failed on the November batch. What should the run log show?</p>
+    <div class="opts">
+      <div class="opt" data-why="Treats the retried timeout as the failure; it succeeded on the third attempt">The supplier load failed; nothing else ran</div>
+      <div class="opt" data-why="Lets the mart refresh past a failed blocking check">Everything refreshed, with two warnings</div>
+      <div class="opt" data-ok>The load succeeded after retries; the check failed; the prices and the mart were not refreshed</div>
+      <div class="opt" data-why="Retries a data failure that a second read cannot fix">The check was retried three times and then skipped</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Retries absorb the transport's failure; the blocking check stops everything downstream of the broken batch. The log must say both, and what stayed in place.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. That sentence is the evidence of LO4 in the capstone's README.</p></aside>
+</section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+
+<section class="slide" data-label="Why a format" id="why-table-format" data-lo="LO5">
+  <div class="kicker">Open table formats</div>
+  <h2>A folder of Parquet files is not a table</h2>
+  <table class="t small">
+    <tr><th>A table needs</th><th>Files alone</th><th>A table format adds</th></tr>
+    <tr><td>Atomic writes</td><td>a reader can see half a write</td><td>a new snapshot appears in one commit</td></tr>
+    <tr><td>A schema that changes</td><td>old files disagree with new</td><td>columns tracked by id</td></tr>
+    <tr><td>Partitions</td><td>folder names, filter by hand</td><td>a partition spec, hidden from queries</td></tr>
+    <tr><td>History</td><td>overwritten</td><td>snapshots you can query by id</td></tr>
+  </table>
+  <aside class="notes"><p>Apache Iceberg is the course's example (PyIceberg 0.12 ran here); Delta Lake and Apache Hudi solve the same problems. Day 1's lakehouse slide promised this: open files that several engines read as tables.</p></aside>
+</section>
+
+<section class="slide" data-label="Three layers" id="iceberg-metadata-layers" data-lo="LO5">
+  <div class="kicker">Lab 4.1 · step 2</div>
+  <h2>Catalogue, metadata, manifests, data files: a reader walks down</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Catalogue</b>points to the current metadata file</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>metadata.json</b>schema, partition spec, snapshots</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Manifests</b>data files with column statistics</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Parquet</b>one file per month here</div>
+  </div>
+  <p class="small mt">The lab's catalogue is a SQLite file; in production a REST catalogue (Polaris, Nessie, Glue and others) holds the pointer.</p>
+  <aside class="notes"><p>Walk the folder live: metadata/ holds three metadata files after two appends (each commit writes a new one), the manifest list, the manifests; data/ holds one folder per order_month. A commit is one atomic swap of the catalogue's pointer.</p></aside>
+</section>
+
+<section class="slide" data-label="Hidden partitions" id="hidden-partitioning" data-lo="LO5">
+  <div class="kicker">Lab 4.1 · step 1</div>
+  <h2>Partition by month of the order date; filter on the date</h2>
+  <pre class="code s" data-file="PyIceberg"><code class="language-python">table = catalog.create_table("mart.margin_lines", schema=lines.schema)
+with table.update_spec() as spec:
+    spec.add_field("order_date", MonthTransform(), "order_month")
+table.append(august_and_september)          # 11,590 lines, 2 files</code></pre>
+  <p class="small">A query on <code>order_date</code> prunes months without naming a partition column: the fix for Day 1's checkpoint about the filter that read every folder.</p>
+  <aside class="notes"><p>Hidden partitioning: the table knows how order_month derives from order_date, so readers never need to. Changing the spec later (month to day) affects new data only, with no rewrite.</p></aside>
+</section>
+
+<section class="slide" data-label="Evolution" id="schema-evolution-ids" data-lo="LO5">
+  <div class="kicker">Lab 4.1 · step 3</div>
+  <h2>Add freight in October: a metadata change, not a rewrite</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>The new column gets the next id (14); August's files have no column 14 and read it as null.</li>
+      <li>The lab checks that every data file of the first snapshot is still there, unchanged.</li>
+      <li>A rename changes the name, not the id: old files keep reading correctly.</li>
+    </ul>
+    <div class="card c-teal flat"><h4>Two snapshots</h4><p class="small mb0">The first: August and September. The current: three months with freight.</p></div>
+  </div>
+  <aside class="notes"><p>Contrast with a folder of Parquet: a renamed column makes old files look like they lack it; engines differ in how they reconcile. Ids end the guessing.</p></aside>
+</section>
+
+<section class="slide" data-label="Two engines" id="two-engines-same-answer" data-lo="LO5">
+  <div class="kicker">Lab 4.1 · step 4</div>
+  <h2>PyIceberg and DuckDB give identical answers at both snapshots</h2>
+  <table class="t small">
+    <tr><th>Margin (SAR)</th><th>PyIceberg</th><th>DuckDB</th></tr>
+    <tr><td>Current, 2026-10</td><td>4,985,707.94</td><td>4,985,707.94</td></tr>
+    <tr><td>Current, 2026-08</td><td>5,413,127.73</td><td>5,413,127.73</td></tr>
+    <tr><td>First snapshot</td><td>2 months, no October</td><td>2 months, no October</td></tr>
+  </table>
+  <pre class="code s" data-file="DuckDB"><code class="language-sql">SELECT … FROM iceberg_scan('…/metadata/00002-….metadata.json',
+                           snapshot_from_id = 8043377048285445159)</code></pre>
+  <aside class="notes"><p>This is LO5's evidence: identical results from two engines and a query against an earlier snapshot. Both read the same files; nothing was exported. The snapshot id differs on every run; read it from table.inspect.snapshots().</p></aside>
+</section>
+
+<section class="slide" data-label="Maintenance" id="deletes-compaction-expiry" data-lo="LO5 LO6">
+  <div class="kicker">Deletes and maintenance</div>
+  <h2>A deleted row stays in its file until maintenance removes it</h2>
+  <table class="t small">
+    <tr><th>Operation</th><th>What it writes</th><th>What it leaves behind</th></tr>
+    <tr><td>Delete or update a row</td><td>a rewritten data file, or a <b>deletion vector</b> marking the row's position</td><td>the old file, still read by earlier snapshots</td></tr>
+    <tr><td>Many small appends</td><td>many small data files</td><td>slow scans: Day 1's small-files problem</td></tr>
+    <tr><td><b>Compaction</b></td><td>fewer, larger files with the deletes applied</td><td>the replaced files, until they expire</td></tr>
+    <tr><td>Expire snapshots</td><td>shorter history</td><td>nothing: files no snapshot needs are deleted</td></tr>
+  </table>
+  <p class="small mt">Maintenance is scheduled like any other asset. Until it runs, "deleted" means "hidden from the current snapshot".</p>
+  <aside class="notes"><p>Two ways to delete a row. Copy-on-write rewrites the whole data file without the row. Merge-on-read leaves the file and records which rows are gone: position delete files in version 2 of the Iceberg specification, deletion vectors (one bitmap per data file) in version 3; Delta Lake has deletion vectors too. Compaction rewrites small files into larger ones and applies the pending deletes. The stretch of Lab 4.1 expires a snapshot. Keep this slide in mind for Session 4: an erasure request is only finished after the delete, the compaction and the expiry. Source: iceberg.apache.org/spec.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-1" data-lo="LO5">
+  <div class="kicker">Checkpoint</div>
+  <h2>The rename</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">An analyst renames <code>cost</code> to <code>unit_cost</code> in the Iceberg margin table. What happens to the Parquet files written in August?</p>
+    <div class="opts">
+      <div class="opt" data-why="Assumes a schema change rewrites data, as an ALTER on some databases does">They are rewritten with the new name</div>
+      <div class="opt" data-ok>Nothing: they are read by column id under the new name</div>
+      <div class="opt" data-why="Matches columns by name, which is what table formats avoid">They read the column as null from now on</div>
+      <div class="opt" data-why="Confuses the schema with the snapshot: renames do not expire history">They are dropped with the old snapshots</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Iceberg tracks each column by an id stored in the data files' metadata. A rename changes the name attached to the id, so no file changes.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Contrast with Lab 3.3's renamed column in a feed: there the producer's files had no ids, so the contract had to catch it.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-1" data-auto="lab" data-lab="4.1">
+  <aside class="notes"><p>On Windows, the warehouse path must be a plain path, not a file URI: the lab does this. If DuckDB cannot download the iceberg extension, run the PyIceberg half and show the DuckDB half from the trainer's machine. The stretch expires a snapshot; deleting orphan files is a separate step that the lab only mentions.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+
+<section class="slide" data-label="Concepts" id="partitions-shuffles-stages" data-lo="LO4">
+  <div class="kicker">Distributed processing</div>
+  <h2>Partitions, shuffles and stages</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Partitions</h4><p class="small mb0">The data split into pieces that workers process in parallel.</p></div>
+    <div class="card c-coral"><h4>Shuffle</h4><p class="small mb0">Rows move between workers so equal keys meet: for joins and group-bys. The expensive step.</p></div>
+    <div class="card c-purple"><h4>Stages</h4><p class="small mb0">The work between two shuffles; a stage ends where data must move.</p></div>
+  </div>
+  <aside class="notes"><p>Apache Spark is the production example (Spark 4 at the time of writing; it needs a Java runtime, which is why the lab uses Dask). Ray Data and Daft are others. The vocabulary transfers: partitions, shuffles, stages, broadcast joins.</p></aside>
+</section>
+
+<section class="slide" data-label="Broadcast" id="broadcast-join" data-lo="LO4">
+  <div class="kicker">Lab 4.2 · step 3</div>
+  <h2>A small table is broadcast, so the join needs no shuffle</h2>
+  <pre class="code s" data-file="Dask's optimised plan"><code>Sum(TreeReduce)
+  Sum(GroupByChunk)
+    Filter: valid_from &lt;= order_date &lt;= valid_to
+      BlockwiseMerge: on product_id
+        FromPandas  npartitions=8   (the lines)
+        FromPandas  npartitions=1   (102 prices)</code></pre>
+  <p class="small">Each partition of lines meets the whole price list where it is; the month sums combine in a tree.</p>
+  <aside class="notes"><p>BlockwiseMerge is Dask's broadcast join. Two large tables would force a hash shuffle: every row crosses to the worker that owns its key. Ask: which Qafila join would shuffle? Lines to shipments, if both were large.</p></aside>
+</section>
+
+<section class="slide" data-label="Measured" id="one-node-wins" data-lo="LO4">
+  <div class="kicker">Lab 4.2 · full run</div>
+  <h2>At a million lines, one node is 160 times faster and uses a 27th of the memory</h2>
+  <table class="t">
+    <tr><th>Lines</th><th>DuckDB, one node</th><th>Dask, local cluster</th></tr>
+    <tr><td>176,650</td><td>0.13 s</td><td>5.8 s</td></tr>
+    <tr><td>1,059,900</td><td>0.16 s, 9 MB</td><td>26.7 s, 243 MB</td></tr>
+    <tr><td>4,239,600</td><td>0.51 s</td><td>95.8 s</td></tr>
+  </table>
+  <p class="small">The cluster never caught up on a 32 GB laptop. Same answer from both, to the riyal.</p>
+  <aside class="notes"><p>Numbers from the course's full run (peak memory is this process's resident memory above its start). Be fair to Dask: its local cluster here runs threads in one process, so it pays the scheduling overhead without the benefit of more machines. The point is the method: measure on your data before choosing.</p></aside>
+</section>
+
+<section class="slide" data-label="When" id="when-a-cluster" data-lo="LO4">
+  <div class="kicker">The decision</div>
+  <h2>Choose a cluster when one machine cannot hold the work, not before</h2>
+  <ul class="bullets">
+    <li>The data, with the working space of the query, no longer fits one machine's memory and disk.</li>
+    <li>A deadline that one machine cannot meet, shown by a measurement.</li>
+    <li>Many independent jobs at once, where the cluster is shared.</li>
+  </ul>
+  <div class="callout warn small"><b>Qafila:</b> three months of lines are a few megabytes. Ten years would be under a gigabyte. One node.</div>
+  <aside class="notes"><p>The size estimate: 17,665 lines a quarter; even a hundred times Qafila's volume fits a laptop. Ask the room to estimate their own largest table before Lab 4.2, then compare with the measurement.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-2" data-lo="LO4">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which engine?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">Your largest table is 3 GB of order lines and your laptop has 16 GB of memory. A colleague proposes a Spark cluster for the nightly margin. What do you answer?</p>
+    <div class="opts">
+      <div class="opt" data-why="Chooses by habit: the data fits one machine several times over">Yes: Spark is the standard for data engineering</div>
+      <div class="opt" data-why="Assumes memory is the only limit; the measurement decides, not a rule of thumb">Yes, once the table passes 4 GB</div>
+      <div class="opt" data-why="Avoids the decision; the nightly job runs today and needs an engine">Wait until finance complains about speed</div>
+      <div class="opt" data-ok>One node, and measure again when the data grows</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> 3 GB fits in memory with room for the query. A single engine has no shuffle and no scheduling. The measurement, repeated as data grows, tells you when that changes.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Lab 4.2's stretch is the way to find the crossover on your own machine.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-2" data-auto="lab" data-lab="4.2">
+  <aside class="notes"><p>Quick mode keeps the sizes small; the full run takes about two minutes. The cluster uses threads in the notebook's process (processes=False) so it runs on Windows and Colab without spawning issues; say so when someone asks why it is not faster.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+
+<section class="slide" data-label="The log" id="log-offsets-groups" data-lo="LO4">
+  <div class="kicker">Streaming fundamentals</div>
+  <h2>A log, offsets and consumer groups</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>Producers append events; each gets the next <b>offset</b>.</li>
+      <li>A consumer group commits the offset it will read next, so a restart resumes there.</li>
+      <li>Several groups read the same log independently: operations and finance each have their own position.</li>
+    </ul>
+    <div class="card c-navy flat"><h4>Lab 4.3</h4><p class="small mb0">2,312 shipment events, one partition, read in batches of 100, committed after each batch.</p></div>
+  </div>
+  <aside class="notes"><p>Apache Kafka is the production example; Redpanda and the cloud services speak its protocol. The lab's Q.Log is one partition of such a broker, written as a file so it runs anywhere. Partitions in a real topic give ordering per key, not across the topic.</p></aside>
+</section>
+
+<section class="slide" data-label="At least once" id="at-least-once" data-lo="LO4">
+  <div class="kicker">Lab 4.3 · step 2</div>
+  <h2>A crash before the commit replays the batch: count by key, not by event</h2>
+  <div class="cols cols-2">
+    <div class="stat center"><div class="big">747</div><div class="lbl">deliveries, counting events</div></div>
+    <div class="stat center"><div class="big">709</div><div class="lbl">deliveries, by shipment id</div></div>
+  </div>
+  <p class="small mt">The consumer crashed at offset 1,049 with its last commit at 1,000, and the carriers sent 55 events twice. Keyed by shipment, the replay changes nothing.</p>
+  <aside class="notes"><p>Exactly-once in the strict sense needs transactions between the log and the sink; most pipelines get the same result with at-least-once delivery and idempotent writes, as Day 2's loads did. Ask which Day 2 lab this repeats: 2.1 and 2.3.</p></aside>
+</section>
+
+<section class="slide" data-label="Two clocks" id="event-time-watermark" data-lo="LO4">
+  <div class="kicker">Event time</div>
+  <h2>Window by when it happened; close the window when the watermark passes</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Event time</b>delivered on 21 October</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Watermark</b>latest event time minus allowed lateness</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Window closes</b>21 October emitted</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Late event</b>dropped and logged</div>
+  </div>
+  <aside class="notes"><p>Arrival time would put a late delivery on the wrong day. Engines that implement watermarks: Apache Flink, Spark Structured Streaming, Kafka Streams, and streaming databases. The lab writes the logic in thirty lines so the idea is visible.</p></aside>
+</section>
+
+<section class="slide" data-label="Trade-off" id="watermark-tradeoff" data-lo="LO4">
+  <div class="kicker">Lab 4.3 · step 4 and stretch</div>
+  <h2>A longer watermark answers later and drops less</h2>
+  <div class="bars">
+    <div class="row"><span>1 hour</span><div class="bar c-coral" style="--w:100%"></div><span class="val">22 dropped</span></div>
+    <div class="row"><span>1 day</span><div class="bar c-amber" style="--w:41%"></div><span class="val">9 dropped</span></div>
+    <div class="row"><span>3 days</span><div class="bar c-teal" style="--w:1%"></div><span class="val">0 dropped</span></div>
+  </div>
+  <p class="small">Every delivery the stream misses is a late event the watermark dropped; the daily batch recount (709 deliveries) repairs it.</p>
+  <aside class="notes"><p>Reconciliation is the habit: the stream gives operations a fast number, the batch gives finance the final one, and the difference is reported, never hidden. A 3-day watermark would emit each day three days late: no faster than the batch.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-3" data-lo="LO4">
+  <div class="kicker">Checkpoint</div>
+  <h2>One hour or one day?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">Operations wants yesterday's deliveries on the screen each morning; finance closes the month from the batch. Which watermark fits operations?</p>
+    <div class="opts">
+      <div class="opt" data-ok>Short, with the late events logged and the batch reconciling</div>
+      <div class="opt" data-why="Waits for completeness that finance's batch already provides">Three days, so nothing is ever dropped</div>
+      <div class="opt" data-why="Uses arrival time, which puts late deliveries on the wrong day">No watermark: count events as they arrive</div>
+      <div class="opt" data-why="Discards the stream's purpose; the batch is a day behind operations">Replace the stream with the nightly batch</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Operations values speed and accepts a small, known shortfall. Finance's completeness comes from the batch, and the reconciliation keeps the two honest.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. The trade-off is the point of the outcome: speed against completeness, chosen per consumer.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-3" data-auto="lab" data-lab="4.3">
+  <aside class="notes"><p>The crash in step 2 is deliberate: the cell prints it and continues. A common bug in step 3: counting duplicates of an already counted delivery as late; the lab's check catches it (late must equal what is missing).</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+
+<section class="slide" data-label="Four levels" id="national-classification-levels" data-lo="LO6">
+  <div class="kicker">National Data Classification Policy</div>
+  <h2>Four levels, by the impact of unauthorised disclosure</h2>
+  <table class="t small">
+    <tr><th>Level</th><th>Impact</th><th>Examples the policy gives</th></tr>
+    <tr><td>Top Secret</td><td>high</td><td>national security, critical infrastructure keys</td></tr>
+    <tr><td>Secret</td><td>medium</td><td>vital installations, major financial loss</td></tr>
+    <tr><td>Restricted (older texts: Confidential)</td><td>low</td><td>personally identifiable information, bank accounts, supplier contracts and quotations</td></tr>
+    <tr><td>Public</td><td>none</td><td>public announcements, contact persons at organisations</td></tr>
+  </table>
+  <aside class="notes"><p>Issued by the National Data Management Office (part of SDAIA). Restricted is the level that older texts and many internal templates still call Confidential: say so, because participants will meet both words for the same level. It has three sub-levels (A, B, C) by how widely the impact spreads. Principles worth quoting: highest level of protection for a mixed dataset, need to know, least privilege. Sources: sdaia.gov.sa Data Classification Policy; Personal Data Protection Law.</p></aside>
+</section>
+
+<section class="slide" data-label="Register" id="classification-register" data-lo="LO6">
+  <div class="kicker">Lab 4.4 · step 1</div>
+  <h2>Twenty fields: twelve Restricted, eight Public, four personal</h2>
+  <table class="t small">
+    <tr><th>Field</th><th>Level</th><th>Personal</th></tr>
+    <tr><td>customers.mobile, email, contact_name</td><td>Restricted</td><td>yes</td></tr>
+    <tr><td>suppliers.contact_name</td><td>Restricted</td><td>yes</td></tr>
+    <tr><td>suppliers.iban, contract_ref, payment_terms_days</td><td>Restricted</td><td>no</td></tr>
+    <tr><td>suppliers.contact_email (sales@…)</td><td>Public</td><td>no</td></tr>
+    <tr><td>customers.city, customer_type</td><td>Public</td><td>no</td></tr>
+  </table>
+  <aside class="notes"><p>The supplier's sales address is the policy's own Public example, a contact point of an organisation; the person behind it is Restricted. Expect disagreement on customer_id and cr_number: accept any level with a reason, except Public for a personal field. The register is evidence for LO6.</p></aside>
+</section>
+
+<section class="slide" data-label="Minimise" id="minimise-then-mask" data-lo="LO6">
+  <div class="kicker">Lab 4.4 · steps 2 and 3</div>
+  <h2>Drop what the report does not need; mask what a role needs in part</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Minimise</h4><p class="small mb0">The mart keeps customer_id, type and city. Seven customer fields never reach it.</p></div>
+    <div class="card c-cyan"><h4>Mask for the analyst</h4><p class="small mb0"><code>C. C.</code> · <code>+966*******86</code> · <code>***@riyadh-shop.example</code></p></div>
+  </div>
+  <p class="small mt">The Personal Data Protection Law asks for personal data to be limited to what the purpose needs. A field that is not there needs no mask and no test.</p>
+  <aside class="notes"><p>The margin analyst needs city and type for question 5, not phone numbers. DuckDB has no grants, so the lab gives each role its own database file; in a warehouse the same design is a schema per role with GRANT SELECT, or row and column policies.</p></aside>
+</section>
+
+<section class="slide" data-label="Access tests" id="access-tests" data-lo="LO6">
+  <div class="kicker">Lab 4.4 · step 4</div>
+  <h2>Test the rules as code, on every build</h2>
+  <table class="t small">
+    <tr><th>Test on the analyst's connection</th><th>Result</th></tr>
+    <tr><td>The raw customer table cannot be read</td><td>pass</td></tr>
+    <tr><td>No value looks like a full Saudi mobile number</td><td>pass</td></tr>
+    <tr><td>No value is a full e-mail address</td><td>pass</td></tr>
+    <tr><td>Margin by city still matches finance's question 5</td><td>pass</td></tr>
+  </table>
+  <p class="small">The same tests fail on the finance controller's connection, as they should.</p>
+  <aside class="notes"><p>The fourth test matters as much as the first three: governance that breaks the analysis gets switched off. The capstone's README lists the register and these tests.</p></aside>
+</section>
+
+<section class="slide" data-label="Erasure" id="erasure-reaches-history" data-lo="LO6">
+  <div class="kicker">The erased customer</div>
+  <h2>Erasure must reach every copy, not only the current table</h2>
+  <ul class="bullets">
+    <li>C-1187's row is gone from the customer table; 13 orders stay with the unknown member.</li>
+    <li>Last quarter's customer snapshot still holds the contact name, mobile and e-mail.</li>
+    <li>Table formats keep old snapshots: expire them, and delete the files they leave.</li>
+  </ul>
+  <aside class="notes"><p>From the stretch of Lab 4.4. The orders stay because they are Qafila's own business records; nothing in them identifies the person once the customer row is gone. Ask the room to list every place their own pipeline copies a customer row: raw files, staging, snapshots, backups, exports.</p></aside>
+</section>
+
+<section class="slide" data-label="NDMO controls" id="ndmo-quality-architecture" data-lo="LO6 LO4">
+  <div class="kicker">NDMO Data Management and Personal Data Protection Standards</div>
+  <h2>The pipeline already writes the evidence a quality and architecture audit asks for</h2>
+  <table class="t small">
+    <tr><th>Area of control</th><th>What an auditor asks</th><th>Evidence from this week</th></tr>
+    <tr><td rowspan="2">Data quality</td><td>Which rules, and who owns them?</td><td>the contract and its owner (Lab 3.3)</td></tr>
+    <tr><td>What happened when a rule failed?</td><td>the run log of the blocked batch (Lab 3.4)</td></tr>
+    <tr><td rowspan="2">Architecture and modelling</td><td>Where is the model, and who changed it?</td><td>the star and the models in git (Labs 3.1, 3.2)</td></tr>
+    <tr><td>Where did this number come from?</td><td>lineage events per run (Lab 3.4)</td></tr>
+    <tr><td>Personal data</td><td>Who may read each field?</td><td>the register and access tests (Lab 4.4)</td></tr>
+  </table>
+  <aside class="notes"><p>The questions in the middle column are this course's wording, not quotations. Before the cohort, open the Standards (National Data Management Office, on SDAIA's regulations and policies page) and write the numbers of the quality and architecture controls your participants' entities report against beside each row; ask the room which of them their entity was last assessed on. The point for an engineer: compliance evidence is cheapest when the pipeline writes it on every run, and most expensive when someone collects it by hand before an audit.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-4" data-lo="LO6">
+  <div class="kicker">Checkpoint</div>
+  <h2>Still in last month's snapshot</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">A customer asked to be erased. The row is gone from today's table, but last month's Iceberg snapshot still holds the contact data. What removes it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Masks the view while the data stays readable through time travel">A masked view on the current table</div>
+      <div class="opt" data-why="Moves the data to a less used place without removing it">Moving the snapshot to cheaper storage</div>
+      <div class="opt" data-ok>Expire the snapshots that hold it and delete their files</div>
+      <div class="opt" data-why="Classifies without acting; a label does not erase anything">Reclassifying the old snapshot as Restricted</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Time travel keeps every snapshot readable. Only expiring them, and deleting the files no snapshot references, removes the data.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Record the erasure: what was removed, where, when, by whom.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-4" data-auto="lab" data-lab="4.4">
+  <aside class="notes"><p>All personal data in the course is synthetic and the e-mail domains end in .example. Step 1 produces the best discussions: collect two disagreements with the key and their reasons. The masking regex for names uses \w, which also matches Arabic letters.</p></aside>
+</section>
+
+<section class="slide" data-label="Recap" id="day-4-recap" data-lo="LO5 LO6">
+  <div class="kicker">Day 4</div>
+  <h2>Three things to keep from today</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Open tables</h4><p class="small mb0">Snapshots, ids, hidden partitions: two engines, one answer, any point in time.</p></div>
+    <div class="card c-cyan"><h4>Measure before you scale</h4><p class="small mb0">One node until a measurement says otherwise; know your shuffles.</p></div>
+    <div class="card c-coral"><h4>People in the data</h4><p class="small mb0">Classify every field, minimise, mask per role, test access, erase every copy.</p></div>
+  </div>
+  <aside class="notes"><p>Distributed processing and streaming both served LO4 today: an engine chosen by measurement, and consumers that survive a crash and a late event, are part of a pipeline that fails safely. Idempotent consumers are the same discipline as Day 2's loads.</p></aside>
+</section>
+
+<section class="slide dark" data-label="Tomorrow" id="tomorrow-capstone">
+  <div class="kicker">Day 5 · Capstone</div>
+  <h2>Tomorrow you build Qafila's margin mart from raw sources to an Iceberg table</h2>
+  <ul class="bullets">
+    <li>Start from <code>labs/capstone/</code>: the starter, the contract, the reference models</li>
+    <li>The assessor re-runs your pipeline from a clean checkout</li>
+    <li>An eight-minute defence of one modelling decision</li>
+  </ul>
+  <p class="small">Before tomorrow: create an empty public GitHub repository for your submission and read <code>labs/capstone/README.md</code>.</p>
+  <aside class="notes"><p>Ask each participant to choose tonight the modelling decision they will defend: the grain, the freight allocation, the type 2 supplier, the unknown member, or the partitioning.</p></aside>
+</section>

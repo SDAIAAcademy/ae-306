@@ -1,0 +1,241 @@
+customer_id,name,customer_type,city,contact_name,mobile,email,cr_number,credit_limit_sar,created_at
+C-1001,Lulu Grocery 1,shop,Riyadh,Contact CT077,+966597144986,contact.c-1001@riyadh-shop.example,1010842292,250000,2025-11-19
+C-1002,Al Rawdah Kitchen 2,restaurant,Riyadh,Contact CT022,+966509925388,contact.c-1002@riyadh-shop.example,1010883134,100000,2024-10-15
+C-1003,Sanabel Store 3,shop,Dammam,Contact CT021,+966506807440,contact.c-1003@dammam-shop.example,2050640947,100000,2026-06-09
+C-1004,Najmat Store 4,shop,Jeddah,Contact CT092,+966501114728,contact.c-1004@jeddah-shop.example,4030517580,100000,2025-06-14
+C-1005,Lulu Mini Market 5,shop,Dammam,Contact CT019,+966518686779,contact.c-1005@dammam-shop.example,2050286843,100000,2025-08-14
+C-1006,Al Hamra Catering 6,caterer,Jeddah,Contact CT155,+966599995185,contact.c-1006@jeddah-shop.example,4030951567,100000,2025-06-05
+C-1007,Al Bustan Mini Market 7,shop,Jeddah,Contact CT088,+966566657426,contact.c-1007@jeddah-shop.example,4030235384,20000,2024-05-05
+C-1008,Al Rawdah Kitchen 8,restaurant,Jeddah,Contact CT094,+966528353301,contact.c-1008@jeddah-shop.example,4030083106,100000,2024-12-11
+C-1009,Al Manar Restaurant 9,restaurant,Riyadh,Contact CT137,+966553985927,contact.c-1009@riyadh-shop.example,1010125815,20000,2024-10-09
+C-1010,Al Faisaliah Grill 10,restaurant,Jeddah,Contact CT002,+966593839960,contact.c-1010@jeddah-shop.example,4030893658,250000,2026-04-12
+C-1011,Al Safa Store 11,shop,Dammam,Contact CT103,+966546635015,contact.c-1011@dammam-shop.example,2050915241,250000,2025-08-04
+C-1012,Taiba Kitchen 12,restaurant,Jeddah,Contact CT128,+966512515676,contact.c-1012@jeddah-shop.example,4030477087,20000,2024-10-25
+C-1013,Durrat Grocery 13,shop,Riyadh,Contact CT044,+966562435038,contact.c-1013@riyadh-shop.example,1010074341,100000,2025-01-16
+C-1014,Rimal Events Kitchen 14,caterer,Riyadh,Contact CT033,+966574177978,contact.c-1014@riyadh-shop.example,1010690104,20000,2024-01-03
+C-1015,Al Bustan Store 15,shop,Riyadh,Contact CT104,+966534451542,contact.c-1015@riyadh-shop.example,1010572121,20000,2025-03-26
+C-1016,Taiba Restaurant 16,restaurant,Dammam,Contact CT172,+966569513586,contact.c-1016@dammam-shop.example,2050662865,50000,2026-05-15
+C-1017,Al Shati Kitchen 17,restaurant,Riyadh,Contact CT078,+966599058196,contact.c-1017@riyadh-shop.example,1010462010,250000,2025-05-30
+C-1018,Sanabel Grocery 18,shop,Riyadh,Contact CT093,+966505796254,contact.c-1018@riyadh-shop.example,1010729734,50000,2026-05-08
+C-1019,Durrat Kitchen 19,restaurant,Jeddah,Contact CT115,+966574645341,contact.c-1019@jeddah-shop.example,4030783360,20000,2025-05-02
+C-1020,Durrat Store 20,shop,Jeddah,Contact CT007,+966527070122,contact.c-1020@jeddah-shop.example,4030987473,20000,2025-07-11
+C-1021,Al Safa Hotel 21,hotel,Jeddah,Contact CT100,+966577824491,contact.c-1021@jeddah-shop.example,4030082567,50000,2026-05-06
+C-1022,Al Faisaliah Grill 22,restaurant,Jeddah,Contact CT066,+966506826893,contact.c-1022@jeddah-shop.example,4030012650,50000,2026-03-01
+C-1023,Al Waha Corner Hotel 23,hotel,Jeddah,Contact CT094,+966537218969,contact.c-1023@jeddah-shop.example,4030019569,100000,2024-06-12
+C-1024,Rimal Mini Market 24,shop,Jeddah,Contact CT033,+966569028771,contact.c-1024@jeddah-shop.example,4030099089,50000,2024-02-03
+C-1025,Rimal Mini Market 25,shop,Jeddah,Contact CT159,+966537552119,contact.c-1025@jeddah-shop.example,4030202377,20000,2024-09-18
+C-1026,Al Bustan Events Kitchen 26,caterer,Dammam,Contact CT104,+966588345437,contact.c-1026@dammam-shop.example,2050492764,50000,2026-05-02
+C-1027,Al Shati Store 27,shop,Jeddah,Contact CT082,+966509391519,contact.c-1027@jeddah-shop.example,4030245275,250000,2025-06-04
+C-1028,Al Andalus Catering 28,caterer,Dammam,Contact CT108,+966506357378,contact.c-1028@dammam-shop.example,2050454195,50000,2025-08-12
+C-1029,Durrat Kitchen 29,restaurant,Jeddah,Contact CT131,+966539190564,contact.c-1029@jeddah-shop.example,4030009162,20000,2025-08-12
+C-1030,Rimal Suites 30,hotel,Dammam,Contact CT058,+966528306301,contact.c-1030@dammam-shop.example,2050342545,100000,2026-05-01
+C-1031,Al Manar Grocery 31,shop,Jeddah,Contact CT148,+966529715370,contact.c-1031@jeddah-shop.example,4030037628,20000,2025-10-25
+C-1032,Rimal Grill 32,restaurant,Riyadh,Contact CT091,+966578746276,contact.c-1032@riyadh-shop.example,1010361800,50000,2024-07-14
+C-1033,Sanabel Catering 33,caterer,Riyadh,Contact CT094,+966598612168,contact.c-1033@riyadh-shop.example,1010593932,250000,2025-10-18
+C-1034,Al Noor Suites 34,hotel,Riyadh,Contact CT152,+966522017848,contact.c-1034@riyadh-shop.example,1010113300,100000,2025-11-15
+C-1035,Durrat Catering 35,caterer,Riyadh,Contact CT130,+966537635924,contact.c-1035@riyadh-shop.example,1010270874,20000,2024-10-03
+C-1036,Najmat Kitchen 36,restaurant,Riyadh,Contact CT159,+966593192735,contact.c-1036@riyadh-shop.example,1010187788,20000,2024-08-22
+C-1037,Al Noor Store 37,shop,Jeddah,Contact CT097,+966532722556,contact.c-1037@jeddah-shop.example,4030347392,250000,2024-05-26
+C-1038,Najmat Grocery 1,shop,Dammam,Contact CT175,+966585761190,contact.c-1038@dammam-shop.example,2050750367,250000,2025-04-12
+C-1039,Al Andalus Events Kitchen 2,caterer,Riyadh,Contact CT185,+966526911568,contact.c-1039@riyadh-shop.example,1010821917,20000,2025-06-13
+C-1040,Al Faisaliah Events Kitchen 3,caterer,Jeddah,Contact CT160,+966595809398,contact.c-1040@jeddah-shop.example,4030963048,50000,2025-09-29
+C-1041,Al Manar Grill 4,restaurant,Riyadh,Contact CT087,+966556567347,contact.c-1041@riyadh-shop.example,1010977763,100000,2025-01-23
+C-1042,Al Shati Store 5,shop,Jeddah,Contact CT075,+966508684557,contact.c-1042@jeddah-shop.example,4030291437,100000,2025-03-21
+C-1043,Sanabel Grocery 6,shop,Jeddah,Contact CT105,+966514484090,contact.c-1043@jeddah-shop.example,4030894783,20000,2025-08-17
+C-1044,Al Manar Mini Market 7,shop,Dammam,Contact CT177,+966581990578,contact.c-1044@dammam-shop.example,2050081320,50000,2025-06-27
+C-1045,Al Bustan Store 8,shop,Dammam,Contact CT120,+966524266438,contact.c-1045@dammam-shop.example,2050359951,20000,2024-10-01
+C-1046,Sanabel Suites 9,hotel,Jeddah,Contact CT179,+966566604429,contact.c-1046@jeddah-shop.example,4030376155,50000,2024-06-04
+C-1047,Al Rawdah Catering 10,caterer,Dammam,Contact CT107,+966534480417,contact.c-1047@dammam-shop.example,2050360094,100000,2024-12-08
+C-1048,Al Hamra Hotel 11,hotel,Jeddah,Contact CT030,+966589738135,contact.c-1048@jeddah-shop.example,4030956746,100000,2024-09-13
+C-1049,Al Shati Hotel 12,hotel,Riyadh,Contact CT098,+966573882044,contact.c-1049@riyadh-shop.example,1010145939,20000,2025-03-11
+C-1050,Rimal Grill 13,restaurant,Jeddah,Contact CT106,+966547824828,contact.c-1050@jeddah-shop.example,4030971609,20000,2024-05-01
+C-1051,Al Hamra Store 14,shop,Jeddah,Contact CT013,+966526825807,contact.c-1051@jeddah-shop.example,4030602852,50000,2025-09-03
+C-1052,Al Shati Grocery 15,shop,Jeddah,Contact CT032,+966514863689,contact.c-1052@jeddah-shop.example,4030744941,50000,2025-10-21
+C-1053,Al Rawdah Events Kitchen 16,caterer,Jeddah,Contact CT150,+966540473965,contact.c-1053@jeddah-shop.example,4030396582,250000,2026-01-09
+C-1054,Al Waha Corner Grill 17,restaurant,Jeddah,Contact CT025,+966598285273,contact.c-1054@jeddah-shop.example,4030604081,50000,2026-04-11
+C-1055,Al Bustan Grocery 18,shop,Dammam,Contact CT130,+966550023031,contact.c-1055@dammam-shop.example,2050760382,100000,2024-02-21
+C-1056,Al Hamra Catering 19,caterer,Riyadh,Contact CT067,+966588774635,contact.c-1056@riyadh-shop.example,1010236078,100000,2026-01-23
+C-1057,Al Safa Store 20,shop,Riyadh,Contact CT057,+966550574723,contact.c-1057@riyadh-shop.example,1010243609,100000,2024-12-12
+C-1058,Al Rawdah Store 21,shop,Riyadh,Contact CT174,+966531735629,contact.c-1058@riyadh-shop.example,1010636375,100000,2025-04-06
+C-1059,Al Manar Store 22,shop,Jeddah,Contact CT186,+966508135935,contact.c-1059@jeddah-shop.example,4030273320,100000,2024-08-29
+C-1060,Najmat Grill 23,restaurant,Jeddah,Contact CT110,+966519652396,contact.c-1060@jeddah-shop.example,4030089997,20000,2025-12-03
+C-1061,Al Faisaliah Store 24,shop,Jeddah,Contact CT075,+966534142922,contact.c-1061@jeddah-shop.example,4030539940,50000,2025-07-16
+C-1062,Lulu Kitchen 25,restaurant,Dammam,Contact CT156,+966543082278,contact.c-1062@dammam-shop.example,2050065380,50000,2024-06-22
+C-1063,Al Hamra Store 26,shop,Jeddah,Contact CT080,+966563509743,contact.c-1063@jeddah-shop.example,4030521948,250000,2026-03-05
+C-1064,Taiba Store 27,shop,Dammam,Contact CT174,+966563463135,contact.c-1064@dammam-shop.example,2050806902,100000,2024-10-28
+C-1065,Al Noor Restaurant 28,restaurant,Dammam,Contact CT066,+966500952538,contact.c-1065@dammam-shop.example,2050493034,20000,2024-07-05
+C-1066,Al Shati Store 29,shop,Riyadh,Contact CT012,+966593770224,contact.c-1066@riyadh-shop.example,1010368060,100000,2024-12-05
+C-1067,Al Shati Grocery 30,shop,Riyadh,Contact CT081,+966576840130,contact.c-1067@riyadh-shop.example,1010064879,250000,2024-07-17
+C-1068,Taiba Grocery 31,shop,Dammam,Contact CT031,+966546875829,contact.c-1068@dammam-shop.example,2050919056,50000,2024-06-24
+C-1069,Al Rawdah Mini Market 32,shop,Jeddah,Contact CT082,+966521609866,contact.c-1069@jeddah-shop.example,4030768171,250000,2025-04-27
+C-1070,Al Faisaliah Catering 33,caterer,Jeddah,Contact CT073,+966513070794,contact.c-1070@jeddah-shop.example,4030620460,50000,2024-08-13
+C-1071,Durrat Store 34,shop,Riyadh,Contact CT178,+966534237042,contact.c-1071@riyadh-shop.example,1010055103,50000,2024-05-20
+C-1072,Al Waha Corner Kitchen 35,restaurant,Riyadh,Contact CT039,+966534470168,contact.c-1072@riyadh-shop.example,1010477770,50000,2024-03-18
+C-1073,Taiba Grill 36,restaurant,Jeddah,Contact CT023,+966523028808,contact.c-1073@jeddah-shop.example,4030702271,100000,2025-04-26
+C-1074,Al Shati Grocery 37,shop,Jeddah,Contact CT157,+966500408773,contact.c-1074@jeddah-shop.example,4030944961,20000,2025-03-11
+C-1075,Al Faisaliah Kitchen 1,restaurant,Jeddah,Contact CT038,+966582982355,contact.c-1075@jeddah-shop.example,4030492955,50000,2025-03-15
+C-1076,Al Andalus Store 2,shop,Dammam,Contact CT123,+966553993935,contact.c-1076@dammam-shop.example,2050740811,100000,2026-01-03
+C-1077,Lulu Store 3,shop,Riyadh,Contact CT140,+966549338483,contact.c-1077@riyadh-shop.example,1010222250,250000,2025-07-08
+C-1078,Al Hamra Hotel 4,hotel,Riyadh,Contact CT031,+966535616416,contact.c-1078@riyadh-shop.example,1010320923,250000,2025-05-29
+C-1079,Sanabel Grill 5,restaurant,Dammam,Contact CT132,+966592227634,contact.c-1079@dammam-shop.example,2050502529,20000,2025-06-24
+C-1080,Al Manar Grill 6,restaurant,Riyadh,Contact CT095,+966551485315,contact.c-1080@riyadh-shop.example,1010790915,50000,2025-06-03
+C-1081,Al Rawdah Catering 7,caterer,Dammam,Contact CT162,+966536946667,contact.c-1081@dammam-shop.example,2050647577,20000,2026-03-20
+C-1082,Al Faisaliah Hotel 8,hotel,Dammam,Contact CT033,+966587471417,contact.c-1082@dammam-shop.example,2050786172,250000,2025-01-26
+C-1083,Al Waha Corner Grocery 9,shop,Riyadh,Contact CT007,+966555991377,contact.c-1083@riyadh-shop.example,1010693863,50000,2024-09-05
+C-1084,Al Hamra Grocery 10,shop,Dammam,Contact CT018,+966507333884,contact.c-1084@dammam-shop.example,2050250268,100000,2024-03-12
+C-1085,Al Rawdah Hotel 11,hotel,Riyadh,Contact CT155,+966580711500,contact.c-1085@riyadh-shop.example,1010370432,250000,2024-09-02
+C-1086,Al Shati Store 12,shop,Jeddah,Contact CT074,+966556606841,contact.c-1086@jeddah-shop.example,4030849467,100000,2024-04-13
+C-1087,Durrat Mini Market 13,shop,Jeddah,Contact CT121,+966535339256,contact.c-1087@jeddah-shop.example,4030694538,20000,2024-03-04
+C-1088,Al Faisaliah Restaurant 14,restaurant,Jeddah,Contact CT049,+966568141526,contact.c-1088@jeddah-shop.example,4030707560,20000,2026-05-19
+C-1089,Durrat Store 15,shop,Riyadh,Contact CT070,+966508622826,contact.c-1089@riyadh-shop.example,1010582244,20000,2026-05-28
+C-1090,Durrat Mini Market 16,shop,Dammam,Contact CT120,+966555948227,contact.c-1090@dammam-shop.example,2050837129,20000,2026-03-08
+C-1091,Al Andalus Mini Market 17,shop,Jeddah,Contact CT075,+966561160153,contact.c-1091@jeddah-shop.example,4030596542,100000,2025-10-08
+C-1092,Najmat Grill 18,restaurant,Jeddah,Contact CT156,+966561261556,contact.c-1092@jeddah-shop.example,4030930275,20000,2024-12-22
+C-1093,Al Safa Suites 19,hotel,Jeddah,Contact CT120,+966592681477,contact.c-1093@jeddah-shop.example,4030644556,100000,2024-06-16
+C-1094,Al Waha Corner Hotel 20,hotel,Dammam,Contact CT083,+966532893669,contact.c-1094@dammam-shop.example,2050899088,50000,2025-09-19
+C-1095,Al Hamra Mini Market 21,shop,Riyadh,Contact CT085,+966546764410,contact.c-1095@riyadh-shop.example,1010701367,50000,2025-08-12
+C-1096,Al Safa Grocery 22,shop,Dammam,Contact CT022,+966519490825,contact.c-1096@dammam-shop.example,2050925975,20000,2024-02-27
+C-1097,Lulu Grocery 23,shop,Jeddah,Contact CT099,+966538636480,contact.c-1097@jeddah-shop.example,4030023172,50000,2026-02-15
+C-1098,Al Rawdah Suites 24,hotel,Dammam,Contact CT178,+966529756649,contact.c-1098@dammam-shop.example,2050948082,250000,2024-07-04
+C-1099,Taiba Store 25,shop,Dammam,Contact CT025,+966540424699,contact.c-1099@dammam-shop.example,2050586885,250000,2025-09-11
+C-1100,Lulu Grill 26,restaurant,Jeddah,Contact CT008,+966506776968,contact.c-1100@jeddah-shop.example,4030586045,20000,2025-08-08
+C-1101,Al Faisaliah Mini Market 27,shop,Jeddah,Contact CT092,+966546412840,contact.c-1101@jeddah-shop.example,4030068965,20000,2026-02-10
+C-1102,Durrat Grocery 28,shop,Riyadh,Contact CT068,+966596141842,contact.c-1102@riyadh-shop.example,1010610634,20000,2025-04-14
+C-1103,Al Rawdah Events Kitchen 29,caterer,Jeddah,Contact CT049,+966504899865,contact.c-1103@jeddah-shop.example,4030232265,250000,2024-01-11
+C-1104,Al Waha Corner Store 30,shop,Jeddah,Contact CT041,+966550204789,contact.c-1104@jeddah-shop.example,4030897135,50000,2025-02-26
+C-1105,Durrat Restaurant 31,restaurant,Dammam,Contact CT088,+966510235993,contact.c-1105@dammam-shop.example,2050920379,50000,2025-01-12
+C-1106,Al Faisaliah Grocery 32,shop,Jeddah,Contact CT097,+966540312399,contact.c-1106@jeddah-shop.example,4030420738,50000,2024-01-19
+C-1107,Al Safa Restaurant 33,restaurant,Riyadh,Contact CT026,+966541336872,contact.c-1107@riyadh-shop.example,1010682211,50000,2024-01-15
+C-1108,Al Noor Grocery 34,shop,Jeddah,Contact CT111,+966500001723,contact.c-1108@jeddah-shop.example,4030496672,250000,2024-07-02
+C-1109,Al Rawdah Grocery 35,shop,Jeddah,Contact CT117,+966540198326,contact.c-1109@jeddah-shop.example,4030615200,250000,2024-09-13
+C-1110,Al Rawdah Mini Market 36,shop,Jeddah,Contact CT038,+966596134226,contact.c-1110@jeddah-shop.example,4030076364,250000,2024-02-11
+C-1111,Al Manar Store 37,shop,Jeddah,Contact CT007,+966564316396,contact.c-1111@jeddah-shop.example,4030832011,20000,2024-02-29
+C-1112,Al Hamra Catering 1,caterer,Jeddah,Contact CT054,+966570307630,contact.c-1112@jeddah-shop.example,4030930598,100000,2025-05-15
+C-1113,Al Noor Kitchen 2,restaurant,Jeddah,Contact CT057,+966526901596,contact.c-1113@jeddah-shop.example,4030311096,250000,2025-07-18
+C-1114,Taiba Catering 3,caterer,Riyadh,Contact CT138,+966579214094,contact.c-1114@riyadh-shop.example,1010328288,100000,2025-06-01
+C-1115,Al Noor Grocery 4,shop,Jeddah,Contact CT101,+966535191908,contact.c-1115@jeddah-shop.example,4030553925,250000,2025-08-09
+C-1116,Al Safa Grocery 5,shop,Riyadh,Contact CT050,+966551991800,contact.c-1116@riyadh-shop.example,1010342195,20000,2024-03-16
+C-1117,Durrat Kitchen 6,restaurant,Jeddah,Contact CT111,+966507075308,contact.c-1117@jeddah-shop.example,4030489305,50000,2025-02-17
+C-1118,Durrat Kitchen 7,restaurant,Riyadh,Contact CT046,+966554651233,contact.c-1118@riyadh-shop.example,1010115590,100000,2025-02-04
+C-1119,Al Manar Grill 8,restaurant,Jeddah,Contact CT031,+966526992836,contact.c-1119@jeddah-shop.example,4030331015,100000,2024-08-18
+C-1120,Lulu Store 9,shop,Jeddah,Contact CT035,+966542414570,contact.c-1120@jeddah-shop.example,4030355903,50000,2026-01-18
+C-1121,Al Manar Grill 10,restaurant,Jeddah,Contact CT129,+966521900418,contact.c-1121@jeddah-shop.example,4030401508,250000,2025-02-08
+C-1122,Lulu Mini Market 11,shop,Dammam,Contact CT188,+966572840022,contact.c-1122@dammam-shop.example,2050786989,20000,2025-07-22
+C-1123,Al Rawdah Grill 12,restaurant,Riyadh,Contact CT128,+966508022456,contact.c-1123@riyadh-shop.example,1010293639,100000,2024-06-15
+C-1124,Al Manar Grocery 13,shop,Dammam,Contact CT061,+966565714842,contact.c-1124@dammam-shop.example,2050199052,20000,2025-03-11
+C-1125,Rimal Store 14,shop,Dammam,Contact CT024,+966526299304,contact.c-1125@dammam-shop.example,2050674088,50000,2026-06-04
+C-1126,Al Hamra Suites 15,hotel,Riyadh,Contact CT115,+966507474389,contact.c-1126@riyadh-shop.example,1010176288,250000,2024-05-15
+C-1127,Taiba Grill 16,restaurant,Jeddah,Contact CT190,+966535799137,contact.c-1127@jeddah-shop.example,4030592298,250000,2025-05-12
+C-1128,Al Faisaliah Hotel 17,hotel,Riyadh,Contact CT192,+966521710224,contact.c-1128@riyadh-shop.example,1010185453,20000,2025-06-19
+C-1129,Al Hamra Mini Market 18,shop,Jeddah,Contact CT094,+966577117263,contact.c-1129@jeddah-shop.example,4030153555,100000,2024-02-18
+C-1130,Najmat Grocery 19,shop,Jeddah,Contact CT179,+966587057639,contact.c-1130@jeddah-shop.example,4030899733,250000,2025-06-12
+C-1131,Al Safa Store 20,shop,Riyadh,Contact CT178,+966505300924,contact.c-1131@riyadh-shop.example,1010571927,250000,2024-01-25
+C-1132,Sanabel Mini Market 21,shop,Riyadh,Contact CT109,+966556212809,contact.c-1132@riyadh-shop.example,1010306512,20000,2026-05-27
+C-1133,Al Noor Mini Market 22,shop,Riyadh,Contact CT096,+966507217636,contact.c-1133@riyadh-shop.example,1010517043,20000,2024-08-29
+C-1134,Durrat Kitchen 23,restaurant,Riyadh,Contact CT012,+966565902082,contact.c-1134@riyadh-shop.example,1010199031,250000,2024-12-09
+C-1135,Al Andalus Catering 24,caterer,Dammam,Contact CT131,+966591784095,contact.c-1135@dammam-shop.example,2050611517,50000,2026-04-29
+C-1136,Sanabel Store 25,shop,Riyadh,Contact CT182,+966596012133,contact.c-1136@riyadh-shop.example,1010106257,250000,2024-10-28
+C-1137,Al Noor Mini Market 26,shop,Dammam,Contact CT177,+966567886469,contact.c-1137@dammam-shop.example,2050909647,100000,2026-06-18
+C-1138,Lulu Grocery 27,shop,Dammam,Contact CT172,+966596501141,contact.c-1138@dammam-shop.example,2050951761,250000,2026-06-07
+C-1139,Al Manar Events Kitchen 28,caterer,Jeddah,Contact CT192,+966578212305,contact.c-1139@jeddah-shop.example,4030484773,250000,2024-04-17
+C-1140,Al Bustan Catering 29,caterer,Riyadh,Contact CT090,+966522563586,contact.c-1140@riyadh-shop.example,1010471224,50000,2024-08-10
+C-1141,Najmat Mini Market 30,shop,Jeddah,Contact CT147,+966548784459,contact.c-1141@jeddah-shop.example,4030224828,20000,2025-09-26
+C-1142,Taiba Store 31,shop,Riyadh,Contact CT072,+966529204750,contact.c-1142@riyadh-shop.example,1010257450,50000,2025-08-09
+C-1143,Najmat Restaurant 32,restaurant,Riyadh,Contact CT159,+966559717350,contact.c-1143@riyadh-shop.example,1010499333,250000,2024-12-23
+C-1144,Al Rawdah Grill 33,restaurant,Jeddah,Contact CT046,+966539862203,contact.c-1144@jeddah-shop.example,4030432770,50000,2024-09-06
+C-1145,Taiba Kitchen 34,restaurant,Jeddah,Contact CT129,+966521391778,contact.c-1145@jeddah-shop.example,4030645559,100000,2024-09-23
+C-1146,Sanabel Mini Market 35,shop,Dammam,Contact CT179,+966562887800,contact.c-1146@dammam-shop.example,2050291271,100000,2024-01-14
+C-1147,Al Andalus Store 36,shop,Riyadh,Contact CT001,+966598593828,contact.c-1147@riyadh-shop.example,1010639495,20000,2025-05-07
+C-1148,Rimal Restaurant 37,restaurant,Riyadh,Contact CT073,+966503700534,contact.c-1148@riyadh-shop.example,1010252376,50000,2026-04-29
+C-1149,Al Faisaliah Restaurant 1,restaurant,Jeddah,Contact CT141,+966561344498,contact.c-1149@jeddah-shop.example,4030382804,250000,2024-09-07
+C-1150,Lulu Grocery 2,shop,Dammam,Contact CT003,+966582934633,contact.c-1150@dammam-shop.example,2050301490,20000,2026-06-11
+C-1151,Al Bustan Mini Market 3,shop,Riyadh,Contact CT138,+966565477732,contact.c-1151@riyadh-shop.example,1010856444,20000,2024-08-29
+C-1152,Al Shati Store 4,shop,Jeddah,Contact CT191,+966563379701,contact.c-1152@jeddah-shop.example,4030487690,250000,2026-04-17
+C-1153,Al Noor Store 5,shop,Jeddah,Contact CT084,+966599885200,contact.c-1153@jeddah-shop.example,4030917323,100000,2025-10-01
+C-1154,Durrat Events Kitchen 6,caterer,Riyadh,Contact CT137,+966563182771,contact.c-1154@riyadh-shop.example,1010615858,250000,2025-10-28
+C-1155,Al Noor Events Kitchen 7,caterer,Riyadh,Contact CT011,+966583972540,contact.c-1155@riyadh-shop.example,1010900344,250000,2025-10-03
+C-1156,Durrat Mini Market 8,shop,Dammam,Contact CT124,+966582858292,contact.c-1156@dammam-shop.example,2050262615,50000,2025-05-12
+C-1157,Al Hamra Events Kitchen 9,caterer,Jeddah,Contact CT090,+966598762716,contact.c-1157@jeddah-shop.example,4030392344,50000,2025-02-02
+C-1158,Al Andalus Grocery 10,shop,Jeddah,Contact CT076,+966593504774,contact.c-1158@jeddah-shop.example,4030668632,100000,2024-05-21
+C-1159,Taiba Mini Market 11,shop,Jeddah,Contact CT123,+966588571433,contact.c-1159@jeddah-shop.example,4030784869,50000,2025-09-29
+C-1160,Najmat Mini Market 12,shop,Riyadh,Contact CT028,+966556169498,contact.c-1160@riyadh-shop.example,1010457082,100000,2024-11-05
+C-1161,Al Waha Corner Restaurant 13,restaurant,Riyadh,Contact CT046,+966564513416,contact.c-1161@riyadh-shop.example,1010425427,20000,2025-04-13
+C-1162,Taiba Grill 14,restaurant,Dammam,Contact CT181,+966595308890,contact.c-1162@dammam-shop.example,2050111637,20000,2025-09-30
+C-1163,Durrat Hotel 15,hotel,Jeddah,Contact CT128,+966503599825,contact.c-1163@jeddah-shop.example,4030473016,250000,2024-07-07
+C-1164,Al Bustan Grocery 16,shop,Riyadh,Contact CT158,+966595264901,contact.c-1164@riyadh-shop.example,1010775224,250000,2026-03-16
+C-1165,Lulu Kitchen 17,restaurant,Jeddah,Contact CT021,+966562464511,contact.c-1165@jeddah-shop.example,4030994940,100000,2024-05-18
+C-1166,Al Shati Restaurant 18,restaurant,Dammam,Contact CT098,+966560992229,contact.c-1166@dammam-shop.example,2050508515,20000,2024-03-21
+C-1167,Al Waha Corner Catering 19,caterer,Dammam,Contact CT117,+966504054860,contact.c-1167@dammam-shop.example,2050607469,100000,2025-02-26
+C-1168,Al Noor Events Kitchen 20,caterer,Jeddah,Contact CT043,+966561316643,contact.c-1168@jeddah-shop.example,4030961998,250000,2025-08-04
+C-1169,Al Bustan Store 21,shop,Riyadh,Contact CT130,+966508239126,contact.c-1169@riyadh-shop.example,1010319422,250000,2025-06-17
+C-1170,Durrat Store 22,shop,Riyadh,Contact CT124,+966502419174,contact.c-1170@riyadh-shop.example,1010456170,100000,2026-03-10
+C-1171,Taiba Mini Market 23,shop,Dammam,Contact CT166,+966558542772,contact.c-1171@dammam-shop.example,2050044027,50000,2024-09-14
+C-1172,Durrat Hotel 24,hotel,Dammam,Contact CT178,+966514814832,contact.c-1172@dammam-shop.example,2050409177,20000,2024-08-14
+C-1173,Al Shati Restaurant 25,restaurant,Jeddah,Contact CT015,+966580368073,contact.c-1173@jeddah-shop.example,4030248744,50000,2024-10-17
+C-1174,Al Andalus Store 26,shop,Dammam,Contact CT133,+966520282408,contact.c-1174@dammam-shop.example,2050422350,20000,2024-02-10
+C-1175,Sanabel Grocery 27,shop,Jeddah,Contact CT031,+966524295657,contact.c-1175@jeddah-shop.example,4030868391,100000,2026-04-18
+C-1176,Al Faisaliah Store 28,shop,Riyadh,Contact CT064,+966557106835,contact.c-1176@riyadh-shop.example,1010758111,100000,2026-04-15
+C-1177,Rimal Events Kitchen 29,caterer,Dammam,Contact CT111,+966524704578,contact.c-1177@dammam-shop.example,2050430749,100000,2024-04-19
+C-1178,Durrat Mini Market 30,shop,Dammam,Contact CT049,+966588415975,contact.c-1178@dammam-shop.example,2050582422,20000,2025-04-21
+C-1179,Al Safa Kitchen 31,restaurant,Jeddah,Contact CT074,+966560605577,contact.c-1179@jeddah-shop.example,4030054577,250000,2026-05-13
+C-1180,Al Waha Corner Grocery 32,shop,Dammam,Contact CT095,+966530480487,contact.c-1180@dammam-shop.example,2050149011,250000,2024-10-14
+C-1181,Al Waha Corner Grocery 33,shop,Jeddah,Contact CT140,+966523528125,contact.c-1181@jeddah-shop.example,4030695432,20000,2025-09-11
+C-1182,Al Rawdah Grocery 34,shop,Riyadh,Contact CT117,+966584556917,contact.c-1182@riyadh-shop.example,1010502860,100000,2025-11-16
+C-1183,Rimal Store 35,shop,Riyadh,Contact CT192,+966527979516,contact.c-1183@riyadh-shop.example,1010996820,50000,2024-03-23
+C-1184,Al Shati Events Kitchen 36,caterer,Jeddah,Contact CT044,+966579082662,contact.c-1184@jeddah-shop.example,4030488360,50000,2024-10-29
+C-1185,Sanabel Mini Market 37,shop,Jeddah,Contact CT010,+966538911045,contact.c-1185@jeddah-shop.example,4030328451,100000,2025-02-02
+C-1186,Al Waha Corner Store 1,shop,Riyadh,Contact CT012,+966541152255,contact.c-1186@riyadh-shop.example,1010871906,50000,2026-02-24
+C-1187,Al Bustan Store 2,shop,Jeddah,Contact CT166,+966512850450,contact.c-1187@jeddah-shop.example,4030192135,100000,2025-08-07
+C-1188,Al Bustan Grill 3,restaurant,Jeddah,Contact CT172,+966515683670,contact.c-1188@jeddah-shop.example,4030956043,50000,2024-06-23
+C-1189,Rimal Store 4,shop,Dammam,Contact CT013,+966506058375,contact.c-1189@dammam-shop.example,2050532325,50000,2025-07-14
+C-1190,Durrat Mini Market 5,shop,Jeddah,Contact CT033,+966554678280,contact.c-1190@jeddah-shop.example,4030818930,250000,2024-11-05
+C-1191,Al Shati Mini Market 6,shop,Jeddah,Contact CT082,+966550460703,contact.c-1191@jeddah-shop.example,4030607507,250000,2024-07-17
+C-1192,Al Safa Events Kitchen 7,caterer,Riyadh,Contact CT114,+966524593506,contact.c-1192@riyadh-shop.example,1010850471,100000,2025-05-24
+C-1193,Sanabel Mini Market 8,shop,Dammam,Contact CT139,+966590405557,contact.c-1193@dammam-shop.example,2050674968,250000,2024-01-06
+C-1194,Al Bustan Grocery 9,shop,Riyadh,Contact CT010,+966566747533,contact.c-1194@riyadh-shop.example,1010192511,250000,2024-02-06
+C-1195,Al Rawdah Store 10,shop,Jeddah,Contact CT147,+966548276943,contact.c-1195@jeddah-shop.example,4030374421,100000,2025-08-26
+C-1196,Rimal Mini Market 11,shop,Riyadh,Contact CT175,+966599360126,contact.c-1196@riyadh-shop.example,1010468416,100000,2024-08-01
+C-1197,Al Shati Store 12,shop,Jeddah,Contact CT060,+966557228075,contact.c-1197@jeddah-shop.example,4030030684,50000,2026-02-11
+C-1198,Al Faisaliah Events Kitchen 13,caterer,Dammam,Contact CT031,+966503546658,contact.c-1198@dammam-shop.example,2050675620,20000,2024-05-28
+C-1199,Al Andalus Suites 14,hotel,Riyadh,Contact CT018,+966579595349,contact.c-1199@riyadh-shop.example,1010559633,250000,2025-04-18
+C-1200,Al Andalus Restaurant 15,restaurant,Jeddah,Contact CT182,+966501466771,contact.c-1200@jeddah-shop.example,4030028897,50000,2026-06-18
+C-1201,Al Faisaliah Grocery 16,shop,Dammam,Contact CT144,+966556451642,contact.c-1201@dammam-shop.example,2050538842,50000,2024-02-15
+C-1202,Al Manar Store 17,shop,Dammam,Contact CT048,+966590543441,contact.c-1202@dammam-shop.example,2050683981,250000,2025-05-21
+C-1203,Al Safa Catering 18,caterer,Dammam,Contact CT138,+966589349133,contact.c-1203@dammam-shop.example,2050921755,100000,2024-05-03
+C-1204,Al Bustan Store 19,shop,Riyadh,Contact CT108,+966599819447,contact.c-1204@riyadh-shop.example,1010237119,50000,2025-02-25
+C-1205,Najmat Restaurant 20,restaurant,Dammam,Contact CT127,+966583887150,contact.c-1205@dammam-shop.example,2050098348,250000,2024-02-04
+C-1206,Al Andalus Catering 21,caterer,Jeddah,Contact CT167,+966504844979,contact.c-1206@jeddah-shop.example,4030265747,100000,2024-09-28
+C-1207,Al Bustan Grill 22,restaurant,Jeddah,Contact CT106,+966527428317,contact.c-1207@jeddah-shop.example,4030883168,250000,2025-02-11
+C-1208,Sanabel Events Kitchen 23,caterer,Dammam,Contact CT091,+966596199678,contact.c-1208@dammam-shop.example,2050589326,50000,2026-02-11
+C-1209,Al Bustan Mini Market 24,shop,Jeddah,Contact CT100,+966542246568,contact.c-1209@jeddah-shop.example,4030949497,50000,2026-03-05
+C-1210,Al Bustan Store 25,shop,Jeddah,Contact CT094,+966554584607,contact.c-1210@jeddah-shop.example,4030945724,100000,2024-02-21
+C-1211,Al Safa Mini Market 26,shop,Jeddah,Contact CT150,+966541617419,contact.c-1211@jeddah-shop.example,4030594741,50000,2025-11-16
+C-1212,Al Noor Grocery 27,shop,Jeddah,Contact CT036,+966528100441,contact.c-1212@jeddah-shop.example,4030743145,100000,2025-06-09
+C-1213,Al Waha Corner Events Kitchen 28,caterer,Jeddah,Contact CT066,+966536425259,contact.c-1213@jeddah-shop.example,4030746191,250000,2026-02-10
+C-1214,Al Safa Restaurant 29,restaurant,Riyadh,Contact CT139,+966539201946,contact.c-1214@riyadh-shop.example,1010586380,250000,2026-05-18
+C-1215,Lulu Mini Market 30,shop,Dammam,Contact CT062,+966532958990,contact.c-1215@dammam-shop.example,2050438253,100000,2024-10-08
+C-1216,Al Faisaliah Store 31,shop,Jeddah,Contact CT089,+966541335852,contact.c-1216@jeddah-shop.example,4030403156,20000,2026-01-10
+C-1217,Al Safa Catering 32,caterer,Jeddah,Contact CT152,+966580789424,contact.c-1217@jeddah-shop.example,4030475619,250000,2026-04-25
+C-1218,Durrat Grocery 33,shop,Jeddah,Contact CT022,+966596700610,contact.c-1218@jeddah-shop.example,4030587839,20000,2024-01-21
+C-1219,Rimal Store 34,shop,Jeddah,Contact CT117,+966576212465,contact.c-1219@jeddah-shop.example,4030280283,50000,2025-05-04
+C-1220,Al Andalus Store 35,shop,Dammam,Contact CT142,+966501004810,contact.c-1220@dammam-shop.example,2050045830,100000,2025-04-05
+C-1221,Al Waha Corner Mini Market 36,shop,Riyadh,Contact CT084,+966517054484,contact.c-1221@riyadh-shop.example,1010666435,20000,2024-02-16
+C-1222,Al Hamra Store 37,shop,Riyadh,Contact CT125,+966505291471,contact.c-1222@riyadh-shop.example,1010508120,20000,2024-05-15
+C-1223,Al Shati Restaurant 1,restaurant,Jeddah,Contact CT168,+966527163451,contact.c-1223@jeddah-shop.example,4030699015,100000,2025-10-11
+C-1224,Lulu Events Kitchen 2,caterer,Jeddah,Contact CT028,+966509773096,contact.c-1224@jeddah-shop.example,4030912343,20000,2025-03-01
+C-1225,Al Faisaliah Store 3,shop,Riyadh,Contact CT067,+966524107641,contact.c-1225@riyadh-shop.example,1010437772,250000,2025-05-07
+C-1226,Sanabel Grocery 4,shop,Dammam,Contact CT001,+966593720740,contact.c-1226@dammam-shop.example,2050534637,100000,2024-03-08
+C-1227,Al Shati Events Kitchen 5,caterer,Jeddah,Contact CT100,+966530521933,contact.c-1227@jeddah-shop.example,4030356368,50000,2024-11-24
+C-1228,Rimal Grill 6,restaurant,Jeddah,Contact CT157,+966521651925,contact.c-1228@jeddah-shop.example,4030076057,250000,2025-06-18
+C-1229,Al Manar Events Kitchen 7,caterer,Jeddah,Contact CT113,+966527991062,contact.c-1229@jeddah-shop.example,4030102561,250000,2026-04-19
+C-1230,Al Bustan Restaurant 8,restaurant,Jeddah,Contact CT060,+966513771948,contact.c-1230@jeddah-shop.example,4030382615,20000,2025-05-08
+C-1231,Rimal Store 9,shop,Jeddah,Contact CT071,+966546484645,contact.c-1231@jeddah-shop.example,4030721206,50000,2025-08-07
+C-1232,Durrat Grocery 10,shop,Jeddah,Contact CT017,+966558459460,contact.c-1232@jeddah-shop.example,4030464669,250000,2024-09-13
+C-1233,Al Safa Hotel 11,hotel,Riyadh,Contact CT038,+966535880557,contact.c-1233@riyadh-shop.example,1010224925,100000,2025-08-16
+C-1234,Al Waha Corner Grocery 12,shop,Jeddah,Contact CT149,+966597942333,contact.c-1234@jeddah-shop.example,4030907290,50000,2024-11-06
+C-1235,Al Faisaliah Suites 13,hotel,Jeddah,Contact CT073,+966575253544,contact.c-1235@jeddah-shop.example,4030492719,100000,2025-04-03
+C-1236,Al Bustan Store 14,shop,Jeddah,Contact CT025,+966501613869,contact.c-1236@jeddah-shop.example,4030306064,20000,2025-03-25
+C-1237,Al Hamra Store 15,shop,Riyadh,Contact CT178,+966595978802,contact.c-1237@riyadh-shop.example,1010386402,20000,2024-08-27
+C-1238,Al Rawdah Events Kitchen 16,caterer,Riyadh,Contact CT047,+966565171168,contact.c-1238@riyadh-shop.example,1010600167,50000,2025-03-10
+C-1239,Al Waha Corner Kitchen 17,restaurant,Jeddah,Contact CT074,+966582439761,contact.c-1239@jeddah-shop.example,4030610265,50000,2024-09-21
+C-1240,Durrat Kitchen 18,restaurant,Riyadh,Contact CT025,+966576749328,contact.c-1240@riyadh-shop.example,1010961549,50000,2026-04-06
