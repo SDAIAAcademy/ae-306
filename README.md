@@ -50,22 +50,22 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 
 | | Session | Lab | File |
 |---|---|---|---|
-| 1.1 | Day 1 · Session 1 | Ten workloads, three layers | [`D1_1_platform_shapes.ipynb`](labs/D1_1_platform_shapes.ipynb) |
-| 1.2 | Day 1 · Session 2 | Reproduce the monthly margin | [`D1_2_margin_sql.ipynb`](labs/D1_2_margin_sql.ipynb) |
-| 1.3 | Day 1 · Session 3 | Running margin, price changes, first and last orders | [`D1_3_windows.ipynb`](labs/D1_3_windows.ipynb) |
-| 1.4 | Day 1 · Session 4 | Partitioned columnar files, measured | [`D1_4_columnar.ipynb`](labs/D1_4_columnar.ipynb) |
-| 2.1 | Day 2 · Session 1 | An incremental, idempotent API load | [`D2_1_api_ingestion.ipynb`](labs/D2_1_api_ingestion.ipynb) |
-| 2.2 | Day 2 · Session 2 | The supplier load with dlt | [`D2_2_dlt_pipeline.ipynb`](labs/D2_2_dlt_pipeline.ipynb) |
-| 2.3 | Day 2 · Session 3 | Supplier changes and their history | [`D2_3_cdc_scd.ipynb`](labs/D2_3_cdc_scd.ipynb) |
-| 2.4 | Day 2 · Session 4 | Currencies, units and Arabic names | [`D2_4_cleaning.ipynb`](labs/D2_4_cleaning.ipynb) |
-| 3.1 | Day 3 · Session 1 | The margin star schema | [`D3_1_star_schema.ipynb`](labs/D3_1_star_schema.ipynb) |
-| 3.2 | Day 3 · Session 2 | Models, environments and a state-aware rebuild | [`D3_2_transformations.ipynb`](labs/D3_2_transformations.ipynb) |
-| 3.3 | Day 3 · Session 3 | A contract that holds | [`D3_3_contracts.ipynb`](labs/D3_3_contracts.ipynb) |
-| 3.4 | Day 3 · Session 4 | Assets, a failure, a retry and a backfill | [`D3_4_orchestration.ipynb`](labs/D3_4_orchestration.ipynb) |
-| 4.1 | Day 4 · Session 1 | The mart as an Iceberg table | [`D4_1_table_format.ipynb`](labs/D4_1_table_format.ipynb) |
-| 4.2 | Day 4 · Session 2 | One node or a local cluster | [`D4_2_distributed.ipynb`](labs/D4_2_distributed.ipynb) |
-| 4.3 | Day 4 · Session 3 | Shipment events with a watermark | [`D4_3_streaming.ipynb`](labs/D4_3_streaming.ipynb) |
-| 4.4 | Day 4 · Session 4 | Classification, masking and access tests | [`D4_4_governance.ipynb`](labs/D4_4_governance.ipynb) |
+| 1.1 | Day 1 · Session 1 | Ten workloads, three layers | [`D1_1_platform_shapes.ipynb`](labs/D1_1_platform_shapes.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_1_platform_shapes.ipynb) |
+| 1.2 | Day 1 · Session 2 | Reproduce the monthly margin | [`D1_2_margin_sql.ipynb`](labs/D1_2_margin_sql.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_2_margin_sql.ipynb) |
+| 1.3 | Day 1 · Session 3 | Running margin, price changes, first and last orders | [`D1_3_windows.ipynb`](labs/D1_3_windows.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_windows.ipynb) |
+| 1.4 | Day 1 · Session 4 | Partitioned columnar files, measured | [`D1_4_columnar.ipynb`](labs/D1_4_columnar.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb) |
+| 2.1 | Day 2 · Session 1 | An incremental, idempotent API load | [`D2_1_api_ingestion.ipynb`](labs/D2_1_api_ingestion.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_1_api_ingestion.ipynb) |
+| 2.2 | Day 2 · Session 2 | The supplier load with dlt | [`D2_2_dlt_pipeline.ipynb`](labs/D2_2_dlt_pipeline.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_2_dlt_pipeline.ipynb) |
+| 2.3 | Day 2 · Session 3 | Supplier changes and their history | [`D2_3_cdc_scd.ipynb`](labs/D2_3_cdc_scd.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_3_cdc_scd.ipynb) |
+| 2.4 | Day 2 · Session 4 | Currencies, units and Arabic names | [`D2_4_cleaning.ipynb`](labs/D2_4_cleaning.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_cleaning.ipynb) |
+| 3.1 | Day 3 · Session 1 | The margin star schema | [`D3_1_star_schema.ipynb`](labs/D3_1_star_schema.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_1_star_schema.ipynb) |
+| 3.2 | Day 3 · Session 2 | Models, environments and a state-aware rebuild | [`D3_2_transformations.ipynb`](labs/D3_2_transformations.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_2_transformations.ipynb) |
+| 3.3 | Day 3 · Session 3 | A contract that holds | [`D3_3_contracts.ipynb`](labs/D3_3_contracts.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_3_contracts.ipynb) |
+| 3.4 | Day 3 · Session 4 | Assets, a failure, a retry and a backfill | [`D3_4_orchestration.ipynb`](labs/D3_4_orchestration.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_4_orchestration.ipynb) |
+| 4.1 | Day 4 · Session 1 | The mart as an Iceberg table | [`D4_1_table_format.ipynb`](labs/D4_1_table_format.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_1_table_format.ipynb) |
+| 4.2 | Day 4 · Session 2 | One node or a local cluster | [`D4_2_distributed.ipynb`](labs/D4_2_distributed.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_2_distributed.ipynb) |
+| 4.3 | Day 4 · Session 3 | Shipment events with a watermark | [`D4_3_streaming.ipynb`](labs/D4_3_streaming.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_3_streaming.ipynb) |
+| 4.4 | Day 4 · Session 4 | Classification, masking and access tests | [`D4_4_governance.ipynb`](labs/D4_4_governance.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_governance.ipynb) |
 <!-- /academy:labs -->
 
 Every lab starts from a supplied reference state (`Q.reference(...)` and `labs/data/`), so none depends on an earlier one. No lab needs a model, an API key, Docker or a cloud account: everything runs on a laptop CPU or on Google Colab. Set `DE_QUICK=1` for a smaller data set in class. See [`labs/README.md`](labs/README.md).
