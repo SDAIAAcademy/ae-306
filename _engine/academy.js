@@ -11,7 +11,7 @@
   if (window.Academy && window.Academy.version) return; // the bundle was loaded twice
 
   var html = document.documentElement;
-  var A = (window.Academy = { version: '1.0.0' });
+  var A = (window.Academy = { version: '1.0.2' });
 
   /* ---------- page facts ---------- */
 

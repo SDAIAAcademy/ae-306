@@ -128,7 +128,7 @@ Lab 1.1 · 25 min
 
 Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten Qafila workloads in transactional, warehouse or lakehouse layers and justify each.
 
-[D1_1_platform_shapes.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D1_1_platform_shapes.ipynb)
+[D1_1_platform_shapes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_1_platform_shapes.ipynb)
 
 - [ ] Open the order database and the extracts (4 min)
 - [ ] A point lookup and an aggregate, in both engines (7 min)
@@ -237,7 +237,7 @@ Lab 1.2 · 25 min
 
 Query the raw extracts in place and reproduce finance's monthly margin without AI assistance; trace the gap to two defects and write them down.
 
-[D1_2_margin_sql.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D1_2_margin_sql.ipynb)
+[D1_2_margin_sql.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_2_margin_sql.ipynb)
 
 - [ ] Read the extracts in place and profile them (5 min)
 - [ ] Revenue and cost per line, with the price valid on the order date (8 min)
@@ -347,7 +347,7 @@ Lab 1.3 · 25 min
 
 Compute the running margin by month, each supplier price change with its size, and every customer's first and last order.
 
-[D1_3_windows.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D1_3_windows.ipynb)
+[D1_3_windows.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_windows.ipynb)
 
 - [ ] GROUP BY against OVER on one week (4 min)
 - [ ] Running margin that restarts each month (6 min)
@@ -429,7 +429,7 @@ Lab 1.4 · 25 min
 
 Convert the order-line extracts to Parquet partitioned by month, and measure query time and bytes read against the CSV.
 
-[D1_4_columnar.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D1_4_columnar.ipynb)
+[D1_4_columnar.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb)
 
 - [ ] CSV against Parquet: size and scan time (6 min)
 - [ ] Row groups and their statistics (6 min)

@@ -143,7 +143,7 @@ Lab 4.1 · 25 min
 
 Write the margin mart to an Iceberg table partitioned by month, add a column, append a month, and read the current and an earlier snapshot from DuckDB with identical results.
 
-[D4_1_table_format.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D4_1_table_format.ipynb)
+[D4_1_table_format.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_1_table_format.ipynb)
 
 - [ ] Create the table and its partition spec (6 min)
 - [ ] Walk the metadata on disk (4 min)
@@ -224,7 +224,7 @@ Lab 4.2 · 25 min
 
 Run the heaviest transformation, the as-of margin join, on Dask in local cluster mode and on DuckDB, and compare run time and peak memory at two data sizes.
 
-[D4_2_distributed.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D4_2_distributed.ipynb)
+[D4_2_distributed.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_2_distributed.ipynb)
 
 - [ ] The heaviest transformation on one node (5 min)
 - [ ] The same on a local cluster (8 min)
@@ -299,7 +299,7 @@ Lab 4.3 · 25 min
 
 Consume shipment events from a local single-broker log, survive a crash without double counting, handle late arrivals with a watermark and reconcile daily deliveries with the batch result.
 
-[D4_3_streaming.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D4_3_streaming.ipynb)
+[D4_3_streaming.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_3_streaming.ipynb)
 
 - [ ] Produce and consume by offset (5 min)
 - [ ] Crash, replay and count once (7 min)
@@ -399,7 +399,7 @@ Lab 4.4 · 25 min
 
 Classify every customer and supplier field, drop what the margin report does not need, mask customer contact data for the analyst role, and test that the role cannot read it.
 
-[D4_4_governance.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D4_4_governance.ipynb)
+[D4_4_governance.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_governance.ipynb)
 
 - [ ] The classification register (7 min)
 - [ ] Minimise: drop what the report does not need (4 min)

@@ -144,7 +144,7 @@ Lab 1.1 · 25 min
 
 Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten Qafila workloads in transactional, warehouse or lakehouse layers and justify each.
 
-[D1_1_platform_shapes.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D1_1_platform_shapes.ipynb)
+[D1_1_platform_shapes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_1_platform_shapes.ipynb)
 
 - [ ] Open the order database and the extracts (4 min)
 - [ ] A point lookup and an aggregate, in both engines (7 min)
@@ -253,7 +253,7 @@ Lab 1.2 · 25 min
 
 Query the raw extracts in place and reproduce finance's monthly margin without AI assistance; trace the gap to two defects and write them down.
 
-[D1_2_margin_sql.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D1_2_margin_sql.ipynb)
+[D1_2_margin_sql.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_2_margin_sql.ipynb)
 
 - [ ] Read the extracts in place and profile them (5 min)
 - [ ] Revenue and cost per line, with the price valid on the order date (8 min)
@@ -363,7 +363,7 @@ Lab 1.3 · 25 min
 
 Compute the running margin by month, each supplier price change with its size, and every customer's first and last order.
 
-[D1_3_windows.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D1_3_windows.ipynb)
+[D1_3_windows.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_windows.ipynb)
 
 - [ ] GROUP BY against OVER on one week (4 min)
 - [ ] Running margin that restarts each month (6 min)
@@ -445,7 +445,7 @@ Lab 1.4 · 25 min
 
 Convert the order-line extracts to Parquet partitioned by month, and measure query time and bytes read against the CSV.
 
-[D1_4_columnar.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D1_4_columnar.ipynb)
+[D1_4_columnar.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb)
 
 - [ ] CSV against Parquet: size and scan time (6 min)
 - [ ] Row groups and their statistics (6 min)
@@ -591,7 +591,7 @@ Lab 2.1 · 25 min
 
 Load the paginated supplier price API into DuckDB with a stored cursor, survive rate limits, and show that a re-run adds no duplicates.
 
-[D2_1_api_ingestion.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D2_1_api_ingestion.ipynb)
+[D2_1_api_ingestion.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_1_api_ingestion.ipynb)
 
 - [ ] One request: read the page and the cursor (4 min)
 - [ ] Follow every page, back off on 429 (7 min)
@@ -690,7 +690,7 @@ Lab 2.2 · 25 min
 
 Rebuild the supplier price load with dlt, absorb the new incoterm column, and inspect the stored state and load history.
 
-[D2_2_dlt_pipeline.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D2_2_dlt_pipeline.ipynb)
+[D2_2_dlt_pipeline.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_2_dlt_pipeline.ipynb)
 
 - [ ] Declare the resource and run the pipeline (7 min)
 - [ ] Read what was created: tables, columns, state (5 min)
@@ -791,7 +791,7 @@ Lab 2.3 · 25 min
 
 Apply the supplier change feed of updates and deletes, reconcile with the source, and keep supplier history as a slowly changing dimension with correct validity ranges.
 
-[D2_3_cdc_scd.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D2_3_cdc_scd.ipynb)
+[D2_3_cdc_scd.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_3_cdc_scd.ipynb)
 
 - [ ] Read the feed: duplicates and out-of-order events (5 min)
 - [ ] Latest state per supplier with MERGE (7 min)
@@ -882,7 +882,7 @@ Lab 2.4 · 25 min
 
 Clean the supplier prices with Polars: currencies, units, Arabic supplier names and Arabic-Indic digits, logging every rule applied, then reconcile with the ERP price list.
 
-[D2_4_cleaning.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D2_4_cleaning.ipynb)
+[D2_4_cleaning.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_cleaning.ipynb)
 
 - [ ] Profile the raw prices (4 min)
 - [ ] Digits and currencies (6 min)
@@ -1028,7 +1028,7 @@ Lab 3.1 · 25 min
 
 Draw the margin star schema at order-line grain, build it, and check it against the finance team's five margin questions.
 
-[D3_1_star_schema.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D3_1_star_schema.ipynb)
+[D3_1_star_schema.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_1_star_schema.ipynb)
 
 - [ ] Draw the star: grain, facts, dimensions (6 min)
 - [ ] Dimensions with an unknown member (5 min)
@@ -1105,7 +1105,7 @@ Lab 3.2 · 25 min
 
 Build Qafila's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.
 
-[D3_2_transformations.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D3_2_transformations.ipynb)
+[D3_2_transformations.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_2_transformations.ipynb)
 
 - [ ] The project and its first commit (5 min)
 - [ ] Write the mart model (6 min)
@@ -1222,7 +1222,7 @@ Lab 3.3 · 25 min
 
 Write tests and an ODCS contract for the supplier feed, compile the contract to SQL checks, break the feed on purpose and watch the gate keep the mart unchanged.
 
-[D3_3_contracts.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D3_3_contracts.ipynb)
+[D3_3_contracts.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_3_contracts.ipynb)
 
 - [ ] Tests on the staged prices (6 min)
 - [ ] The contract in YAML (6 min)
@@ -1303,7 +1303,7 @@ Lab 3.4 · 25 min
 
 Declare the pipeline as Dagster assets on a nightly schedule, watch a retry absorb a flaky API, let the contract check block the mart, fix the feed and backfill one month.
 
-[D3_4_orchestration.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D3_4_orchestration.ipynb)
+[D3_4_orchestration.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_4_orchestration.ipynb)
 
 - [ ] Assets, their graph and a schedule (6 min)
 - [ ] A flaky source and a retry policy (5 min)
@@ -1461,7 +1461,7 @@ Lab 4.1 · 25 min
 
 Write the margin mart to an Iceberg table partitioned by month, add a column, append a month, and read the current and an earlier snapshot from DuckDB with identical results.
 
-[D4_1_table_format.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D4_1_table_format.ipynb)
+[D4_1_table_format.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_1_table_format.ipynb)
 
 - [ ] Create the table and its partition spec (6 min)
 - [ ] Walk the metadata on disk (4 min)
@@ -1542,7 +1542,7 @@ Lab 4.2 · 25 min
 
 Run the heaviest transformation, the as-of margin join, on Dask in local cluster mode and on DuckDB, and compare run time and peak memory at two data sizes.
 
-[D4_2_distributed.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D4_2_distributed.ipynb)
+[D4_2_distributed.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_2_distributed.ipynb)
 
 - [ ] The heaviest transformation on one node (5 min)
 - [ ] The same on a local cluster (8 min)
@@ -1617,7 +1617,7 @@ Lab 4.3 · 25 min
 
 Consume shipment events from a local single-broker log, survive a crash without double counting, handle late arrivals with a watermark and reconcile daily deliveries with the batch result.
 
-[D4_3_streaming.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D4_3_streaming.ipynb)
+[D4_3_streaming.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_3_streaming.ipynb)
 
 - [ ] Produce and consume by offset (5 min)
 - [ ] Crash, replay and count once (7 min)
@@ -1717,7 +1717,7 @@ Lab 4.4 · 25 min
 
 Classify every customer and supplier field, drop what the margin report does not need, mask customer contact data for the analyst role, and test that the role cannot read it.
 
-[D4_4_governance.ipynb](https://sdaiaacademy.github.io/ae-306/labs/D4_4_governance.ipynb)
+[D4_4_governance.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_governance.ipynb)
 
 - [ ] The classification register (7 min)
 - [ ] Minimise: drop what the report does not need (4 min)
