@@ -230,4 +230,4 @@ Q.check(count("SELECT count(*) FROM raw_suppliers.supplier_prices WHERE price_id
 #    <details><summary>Answer</summary>The append. Merge keeps the latest version only; history then needs a type 2
 #    table (Lab 2.3) or the raw versions.</details>
 #
-# **Carry forward.** Lab 2.4 cleans these prices; it starts from the source file, not from this database.
+# **Carry forward.** Lab 3.3 puts these prices behind a data contract; it starts from the source file, not from this database.

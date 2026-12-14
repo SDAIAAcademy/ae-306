@@ -58,13 +58,14 @@ The run log of the broken batch: what was caught, what was not refreshed, and th
 
 The partitioning, the schema change you made, the second engine, and a query against an earlier snapshot.
 
-## Governance
+## Reorder features
 
-| Field | Level | Personal? | Why | Analyst sees |
-|---|---|---|---|---|
-| | | | | |
+| Feature | Read from | As of | Test that it reads no future |
+|---|---|---|---|
+| | | | |
 
-The minimisation rule, the masking and the access tests.
+The label and its window, the rows left out because their window had not closed, the one feature definition the
+backfill and a single request both call, and the parity test with its result.
 
 ## Evidence
 

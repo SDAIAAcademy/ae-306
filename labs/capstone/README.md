@@ -10,6 +10,7 @@ of your choice, and one transformation the assessor selects.
 Finance cannot agree with sales on the gross margin. The old report counts cancelled orders and re-sent lines, joins
 freight at the wrong grain and prices every line at today's supplier cost. Qafila wants one mart that answers the
 finance team's five questions (`data/reference/finance_answers.json`) and that a broken supplier feed cannot corrupt.
+Sales wants the same pipeline to feed its reorder model without leaking the future into training.
 
 Your mart must:
 
@@ -23,8 +24,10 @@ Your mart must:
    in place, with retries on the API and a backfill of the affected month after the fix.
 5. **Store** the mart as an Iceberg table partitioned by month, read it from a second engine, and query an earlier
    snapshot.
-6. **Govern** the customer and supplier fields: a classification register under the national levels, minimisation,
-   masking for the analyst role and access tests.
+6. **Feed the reorder model**: a training set with one row per confirmed order whose seven-day window has closed,
+   features computed only from what was known before each order (the credit limit valid at the time, the orders of
+   the last 30 days, the days since the previous order), and one feature definition that a single request also calls,
+   with a parity test that the two agree.
 
 Use the course's synthetic data, or data you generate yourself. No personal data and no internal data from your entity.
 
@@ -36,7 +39,7 @@ Use the course's synthetic data, or data you generate yourself. No personal data
 | Ingestion and history | 20 |
 | Tests and contract | 20 |
 | Orchestration and recovery | 15 |
-| Table format and governance | 10 |
+| Table format and features | 10 |
 | Reproducibility | 10 |
 
 The repository is assessed on this rubric. The defence then confirms that the work is yours.
@@ -52,7 +55,7 @@ pipeline reads. Two ways to get there:
 
 - **Fork the course repository** and build in `labs/capstone/`. Everything the starter imports is already there.
 - **Start an empty repository** and copy what the starter needs from `labs/`: `capstone/`, `qafila.py`,
-  `qafila_data.py`, `contract_gate.py`, `contracts/`, `models/`, `data/`, `pyproject.toml` and `uv.lock`, keeping the
+  `qafila_data.py`, `qafila_more.py`, `contract_gate.py`, `contracts/`, `models/`, `data/`, `pyproject.toml` and `uv.lock`, keeping the
   same layout.
 
 Either way, state the exact commands of a run in your README, and try them yourself in a fresh clone before you submit.
@@ -77,13 +80,12 @@ The labs closest to each step:
 |---|---|
 | `ingest_supplier_api` | Lab 2.1 (cursor and keys), Lab 2.2 (the same with dlt) |
 | `ingest_supplier_changes` | Lab 2.3 |
-| cleaning costs and supplier names | Lab 2.4 |
 | `contract_gate` | Lab 3.3, `contract_gate.py` |
 | `build_models` | Lab 3.1 (grain, freight, cost as of the order date), Lab 3.2 (`models/`, SQLMesh) |
 | `run_tests` | Lab 1.2 and Lab 3.1 (reconciliation) |
 | `backfill`, and orchestration with retries | Lab 3.4 (Dagster): partitions, a retry policy, a blocking check |
 | `write_iceberg` | Lab 4.1 |
-| `govern` | Lab 4.4, `data/reference/classification.json` is **not** yours to copy: write your own register |
+| `features` | Lab 1.3 (closed labels, as-of joins, the past only), Lab 4.4 (one definition, parity test); `qafila.FEATURES_SQL` |
 
 You may replace the plain functions with Dagster assets, SQLMesh models or dlt resources. The starter's shape is a
 suggestion; the requirements above are not.
@@ -94,7 +96,7 @@ suggestion; the requirements above are not.
 |---|---|
 | Day 4, after Session 4 | Run the starter. Build ingestion and the contract gate. Copy `TEMPLATE_README.md` as your README. |
 | Day 4, evening | Build the models and the tests until finance's five answers reconcile. |
-| Day 5, morning | Orchestration and the broken batch, Iceberg, governance. Test a clean clone. Publish. |
+| Day 5, morning | Orchestration and the broken batch, Iceberg, the reorder features. Test a clean clone. Publish. |
 | Day 5, afternoon | The eight-minute defence. |
 
 ## The defence (eight minutes)

@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 import time
 from pathlib import Path
@@ -97,8 +96,9 @@ def write_iceberg() -> int:
 
 
 @step
-def govern() -> dict:
-    """Minimise, mask for the analyst role in its own database, and test access (Lab 4.4)."""
+def features() -> dict:
+    """The reorder model's training set as of each order, from one feature definition that a single request also
+    calls, with the credit limit valid at the time (Labs 1.3 and 4.4)."""
     raise NotImplementedError("your code here")
 
 
@@ -130,7 +130,7 @@ def main(batch: str = "fixed", backfill_month: str | None = None) -> dict:
             backfill(backfill_month)
         run_tests()
         write_iceberg()
-        govern()
+        features()
         REPORT["mart_refreshed"] = True
     REPORT["total_seconds"] = round(time.perf_counter() - t, 2)
     return report()

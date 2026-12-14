@@ -32,12 +32,12 @@ Every answer the labs check stays the same.
 | 0 | Setup | [`00_setup_check.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/00_setup_check.ipynb) |
 | 1 | Ten workloads, three layers | [`D1_1_platform_shapes.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_1_platform_shapes.ipynb) |
 | 1 | Reproduce the monthly margin (AI-off) | [`D1_2_margin_sql.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_2_margin_sql.ipynb) |
-| 1 | Running margin, price changes, first and last orders | [`D1_3_windows.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_windows.ipynb) |
-| 1 | Partitioned columnar files, measured | [`D1_4_columnar.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb) |
+| 1 | A training set as of each order | [`D1_3_point_in_time.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_point_in_time.ipynb) |
+| 1 | A layout chosen from the query log | [`D1_4_columnar.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb) |
 | 2 | An incremental, idempotent API load | [`D2_1_api_ingestion.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_1_api_ingestion.ipynb) |
 | 2 | The supplier load with dlt | [`D2_2_dlt_pipeline.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_2_dlt_pipeline.ipynb) |
 | 2 | Supplier changes and their history | [`D2_3_cdc_scd.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_3_cdc_scd.ipynb) |
-| 2 | Currencies, units and Arabic names | [`D2_4_cleaning.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_cleaning.ipynb) |
+| 2 | The batch that passed every test | [`D2_4_silent_changes.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_silent_changes.ipynb) |
 | 3 | The margin star schema | [`D3_1_star_schema.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_1_star_schema.ipynb) |
 | 3 | Models, environments and a state-aware rebuild | [`D3_2_transformations.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_2_transformations.ipynb) |
 | 3 | A contract that holds | [`D3_3_contracts.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_3_contracts.ipynb) |
@@ -45,7 +45,7 @@ Every answer the labs check stays the same.
 | 4 | The mart as an Iceberg table | [`D4_1_table_format.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_1_table_format.ipynb) |
 | 4 | One node or a local cluster | [`D4_2_distributed.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_2_distributed.ipynb) |
 | 4 | Shipment events with a watermark | [`D4_3_streaming.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_3_streaming.ipynb) |
-| 4 | Classification, masking and access tests | [`D4_4_governance.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_governance.ipynb) |
+| 4 | One feature, two paths | [`D4_4_feature_parity.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_feature_parity.ipynb) |
 
 **AI policy.** Lab 1.2 is done without an AI assistant. In the other labs an assistant may give hints; it does not
 write your queries, models or tests. The capstone allows coding agents: what they write must pass your own tests.
@@ -58,7 +58,8 @@ Every lab works in its own folder under `artifacts/<lab>/`, so the shared data i
 
 ## The case study: Qafila Trading
 
-Synthetic and deterministic (`qafila_data.py`, fixed seed), covering August to October 2026; no real personal data.
+Synthetic and deterministic (`qafila_data.py` and `qafila_more.py`, fixed seeds), covering August to October 2026 and
+the first week of November; no real personal data.
 Qafila sells to 240 shops, restaurants and hotels and buys from 18 suppliers in five countries.
 
 | Data | File | Contents |
@@ -69,7 +70,9 @@ Qafila sells to 240 shops, restaurants and hotels and buys from 18 suppliers in 
 | November batch | `data/raw/supplier_api/batch_2026-11-01*.jsonl` | the batch that breaks the contract, and the fixed one (Labs 3.3, 3.4, capstone) |
 | Supplier change feed | `data/raw/suppliers/` | the supplier table on 1 August and 31 October, and the change events between them |
 | Shipment events | `data/raw/events/shipment_events.jsonl` | the event stream of Lab 4.3 |
-| Reference states | `data/reference/` | finance's monthly margin and five answers, the old report, the reference supplier dimension, the keys of Labs 1.1 and 4.4 |
+| Customer accounts | `data/raw/crm/` | the credit limit history and today's row per customer, after the 28 October credit review (Labs 1.3, 4.4, capstone) |
+| Weekly order extracts | `data/raw/extracts/weekly/` | the first November week of order lines as sent after the order app's release, and as the producer corrected it (Lab 2.4) |
+| Reference states | `data/reference/` | finance's monthly margin and five answers, the old report, the reference supplier dimension, the key of Lab 1.1, a week of the query log (Lab 1.4) |
 | Data contract | `contracts/supplier_prices.odcs.yaml` | the supplier feed's contract in the Open Data Contract Standard v3.1.0 |
 | Models | `models/` | the staging and mart models as SQLMesh SQL files |
 
@@ -77,9 +80,10 @@ Qafila sells to 240 shops, restaurants and hotels and buys from 18 suppliers in 
 
 | File | What it is |
 |---|---|
-| `qafila.py` | paths, `check`, `reference`, `lab_dir`, `timed`, `warehouse` (a DuckDB file with the raw layer), `build_models`, `SupplierAPI` (a local paginated API with rate limits), `Log` (the file-backed event log) |
+| `qafila.py` | paths, `check`, `reference`, `lab_dir`, `timed`, `warehouse` (a DuckDB file with the raw layer), `build_models`, `crm`, `TRAINING_SQL` and `training_set` (Lab 1.3's training set), `FEATURES_SQL` and `features` (one feature definition for a backfill and a request), `SupplierAPI` (a local paginated API with rate limits), `Log` (the file-backed event log) |
 | `contract_gate.py` | compiles an ODCS contract's quality rules to SQL and runs them against a table |
 | `qafila_data.py` | regenerates the data: `uv run python qafila_data.py --force` |
+| `qafila_more.py` | regenerates the files of Labs 1.3, 1.4, 2.4 and 4.4 from the extracts: `uv run python qafila_more.py --force` |
 
 ## The capstone
 

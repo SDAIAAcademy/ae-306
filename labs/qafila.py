@@ -53,6 +53,77 @@ def ensure_data(force: bool = False) -> Path:
     return qafila_data.main(force=force)
 
 
+def ensure_more(force: bool = False) -> Path:
+    """The files of Labs 1.3, 1.4, 2.4 and 4.4 (qafila_more.py, seed 3061), derived from the extracts."""
+    ensure_data()
+    import qafila_more
+    return qafila_more.main(force=force)
+
+
+def crm(con):
+    """Reference state: the CRM's credit limit history and its current row per customer, in schema crm."""
+    ensure_more()
+    con.execute("CREATE SCHEMA IF NOT EXISTS crm")
+    c = posix(RAW / "crm")
+    for t in ("credit_limit_history", "customer_accounts"):
+        con.execute(f"CREATE OR REPLACE TABLE crm.{t} AS SELECT * FROM read_csv('{c}/{t}.csv', all_varchar = true)")
+    return con
+
+
+TRAINING_SQL = """
+WITH orders AS (
+  SELECT CAST(order_id AS BIGINT) AS order_id, customer_id, status, CAST(created_at AS TIMESTAMPTZ) AS created_at FROM raw.orders),
+revenue AS (
+  SELECT order_id, sum(revenue) AS revenue FROM (
+    SELECT DISTINCT CAST(order_id AS BIGINT) AS order_id, CAST(line_no AS INTEGER) AS line_no,
+           CAST(qty AS INTEGER) * CAST(unit_price_sar AS DOUBLE) * (1 - CAST(discount_pct AS DOUBLE) / 100) AS revenue
+    FROM raw.order_lines) GROUP BY 1),
+labels AS (
+  SELECT o.order_id, o.customer_id, o.created_at AS t,
+         CASE WHEN EXISTS (SELECT 1 FROM orders n WHERE n.customer_id = o.customer_id AND n.status = 'confirmed'
+                           AND n.created_at > o.created_at AND n.created_at <= o.created_at + INTERVAL 7 DAY)
+              THEN 0 ELSE 1 END AS no_reorder_7d
+  FROM orders o WHERE o.status = 'confirmed' AND o.created_at + INTERVAL 7 DAY <= TIMESTAMPTZ '2026-11-01 00:00:00+03'),
+past AS (
+  SELECT o.customer_id, o.created_at, r.revenue FROM orders o JOIN revenue r USING (order_id) WHERE o.status = 'confirmed')
+SELECT l.order_id, l.customer_id, l.t, l.no_reorder_7d,
+       count(p.created_at) FILTER (WHERE p.created_at >= l.t - INTERVAL 30 DAY) AS orders_30d,
+       round(coalesce(sum(p.revenue) FILTER (WHERE p.created_at >= l.t - INTERVAL 30 DAY), 0), 2) AS revenue_30d,
+       round(epoch(l.t - max(p.created_at)) / 86400, 2) AS days_since_prev
+FROM labels l LEFT JOIN past p ON p.customer_id = l.customer_id AND p.created_at < l.t
+GROUP BY l.order_id, l.customer_id, l.t, l.no_reorder_7d"""
+
+
+FEATURES_SQL = """
+WITH orders AS (
+  SELECT CAST(order_id AS BIGINT) AS order_id, customer_id, status, CAST(created_at AS TIMESTAMPTZ) AS created_at FROM raw.orders),
+revenue AS (
+  SELECT order_id, sum(revenue) AS revenue FROM (
+    SELECT DISTINCT CAST(order_id AS BIGINT) AS order_id, CAST(line_no AS INTEGER) AS line_no,
+           CAST(qty AS INTEGER) * CAST(unit_price_sar AS DOUBLE) * (1 - CAST(discount_pct AS DOUBLE) / 100) AS revenue
+    FROM raw.order_lines) GROUP BY 1),
+past AS (
+  SELECT o.customer_id, o.created_at, r.revenue FROM orders o JOIN revenue r USING (order_id) WHERE o.status = 'confirmed')
+SELECT q.order_id, q.customer_id, q.t,
+       count(p.created_at) FILTER (WHERE p.created_at >= q.t - INTERVAL 30 DAY) AS orders_30d,
+       round(coalesce(sum(p.revenue) FILTER (WHERE p.created_at >= q.t - INTERVAL 30 DAY), 0), 2) AS revenue_30d,
+       round(epoch(q.t - max(p.created_at)) / 86400, 2) AS days_since_prev
+FROM {requests} q LEFT JOIN past p ON p.customer_id = q.customer_id AND p.created_at < q.t
+GROUP BY q.order_id, q.customer_id, q.t"""
+
+
+def features(con, requests: str):
+    """The three history features for any table of requests (order_id, customer_id, t): one definition for a backfill
+    and for a single request (the capstone's use of Labs 1.3 and 4.4)."""
+    return con.sql(FEATURES_SQL.format(requests=requests))
+
+
+def training_set(con, name: str = "training"):
+    """Reference state: Lab 1.3's training set (label and the three history features as of each order), no credit limit."""
+    con.execute(f"CREATE OR REPLACE TABLE {name} AS {TRAINING_SQL} ORDER BY order_id")
+    return con.table(name)
+
+
 def reference(name: str):
     """A reference result written by the data generator (data/reference/<name>.json)."""
     ensure_data()
