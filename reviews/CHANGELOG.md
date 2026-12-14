@@ -1,5 +1,21 @@
 # Changes
 
+## 2027.3.0 (2026-12-14)
+
+Track alignment: three sessions that repeated FN-104 and FN-106 are replaced by topics the AE path did not teach, Day 1 Session 4 is re-aimed, and the practice bank gains exam-style items.
+
+- Replaced: day 1, session 3 "Window functions" (taught in FN-104) by "Point-in-time joins": closed label windows, the leak in today's customer row, as-of joins, history from the past only, arrival time against event time, and tests on a training set. New Lab 1.3 `D1_3_point_in_time.ipynb` with its solution.
+- Re-aimed: day 1, session 4 "Columnar files and partitioning" as "Partition design for the queries that run": the choice of file format is recalled from FN-104 in one slide; the session starts from a week of the query log, chooses the partition column by its share of runs, and sorts inside partitions. Lab 1.4 now starts from the query log; the CSV comparison is gone.
+- Replaced: day 2, session 4 "Cleaning with dataframes" (taught in FN-104) by "Silent upstream changes": a renamed column that arrives empty, a default fill and a change of meaning (prices with VAT) that pass every schema test; batch profiles, bands from accepted batches, contract clauses for meaning and a quarantine. New Lab 2.4 `D2_4_silent_changes.ipynb`. Day 2 is now "Ingest and guard".
+- Replaced: day 4, session 4 "Governance with PDPL and NDMO" (owned by FN-106 and AE-207) by "Feature pipelines for training and serving": train-serve skew found by replaying requests, three causes counted, one feature definition for the backfill and the request, backfilling a new feature, freshness of precomputed values and the feature store pattern. New Lab 4.4 `D4_4_feature_parity.ipynb`.
+- Added: `labs/qafila_more.py` (seed 3061), which writes the customer accounts and credit limit history, the two November weekly order extracts and the query log; planted problems 13 to 15 in the answer key. `qafila.py` gains `crm`, `TRAINING_SQL`, `training_set`, `FEATURES_SQL` and `features`.
+- Added: day 3 slides `type-2-join-as-of`, `full-or-incremental`, `meaning-rules-in-contract` and `alert-owner-can-act`, which tie the type 2 join and the contract to Days 1 and 2.
+- Changed: LO6 is now "point-in-time training sets and a feature pipeline with one definition"; LO1, LO4 and LO5 name the as-of join, profile checks and the query log. AE-201 is added to the prerequisites, for the train-serve skew it introduces.
+- Changed: the capstone's sixth requirement is the reorder model's point-in-time features with a parity test (`features` step, 4 tests) in place of governance; the rubric line is "Table format and features".
+- Removed: Labs `D1_3_windows`, `D2_4_cleaning` and `D4_4_governance`, `data/reference/classification.json`, and five practice items on windows and governance.
+- Added: 20 exam-style practice items, one or more per session, with figures and worked explanations.
+- Added: the sources "DuckDB: AS OF joins", "Feast: point-in-time joins" and "SQLMesh: model kinds".
+
 ## 2027.2.0 (2026-11-24)
 
 - Added: `expand-migrate-contract` and `cutover-register` (day 3, session 3), a rename made without breaking any consumer: expand with both fields, migrate consumers one at a time, contract only after the last one has moved, read from a register of consumers and a parallel check on the shipment extract.

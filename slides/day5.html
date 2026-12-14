@@ -12,7 +12,7 @@
   </div>
 </section>
 
-<section class="slide" data-label="The brief" id="the-brief" data-lo="LO1 LO2 LO3">
+<section class="slide" data-label="The brief" id="the-brief" data-lo="LO1 LO2 LO3 LO6">
   <div class="kicker">What you build</div>
   <h2>Qafila's margin mart, from the raw extracts to an Iceberg table</h2>
   <div class="cols cols-2">
@@ -24,11 +24,11 @@
     <ul class="bullets small">
       <li><b>Gate</b> each batch with the contract: a broken one changes nothing.</li>
       <li><b>Store</b> the mart as Iceberg, read by a second engine.</li>
-      <li><b>Govern</b> the fields: register, masking, access tests.</li>
+      <li><b>Feed</b> the reorder model: features as of each order, one definition, a parity test.</li>
     </ul>
   </div>
   <div class="callout note small mt"><b>Starter:</b> <code>labs/capstone/pipeline.py</code> has the nine steps, each naming the lab it reuses. The first is done.</div>
-  <aside class="notes"><p>Each bullet is one lab they have already done: 2.1 and 2.3 for ingestion, 3.1 and 3.2 for the model, 3.3 for the gate, 3.4 for orchestration, 4.1 for Iceberg, 4.4 for governance. The capstone is the first time the pieces run in one pipeline, in order, on one database. The trainer's reference solution is labs/solutions/capstone_pipeline.py: it runs end to end in about 25 seconds on a laptop and passes 13 tests, 14 with the backfill; do not share it before the defences.</p></aside>
+  <aside class="notes"><p>Each bullet is one lab they have already done: 2.1 and 2.3 for ingestion, 3.1 and 3.2 for the model, 3.3 for the gate, 3.4 for orchestration, 4.1 for Iceberg, 1.3 and 4.4 for the features. The capstone is the first time the pieces run in one pipeline, in order, on one database. The trainer's reference solution is labs/solutions/capstone_pipeline.py: it runs end to end in about 25 seconds on a laptop and passes 13 tests, 14 with the backfill; do not share it before the defences.</p></aside>
 </section>
 
 <section class="slide" data-label="What the assessor re-runs" id="rerun" data-lo="LO3 LO4">
@@ -61,7 +61,7 @@ uv run python capstone/pipeline.py --backfill 2026-10</code></pre></div>
     <div class="row"><span>Ingestion and history</span><div class="bar c-cyan" style="--w:80%"></div><span class="val">20%</span></div>
     <div class="row"><span>Tests and contract</span><div class="bar c-coral" style="--w:80%"></div><span class="val">20%</span></div>
     <div class="row"><span>Orchestration and recovery</span><div class="bar c-purple" style="--w:60%"></div><span class="val">15%</span></div>
-    <div class="row"><span>Table format and governance</span><div class="bar c-amber" style="--w:40%"></div><span class="val">10%</span></div>
+    <div class="row"><span>Table format and features</span><div class="bar c-amber" style="--w:40%"></div><span class="val">10%</span></div>
     <div class="row"><span>Reproducibility</span><div class="bar c-teal" style="--w:40%"></div><span class="val">10%</span></div>
   </div>
   <div class="callout tip mt"><b>The repository is 60% of your result</b> and needs at least 60% on this rubric. The defence is 20%, the supervised checks 20%. The pass mark is 70% overall.</div>
@@ -122,7 +122,7 @@ uv run python capstone/pipeline.py --backfill 2026-10</code></pre></div>
     <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most would fix next.</p></div>
     <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
   </div>
-  <aside class="notes"><p>Fill these in from your scoring notes during the last break. Name repositories for strengths; keep gaps anonymous. Gaps worth checking for: freight joined at line grain again, costs from the current price instead of the price on the order date, and a governance step that masks the mart but leaves the raw customer table readable.</p></aside>
+  <aside class="notes"><p>Fill these in from your scoring notes during the last break. Name repositories for strengths; keep gaps anonymous. Gaps worth checking for: freight joined at line grain again, costs from the current price instead of the price on the order date, and reorder features computed with today's customer row or with the order being scored counted in its own window.</p></aside>
 </section>
 
 <section class="slide" data-label="What next" id="what-next">

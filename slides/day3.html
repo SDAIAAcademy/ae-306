@@ -68,7 +68,21 @@
   <aside class="notes"><p>Draw it on the board with the room. The supplier key points to a version, not to a supplier: that is how question 3 works without a special query. Date is kept as a column here; a full date dimension (holidays, fiscal periods) is the usual next step.</p></aside>
 </section>
 
-<section class="slide" data-label="Unknown" id="unknown-member" data-lo="LO3 LO6">
+<section class="slide" data-label="Version at the time" id="type-2-join-as-of" data-lo="LO3">
+  <div class="kicker">Lab 3.1 · step 3</div>
+  <h2>The fact points to the supplier version that was valid when the order was created</h2>
+  <pre class="code s" data-file="building fct_order_line"><code class="language-sql">LEFT JOIN mart.dim_supplier s
+  ON s.supplier_id = lines.supplier_id
+ AND lines.created_at &gt;= s.valid_from      -- the version had started
+ AND lines.created_at &lt;  s.valid_to        -- and had not yet ended</code></pre>
+  <ul class="bullets small">
+    <li>It is the same question as Day 1's as-of join: which value held at this row's moment?</li>
+    <li>The fact keeps <code>supplier_key</code>, so a later change of country never rewrites past margin.</li>
+  </ul>
+  <aside class="notes"><p>A half-open range (from inclusive, to exclusive) gives each moment exactly one version; BETWEEN on both ends gives two versions at the instant of a change. The grain test catches the duplicate. Lab 2.3 built these ranges from the change feed; Lab 1.3 used an as-of join because its credit history had only start dates.</p></aside>
+</section>
+
+<section class="slide" data-label="Unknown" id="unknown-member" data-lo="LO3">
   <div class="kicker">The erased customer</div>
   <h2>An unknown member keeps revenue that has lost its customer</h2>
   <ul class="bullets">
@@ -76,7 +90,7 @@
     <li>An inner join drops their 139,619 riyals from some reports and not others.</li>
     <li>A row <code>'Unknown'</code> in the dimension, and the fact points to it: every report shows the same total, with the unknown visible.</li>
   </ul>
-  <aside class="notes"><p>Day 4 returns to the erasure from the governance side: the orders stay because they are Qafila's own records, but nothing identifies the person any more. The unknown member is the modelling half of that answer.</p></aside>
+  <aside class="notes"><p>The orders stay because they are Qafila's own records, but nothing identifies the person any more; AE-207 covers the erasure duties under the Personal Data Protection Law. The unknown member is the modelling half of that answer, and Lab 1.3 kept the same 13 orders with a NULL credit limit for the same reason.</p></aside>
 </section>
 
 <section class="slide" data-label="Fan-out" id="freight-fan-out" data-lo="LO3">
@@ -162,6 +176,19 @@ QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1</code></pre>
     <tr><td>Filter rows in stg_orders</td><td>breaking</td><td>3: stg.orders, fct_order_line, margin_monthly</td><td>8</td></tr>
   </table>
   <aside class="notes"><p>This is the evidence LO3 asks for: "a rebuild that skips unchanged models". Non-breaking means nothing downstream reads what changed. The breaking change rebuilds its descendants only; customers, products, prices and the dimensions stay as they were.</p></aside>
+</section>
+
+<section class="slide" data-label="Incremental" id="full-or-incremental" data-lo="LO3">
+  <div class="kicker">Model kinds</div>
+  <h2>Rebuild a model in full, or only the time range that is new</h2>
+  <table class="t small">
+    <tr><th>Kind</th><th>Each run</th><th>Use when</th></tr>
+    <tr><td><code>FULL</code></td><td>rebuilds every row</td><td>the table is small, as all of Qafila's are</td></tr>
+    <tr><td><code>INCREMENTAL_BY_TIME_RANGE</code></td><td>rebuilds the days it is given</td><td>a fact grows by date and old days do not change</td></tr>
+    <tr><td><code>INCREMENTAL_BY_UNIQUE_KEY</code></td><td>merges changed rows by key</td><td>rows change after they arrive</td></tr>
+  </table>
+  <p class="small">An incremental model filters its source with the run's range, for example <code>WHERE order_date BETWEEN @start_ds AND @end_ds</code>.</p>
+  <aside class="notes"><p>The lab keeps every model FULL: three months of data rebuild in seconds. At a year of lines per day, the fact would become incremental by time range, and a backfill would be a plan over a range of days, the same idea as Lab 3.4's monthly partitions. dbt has the same choice under the name incremental materialisation. Sources: SQLMesh, model kinds.</p></aside>
 </section>
 
 <section class="slide" data-label="Agent SQL" id="verify-agent-sql" data-lo="LO3">
@@ -258,6 +285,24 @@ schema:
     <div class="card c-coral flat"><h4>What the margin reads</h4><p class="small mb0">102 prices before, 102 after the broken batch, unchanged to the halala. October's prices stay until the fix.</p></div>
   </div>
   <aside class="notes"><p>One failure can hide another: the rename stops the cost rule from running, so the negative cost appears only after mapping the column. The stretch quarantines it: 36 rows load, 1 waits. A renamed column is never quarantined; every row is affected.</p></aside>
+</section>
+
+<section class="slide" data-label="Meaning rules" id="meaning-rules-in-contract" data-lo="LO4">
+  <div class="kicker">From Day 2</div>
+  <h2>Day 2's meaning clauses belong in the same contract file</h2>
+  <pre class="code s" data-file="contracts/order_lines.odcs.yaml (part)"><code class="language-yaml">      - name: discount_pct
+        required: true
+        quality:
+          - id: discount_present
+            description: Sent on every line; 0 for no discount. Empty is not 0.
+            type: sql
+            query: SELECT avg(CASE WHEN {property} IS NULL THEN 1 ELSE 0 END) FROM {object}
+            mustBeLessThan: 0.02</code></pre>
+  <ul class="bullets small">
+    <li>A schema rule fails on a broken feed. A profile rule fails on a feed that changed its meaning.</li>
+    <li>The description is the sentence the producer agreed to; the threshold is the band from history.</li>
+  </ul>
+  <aside class="notes"><p>Lab 2.4 held the November order batch with four clauses written in Python. Written into the contract, they run in the same gate as today's schema rules and they are visible to the producer's team, who can test a release against them before it ships. The threshold 0.02 is the band of Lab 2.4 step 3; keep the history it came from next to the contract.</p></aside>
 </section>
 
 <section class="slide" data-label="Parallel change" id="expand-migrate-contract" data-lo="LO4">
@@ -368,6 +413,20 @@ schema:
   <aside class="notes"><p>OpenLineage is the open standard for these events; Marquez is a reference server that stores them. The stretch of Lab 3.4 builds the events from Dagster's materialisations and the graph.</p></aside>
 </section>
 
+<section class="slide" data-label="Alert" id="alert-owner-can-act" data-lo="LO4">
+  <div class="kicker">After the block</div>
+  <h2>An alert the owner can act on says what failed, what was held and what stayed</h2>
+  <table class="t small">
+    <tr><th>Field</th><th>The November supplier batch</th></tr>
+    <tr><td>Contract and rule</td><td>qafila-supplier-prices, cost_present</td></tr>
+    <tr><td>Batch</td><td>batch_2026-11-01, 37 rows, kept in raw</td></tr>
+    <tr><td>Not refreshed</td><td>current_prices and fct_order_line: "Not executing"</td></tr>
+    <tr><td>In place</td><td>October's prices, from the last run that passed</td></tr>
+    <tr><td>Who acts</td><td>the supplier feed's owner, named in the contract</td></tr>
+  </table>
+  <aside class="notes"><p>An alert that says only "pipeline failed" sends the on-call engineer to read logs at night. One that names the rule, the batch and what stayed in place can go straight to the producer, and finance can be told that the report is one day old and why. Build the message from the run log of Lab 3.4; the lineage events on the previous slide give the "not refreshed" list.</p></aside>
+</section>
+
 <section class="slide" id="checkpoint-4" data-lo="LO4">
   <div class="kicker">Checkpoint</div>
   <h2>Retry or block?</h2>
@@ -405,7 +464,7 @@ schema:
   <ul class="bullets">
     <li>An Iceberg table that a second engine reads, at today's snapshot and at last week's</li>
     <li>When a distributed engine pays, measured on a laptop</li>
-    <li>Shipment events that arrive late, and the classification of every field Qafila holds</li>
+    <li>Shipment events that arrive late, and the reorder model's features computed one way for training and serving</li>
   </ul>
   <p class="small">Before tomorrow: run <code>uv run python -c "import pyiceberg, dask"</code>, or open Lab 4.1 in Colab once.</p>
   <aside class="notes"><p>Lab 4.1 needs DuckDB's iceberg extension, which DuckDB downloads on first use: check the network on the training room's machines before the day.</p></aside>
