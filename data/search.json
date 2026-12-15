@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.4",
+  "engine": "1.0.5",
   "build": {
     "at": "2026-12-15T08:59:57Z",
     "version": "2027.3.1",
@@ -114,7 +114,7 @@
       "n": 12,
       "session": 1,
       "title": "Ten workloads, three layers",
-      "text": "Lab 1.1 · 25 min Ten workloads, three layers Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten of the wholesaler's workloads in transactional, warehouse or lakehouse layers and justify each. D1_1_platform_shapes.ipynb Open the order database and the extracts 4 min A point lookup and an aggregate, in both engines 7 min Place ten workloads, with a reason each 10 min Compare with the key and defend one difference 4 min ✱ Stretch: Where would a nightly copy of the order database live, and why?",
+      "text": "Lab 1.1 · 25 min Ten workloads, three layers Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten of the wholesaler's workloads in transactional, warehouse or lakehouse layers and justify each. Open in Colab Open the order database and the extracts 4 min A point lookup and an aggregate, in both engines 7 min Place ten workloads, with a reason each 10 min Compare with the key and defend one difference 4 min ✱ Stretch: Where would a nightly copy of the order database live, and why?",
       "href": "../slides/day1.html#lab-1-1"
     },
     {
@@ -195,7 +195,7 @@
       "n": 21,
       "session": 2,
       "title": "Reproduce the monthly margin",
-      "text": "Lab 1.2 · 25 min Reproduce the monthly margin Query the raw extracts in place and reproduce finance's monthly margin without AI assistance; trace the gap to two defects and write them down. D1_2_margin_sql.ipynb Read the extracts in place and profile them 5 min Revenue and cost per line, with the price valid on the order date 8 min The monthly margin against finance's reference 6 min Find the two defects and write the note 6 min ✱ Stretch: An incremental predicate: recompute only the month that changed",
+      "text": "Lab 1.2 · 25 min Reproduce the monthly margin Query the raw extracts in place and reproduce finance's monthly margin without AI assistance; trace the gap to two defects and write them down. Open in Colab Read the extracts in place and profile them 5 min Revenue and cost per line, with the price valid on the order date 8 min The monthly margin against finance's reference 6 min Find the two defects and write the note 6 min ✱ Stretch: An incremental predicate: recompute only the month that changed",
       "href": "../slides/day1.html#lab-1-2"
     },
     {
@@ -303,7 +303,7 @@
       "n": 33,
       "session": 3,
       "title": "A training set as of each order",
-      "text": "Lab 1.3 · 25 min A training set as of each order Label each confirmed order by whether the customer orders again within seven days, see what a join to today's customer table leaks, and build the credit limit and order-history features as of each order. D1_3_point_in_time.ipynb The label and its closed window 5 min The join to today's table, and what it predicts 5 min The credit limit as of each order, with an as-of join 7 min Order history from the past only 8 min ✱ Stretch: Features as of the last nightly load",
+      "text": "Lab 1.3 · 25 min A training set as of each order Label each confirmed order by whether the customer orders again within seven days, see what a join to today's customer table leaks, and build the credit limit and order-history features as of each order. Open in Colab The label and its closed window 5 min The join to today's table, and what it predicts 5 min The credit limit as of each order, with an as-of join 7 min Order history from the past only 8 min ✱ Stretch: Features as of the last nightly load",
       "href": "../slides/day1.html#lab-1-3"
     },
     {
@@ -402,7 +402,7 @@
       "n": 44,
       "session": 4,
       "title": "A layout chosen from the query log",
-      "text": "Lab 1.4 · 25 min A layout chosen from the query log Read a week of queries against the order lines, then lay them out sorted and partitioned by month, and measure the row groups, files and bytes each query reads, including the cost of too many small files. D1_4_columnar.ipynb Read the query log 5 min Row groups and their statistics 6 min Partition by month and query one month 8 min Too many small files, measured 6 min ✱ Stretch: Prove the pruning in the query plan",
+      "text": "Lab 1.4 · 25 min A layout chosen from the query log Read a week of queries against the order lines, then lay them out sorted and partitioned by month, and measure the row groups, files and bytes each query reads, including the cost of too many small files. Open in Colab Read the query log 5 min Row groups and their statistics 6 min Partition by month and query one month 8 min Too many small files, measured 6 min ✱ Stretch: Prove the pruning in the query plan",
       "href": "../slides/day1.html#lab-1-4"
     },
     {
@@ -519,7 +519,7 @@
       "n": 11,
       "session": 1,
       "title": "An incremental, idempotent API load",
-      "text": "Lab 2.1 · 25 min An incremental, idempotent API load Load the paginated supplier price API into DuckDB with a stored cursor, survive rate limits, and show that a re-run adds no duplicates. D2_1_api_ingestion.ipynb One request: read the page and the cursor 4 min Follow every page, back off on 429 7 min Load with a key and a stored cursor 8 min Run it twice, then after new data 6 min ✱ Stretch: Keep the rows and the cursor in one transaction",
+      "text": "Lab 2.1 · 25 min An incremental, idempotent API load Load the paginated supplier price API into DuckDB with a stored cursor, survive rate limits, and show that a re-run adds no duplicates. Open in Colab One request: read the page and the cursor 4 min Follow every page, back off on 429 7 min Load with a key and a stored cursor 8 min Run it twice, then after new data 6 min ✱ Stretch: Keep the rows and the cursor in one transaction",
       "href": "../slides/day2.html#lab-2-1"
     },
     {
@@ -591,7 +591,7 @@
       "n": 19,
       "session": 2,
       "title": "The supplier load with dlt",
-      "text": "Lab 2.2 · 25 min The supplier load with dlt Rebuild the supplier price load with dlt, absorb the new incoterm column, and inspect the stored state and load history. D2_2_dlt_pipeline.ipynb Declare the resource and run the pipeline 7 min Read what was created: tables, columns, state 5 min New data with a new column: run again 7 min Prove the merge: no duplicates, corrections applied 6 min ✱ Stretch: Freeze the schema and watch the next new column fail",
+      "text": "Lab 2.2 · 25 min The supplier load with dlt Rebuild the supplier price load with dlt, absorb the new incoterm column, and inspect the stored state and load history. Open in Colab Declare the resource and run the pipeline 7 min Read what was created: tables, columns, state 5 min New data with a new column: run again 7 min Prove the merge: no duplicates, corrections applied 6 min ✱ Stretch: Freeze the schema and watch the next new column fail",
       "href": "../slides/day2.html#lab-2-2"
     },
     {
@@ -663,7 +663,7 @@
       "n": 27,
       "session": 3,
       "title": "Supplier changes and their history",
-      "text": "Lab 2.3 · 25 min Supplier changes and their history Apply the supplier change feed of updates and deletes, reconcile with the source, and keep supplier history as a slowly changing dimension with correct validity ranges. D2_3_cdc_scd.ipynb Read the feed: duplicates and out-of-order events 5 min Latest state per supplier with MERGE 7 min Reconcile with the source snapshot 4 min Type 2 history with valid ranges 9 min ✱ Stretch: As-of join: margin by supplier country at order time",
+      "text": "Lab 2.3 · 25 min Supplier changes and their history Apply the supplier change feed of updates and deletes, reconcile with the source, and keep supplier history as a slowly changing dimension with correct validity ranges. Open in Colab Read the feed: duplicates and out-of-order events 5 min Latest state per supplier with MERGE 7 min Reconcile with the source snapshot 4 min Type 2 history with valid ranges 9 min ✱ Stretch: As-of join: margin by supplier country at order time",
       "href": "../slides/day2.html#lab-2-3"
     },
     {
@@ -771,7 +771,7 @@
       "n": 39,
       "session": 4,
       "title": "The batch that passed every test",
-      "text": "Lab 2.4 · 25 min The batch that passed every test Run the schema tests on the first November week of order lines, profile it against four accepted weeks, find three silent changes and write the contract clauses that hold it. D2_4_silent_changes.ipynb The batch passes the schema tests 4 min Profile the last four accepted weeks and the new batch 7 min Bands from history, and the three changes 6 min Contract clauses and the quarantine 8 min ✱ Stretch: What each change did to the margin",
+      "text": "Lab 2.4 · 25 min The batch that passed every test Run the schema tests on the first November week of order lines, profile it against four accepted weeks, find three silent changes and write the contract clauses that hold it. Open in Colab The batch passes the schema tests 4 min Profile the last four accepted weeks and the new batch 7 min Bands from history, and the three changes 6 min Contract clauses and the quarantine 8 min ✱ Stretch: What each change did to the margin",
       "href": "../slides/day2.html#lab-2-4"
     },
     {
@@ -906,7 +906,7 @@
       "n": 13,
       "session": 1,
       "title": "The margin star schema",
-      "text": "Lab 3.1 · 25 min The margin star schema Draw the margin star schema at order-line grain, build it, and check it against the finance team's five margin questions. D3_1_star_schema.ipynb Draw the star: grain, facts, dimensions 6 min Dimensions with an unknown member 5 min The fact table, and a grain test 6 min Five finance questions against the key 8 min ✱ Stretch: Allocate freight by pieces instead of revenue: which answers move?",
+      "text": "Lab 3.1 · 25 min The margin star schema Draw the margin star schema at order-line grain, build it, and check it against the finance team's five margin questions. Open in Colab Draw the star: grain, facts, dimensions 6 min Dimensions with an unknown member 5 min The fact table, and a grain test 6 min Five finance questions against the key 8 min ✱ Stretch: Allocate freight by pieces instead of revenue: which answers move?",
       "href": "../slides/day3.html#lab-3-1"
     },
     {
@@ -978,7 +978,7 @@
       "n": 21,
       "session": 2,
       "title": "Models, environments and a state-aware rebuild",
-      "text": "Lab 3.2 · 25 min Models, environments and a state-aware rebuild Build the wholesaler's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it. D3_2_transformations.ipynb The project and its first commit 5 min Write the mart model 6 min Plan dev, then promote to prod 6 min Change one model: what rebuilds? 8 min ✱ Stretch: Review an agent-written model: run it against your tests before you trust it",
+      "text": "Lab 3.2 · 25 min Models, environments and a state-aware rebuild Build the wholesaler's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it. Open in Colab The project and its first commit 5 min Write the mart model 6 min Plan dev, then promote to prod 6 min Change one model: what rebuilds? 8 min ✱ Stretch: Review an agent-written model: run it against your tests before you trust it",
       "href": "../slides/day3.html#lab-3-2"
     },
     {
@@ -1068,7 +1068,7 @@
       "n": 31,
       "session": 3,
       "title": "A contract that holds",
-      "text": "Lab 3.3 · 25 min A contract that holds Write tests and an ODCS contract for the supplier feed, compile the contract to SQL checks, break the feed on purpose and watch the gate keep the mart unchanged. D3_3_contracts.ipynb Tests on the staged prices 6 min The contract in YAML 6 min Compile the contract to SQL checks 6 min Break the feed: the gate holds 7 min ✱ Stretch: Quarantine the failing rows instead of blocking: when is that right?",
+      "text": "Lab 3.3 · 25 min A contract that holds Write tests and an ODCS contract for the supplier feed, compile the contract to SQL checks, break the feed on purpose and watch the gate keep the mart unchanged. Open in Colab Tests on the staged prices 6 min The contract in YAML 6 min Compile the contract to SQL checks 6 min Break the feed: the gate holds 7 min ✱ Stretch: Quarantine the failing rows instead of blocking: when is that right?",
       "href": "../slides/day3.html#lab-3-3"
     },
     {
@@ -1140,7 +1140,7 @@
       "n": 39,
       "session": 4,
       "title": "Assets, a failure, a retry and a backfill",
-      "text": "Lab 3.4 · 25 min Assets, a failure, a retry and a backfill Declare the pipeline as Dagster assets on a nightly schedule, watch a retry absorb a flaky API, let the contract check block the mart, fix the feed and backfill one month. D3_4_orchestration.ipynb Assets, their graph and a schedule 6 min A flaky source and a retry policy 5 min The broken feed: the check blocks the mart 7 min Fix, then backfill one month 7 min ✱ Stretch: Emit lineage events for each run",
+      "text": "Lab 3.4 · 25 min Assets, a failure, a retry and a backfill Declare the pipeline as Dagster assets on a nightly schedule, watch a retry absorb a flaky API, let the contract check block the mart, fix the feed and backfill one month. Open in Colab Assets, their graph and a schedule 6 min A flaky source and a retry policy 5 min The broken feed: the check blocks the mart 7 min Fix, then backfill one month 7 min ✱ Stretch: Emit lineage events for each run",
       "href": "../slides/day3.html#lab-3-4"
     },
     {
@@ -1266,7 +1266,7 @@
       "n": 12,
       "session": 1,
       "title": "The mart as an Iceberg table",
-      "text": "Lab 4.1 · 25 min The mart as an Iceberg table Write the margin mart to an Iceberg table partitioned by month, add a column, append a month, and read the current and an earlier snapshot from DuckDB with identical results. D4_1_table_format.ipynb Create the table and its partition spec 6 min Walk the metadata on disk 4 min Evolve the schema and append 6 min Two engines, two snapshots 9 min ✱ Stretch: Expire old snapshots and see which files go",
+      "text": "Lab 4.1 · 25 min The mart as an Iceberg table Write the margin mart to an Iceberg table partitioned by month, add a column, append a month, and read the current and an earlier snapshot from DuckDB with identical results. Open in Colab Create the table and its partition spec 6 min Walk the metadata on disk 4 min Evolve the schema and append 6 min Two engines, two snapshots 9 min ✱ Stretch: Expire old snapshots and see which files go",
       "href": "../slides/day4.html#lab-4-1"
     },
     {
@@ -1329,7 +1329,7 @@
       "n": 19,
       "session": 2,
       "title": "One node or a local cluster",
-      "text": "Lab 4.2 · 25 min One node or a local cluster Run the heaviest transformation, the as-of margin join, on Dask in local cluster mode and on DuckDB, and compare run time and peak memory at two data sizes. D4_2_distributed.ipynb The heaviest transformation on one node 5 min The same on a local cluster 8 min Read the task graph: where is the shuffle? 5 min Time and memory at two sizes 7 min ✱ Stretch: Find the size at which the cluster wins on your laptop",
+      "text": "Lab 4.2 · 25 min One node or a local cluster Run the heaviest transformation, the as-of margin join, on Dask in local cluster mode and on DuckDB, and compare run time and peak memory at two data sizes. Open in Colab The heaviest transformation on one node 5 min The same on a local cluster 8 min Read the task graph: where is the shuffle? 5 min Time and memory at two sizes 7 min ✱ Stretch: Find the size at which the cluster wins on your laptop",
       "href": "../slides/day4.html#lab-4-2"
     },
     {
@@ -1392,7 +1392,7 @@
       "n": 26,
       "session": 3,
       "title": "Shipment events with a watermark",
-      "text": "Lab 4.3 · 25 min Shipment events with a watermark Consume shipment events from a local single-broker log, survive a crash without double counting, handle late arrivals with a watermark and reconcile daily deliveries with the batch result. D4_3_streaming.ipynb Produce and consume by offset 5 min Crash, replay and count once 7 min Daily windows with a watermark 8 min Reconcile with the batch result 5 min ✱ Stretch: Two watermarks: what each one drops and how late it answers",
+      "text": "Lab 4.3 · 25 min Shipment events with a watermark Consume shipment events from a local single-broker log, survive a crash without double counting, handle late arrivals with a watermark and reconcile daily deliveries with the batch result. Open in Colab Produce and consume by offset 5 min Crash, replay and count once 7 min Daily windows with a watermark 8 min Reconcile with the batch result 5 min ✱ Stretch: Two watermarks: what each one drops and how late it answers",
       "href": "../slides/day4.html#lab-4-3"
     },
     {
@@ -1491,7 +1491,7 @@
       "n": 37,
       "session": 4,
       "title": "One feature, two paths",
-      "text": "Lab 4.4 · 25 min One feature, two paths Replay 300 past orders through the batch path and the sales app's own feature code, count the mismatches and their causes, and replace both with one definition that serves the backfill and a single request. D4_4_feature_parity.ipynb Read both definitions and predict where they differ 4 min A parity test on 300 replayed orders 7 min Three causes, each counted 6 min One definition for the backfill and the request 8 min ✱ Stretch: Backfill a new feature without reading the future",
+      "text": "Lab 4.4 · 25 min One feature, two paths Replay 300 past orders through the batch path and the sales app's own feature code, count the mismatches and their causes, and replace both with one definition that serves the backfill and a single request. Open in Colab Read both definitions and predict where they differ 4 min A parity test on 300 replayed orders 7 min Three causes, each counted 6 min One definition for the backfill and the request 8 min ✱ Stretch: Backfill a new feature without reading the future",
       "href": "../slides/day4.html#lab-4-4"
     },
     {

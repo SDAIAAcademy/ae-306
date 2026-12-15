@@ -128,7 +128,7 @@ Lab 1.1 · 25 min
 
 Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten of the wholesaler's workloads in transactional, warehouse or lakehouse layers and justify each.
 
-[D1_1_platform_shapes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_1_platform_shapes.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_1_platform_shapes.ipynb)
 
 - [ ] Open the order database and the extracts (4 min)
 - [ ] A point lookup and an aggregate, in both engines (7 min)
@@ -237,7 +237,7 @@ Lab 1.2 · 25 min
 
 Query the raw extracts in place and reproduce finance's monthly margin without AI assistance; trace the gap to two defects and write them down.
 
-[D1_2_margin_sql.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_2_margin_sql.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_2_margin_sql.ipynb)
 
 - [ ] Read the extracts in place and profile them (5 min)
 - [ ] Revenue and cost per line, with the price valid on the order date (8 min)
@@ -382,7 +382,7 @@ Lab 1.3 · 25 min
 
 Label each confirmed order by whether the customer orders again within seven days, see what a join to today's customer table leaks, and build the credit limit and order-history features as of each order.
 
-[D1_3_point_in_time.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_point_in_time.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_point_in_time.ipynb)
 
 - [ ] The label and its closed window (5 min)
 - [ ] The join to today's table, and what it predicts (5 min)
@@ -509,7 +509,7 @@ Lab 1.4 · 25 min
 
 Read a week of queries against the order lines, then lay them out sorted and partitioned by month, and measure the row groups, files and bytes each query reads, including the cost of too many small files.
 
-[D1_4_columnar.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb)
 
 - [ ] Read the query log (5 min)
 - [ ] Row groups and their statistics (6 min)

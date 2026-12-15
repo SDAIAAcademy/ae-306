@@ -131,7 +131,7 @@ Lab 2.1 · 25 min
 
 Load the paginated supplier price API into DuckDB with a stored cursor, survive rate limits, and show that a re-run adds no duplicates.
 
-[D2_1_api_ingestion.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_1_api_ingestion.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_1_api_ingestion.ipynb)
 
 - [ ] One request: read the page and the cursor (4 min)
 - [ ] Follow every page, back off on 429 (7 min)
@@ -230,7 +230,7 @@ Lab 2.2 · 25 min
 
 Rebuild the supplier price load with dlt, absorb the new incoterm column, and inspect the stored state and load history.
 
-[D2_2_dlt_pipeline.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_2_dlt_pipeline.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_2_dlt_pipeline.ipynb)
 
 - [ ] Declare the resource and run the pipeline (7 min)
 - [ ] Read what was created: tables, columns, state (5 min)
@@ -331,7 +331,7 @@ Lab 2.3 · 25 min
 
 Apply the supplier change feed of updates and deletes, reconcile with the source, and keep supplier history as a slowly changing dimension with correct validity ranges.
 
-[D2_3_cdc_scd.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_3_cdc_scd.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_3_cdc_scd.ipynb)
 
 - [ ] Read the feed: duplicates and out-of-order events (5 min)
 - [ ] Latest state per supplier with MERGE (7 min)
@@ -476,7 +476,7 @@ Lab 2.4 · 25 min
 
 Run the schema tests on the first November week of order lines, profile it against four accepted weeks, find three silent changes and write the contract clauses that hold it.
 
-[D2_4_silent_changes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_silent_changes.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_silent_changes.ipynb)
 
 - [ ] The batch passes the schema tests (4 min)
 - [ ] Profile the last four accepted weeks and the new batch (7 min)

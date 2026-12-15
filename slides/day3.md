@@ -145,7 +145,7 @@ Lab 3.1 · 25 min
 
 Draw the margin star schema at order-line grain, build it, and check it against the finance team's five margin questions.
 
-[D3_1_star_schema.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_1_star_schema.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_1_star_schema.ipynb)
 
 - [ ] Draw the star: grain, facts, dimensions (6 min)
 - [ ] Dimensions with an unknown member (5 min)
@@ -234,7 +234,7 @@ Lab 3.2 · 25 min
 
 Build the wholesaler's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.
 
-[D3_2_transformations.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_2_transformations.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_2_transformations.ipynb)
 
 - [ ] The project and its first commit (5 min)
 - [ ] Write the mart model (6 min)
@@ -370,7 +370,7 @@ Lab 3.3 · 25 min
 
 Write tests and an ODCS contract for the supplier feed, compile the contract to SQL checks, break the feed on purpose and watch the gate keep the mart unchanged.
 
-[D3_3_contracts.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_3_contracts.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_3_contracts.ipynb)
 
 - [ ] Tests on the staged prices (6 min)
 - [ ] The contract in YAML (6 min)
@@ -463,7 +463,7 @@ Lab 3.4 · 25 min
 
 Declare the pipeline as Dagster assets on a nightly schedule, watch a retry absorb a flaky API, let the contract check block the mart, fix the feed and backfill one month.
 
-[D3_4_orchestration.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_4_orchestration.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_4_orchestration.ipynb)
 
 - [ ] Assets, their graph and a schedule (6 min)
 - [ ] A flaky source and a retry policy (5 min)

@@ -144,7 +144,7 @@ Lab 1.1 · 25 min
 
 Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten of the wholesaler's workloads in transactional, warehouse or lakehouse layers and justify each.
 
-[D1_1_platform_shapes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_1_platform_shapes.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_1_platform_shapes.ipynb)
 
 - [ ] Open the order database and the extracts (4 min)
 - [ ] A point lookup and an aggregate, in both engines (7 min)
@@ -253,7 +253,7 @@ Lab 1.2 · 25 min
 
 Query the raw extracts in place and reproduce finance's monthly margin without AI assistance; trace the gap to two defects and write them down.
 
-[D1_2_margin_sql.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_2_margin_sql.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_2_margin_sql.ipynb)
 
 - [ ] Read the extracts in place and profile them (5 min)
 - [ ] Revenue and cost per line, with the price valid on the order date (8 min)
@@ -398,7 +398,7 @@ Lab 1.3 · 25 min
 
 Label each confirmed order by whether the customer orders again within seven days, see what a join to today's customer table leaks, and build the credit limit and order-history features as of each order.
 
-[D1_3_point_in_time.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_point_in_time.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_point_in_time.ipynb)
 
 - [ ] The label and its closed window (5 min)
 - [ ] The join to today's table, and what it predicts (5 min)
@@ -525,7 +525,7 @@ Lab 1.4 · 25 min
 
 Read a week of queries against the order lines, then lay them out sorted and partitioned by month, and measure the row groups, files and bytes each query reads, including the cost of too many small files.
 
-[D1_4_columnar.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb)
 
 - [ ] Read the query log (5 min)
 - [ ] Row groups and their statistics (6 min)
@@ -671,7 +671,7 @@ Lab 2.1 · 25 min
 
 Load the paginated supplier price API into DuckDB with a stored cursor, survive rate limits, and show that a re-run adds no duplicates.
 
-[D2_1_api_ingestion.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_1_api_ingestion.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_1_api_ingestion.ipynb)
 
 - [ ] One request: read the page and the cursor (4 min)
 - [ ] Follow every page, back off on 429 (7 min)
@@ -770,7 +770,7 @@ Lab 2.2 · 25 min
 
 Rebuild the supplier price load with dlt, absorb the new incoterm column, and inspect the stored state and load history.
 
-[D2_2_dlt_pipeline.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_2_dlt_pipeline.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_2_dlt_pipeline.ipynb)
 
 - [ ] Declare the resource and run the pipeline (7 min)
 - [ ] Read what was created: tables, columns, state (5 min)
@@ -871,7 +871,7 @@ Lab 2.3 · 25 min
 
 Apply the supplier change feed of updates and deletes, reconcile with the source, and keep supplier history as a slowly changing dimension with correct validity ranges.
 
-[D2_3_cdc_scd.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_3_cdc_scd.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_3_cdc_scd.ipynb)
 
 - [ ] Read the feed: duplicates and out-of-order events (5 min)
 - [ ] Latest state per supplier with MERGE (7 min)
@@ -1016,7 +1016,7 @@ Lab 2.4 · 25 min
 
 Run the schema tests on the first November week of order lines, profile it against four accepted weeks, find three silent changes and write the contract clauses that hold it.
 
-[D2_4_silent_changes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_silent_changes.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_silent_changes.ipynb)
 
 - [ ] The batch passes the schema tests (4 min)
 - [ ] Profile the last four accepted weeks and the new batch (7 min)
@@ -1176,7 +1176,7 @@ Lab 3.1 · 25 min
 
 Draw the margin star schema at order-line grain, build it, and check it against the finance team's five margin questions.
 
-[D3_1_star_schema.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_1_star_schema.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_1_star_schema.ipynb)
 
 - [ ] Draw the star: grain, facts, dimensions (6 min)
 - [ ] Dimensions with an unknown member (5 min)
@@ -1265,7 +1265,7 @@ Lab 3.2 · 25 min
 
 Build the wholesaler's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.
 
-[D3_2_transformations.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_2_transformations.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_2_transformations.ipynb)
 
 - [ ] The project and its first commit (5 min)
 - [ ] Write the mart model (6 min)
@@ -1401,7 +1401,7 @@ Lab 3.3 · 25 min
 
 Write tests and an ODCS contract for the supplier feed, compile the contract to SQL checks, break the feed on purpose and watch the gate keep the mart unchanged.
 
-[D3_3_contracts.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_3_contracts.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_3_contracts.ipynb)
 
 - [ ] Tests on the staged prices (6 min)
 - [ ] The contract in YAML (6 min)
@@ -1494,7 +1494,7 @@ Lab 3.4 · 25 min
 
 Declare the pipeline as Dagster assets on a nightly schedule, watch a retry absorb a flaky API, let the contract check block the mart, fix the feed and backfill one month.
 
-[D3_4_orchestration.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_4_orchestration.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_4_orchestration.ipynb)
 
 - [ ] Assets, their graph and a schedule (6 min)
 - [ ] A flaky source and a retry policy (5 min)
@@ -1652,7 +1652,7 @@ Lab 4.1 · 25 min
 
 Write the margin mart to an Iceberg table partitioned by month, add a column, append a month, and read the current and an earlier snapshot from DuckDB with identical results.
 
-[D4_1_table_format.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_1_table_format.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_1_table_format.ipynb)
 
 - [ ] Create the table and its partition spec (6 min)
 - [ ] Walk the metadata on disk (4 min)
@@ -1733,7 +1733,7 @@ Lab 4.2 · 25 min
 
 Run the heaviest transformation, the as-of margin join, on Dask in local cluster mode and on DuckDB, and compare run time and peak memory at two data sizes.
 
-[D4_2_distributed.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_2_distributed.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_2_distributed.ipynb)
 
 - [ ] The heaviest transformation on one node (5 min)
 - [ ] The same on a local cluster (8 min)
@@ -1808,7 +1808,7 @@ Lab 4.3 · 25 min
 
 Consume shipment events from a local single-broker log, survive a crash without double counting, handle late arrivals with a watermark and reconcile daily deliveries with the batch result.
 
-[D4_3_streaming.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_3_streaming.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_3_streaming.ipynb)
 
 - [ ] Produce and consume by offset (5 min)
 - [ ] Crash, replay and count once (7 min)
@@ -1936,7 +1936,7 @@ Lab 4.4 · 25 min
 
 Replay 300 past orders through the batch path and the sales app's own feature code, count the mismatches and their causes, and replace both with one definition that serves the backfill and a single request.
 
-[D4_4_feature_parity.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_feature_parity.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_feature_parity.ipynb)
 
 - [ ] Read both definitions and predict where they differ (4 min)
 - [ ] A parity test on 300 replayed orders (7 min)

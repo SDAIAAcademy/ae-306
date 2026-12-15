@@ -863,6 +863,11 @@ html:not(.ax-js) .frag, .ax-view-read .frag, .ax-view-print .frag { opacity: 1; 
   unicode-bidi: isolate;
 }
 :where(.deck) a.nb:hover { background: var(--nb-hover); }
+/* the lab slide's button: "Open in Colab" with the Colab mark, or "Open the lab" with an arrow */
+:where(.deck) .nb.open { font-family: var(--font); font-weight: 600; font-size: 20px; background: var(--white); color: var(--navy); border: 1.5px solid var(--line); padding-block: 9px; padding-inline: 16px 20px; direction: inherit; unicode-bidi: normal; }
+:where(.deck) a.nb.open:hover { background: var(--paper-2); border-color: var(--navy); }
+:where(.deck) .nb .ico { width: 1.3em; height: 1.3em; flex: none; }
+:where([dir="rtl"]) :where(.deck) .nb .ico.flip { transform: scaleX(-1); }
 :where(.deck) .checklist { list-style: none; margin: 0; padding: 0; font-size: 25px; }
 :where(.deck) .checklist li { padding-block: 12px; padding-inline: 50px 80px; position: relative; border-bottom: 1px dashed var(--line); }
 :where(.deck) .checklist li::before {
@@ -1585,6 +1590,20 @@ textarea.ax-input { resize: vertical; }
 }
 :where(html[data-ax="page"]) .scroll { overflow-x: auto; }
 
+/* a session's lab: its number, its title, then buttons (Colab and the file, or the lab page) */
+:where(html[data-ax="page"]) .lab-cell { display: flex; flex-direction: column; gap: 3px; }
+:where(html[data-ax="page"]) .lab-id { font-size: calc(12px + var(--ar-bump)); letter-spacing: var(--ls-label); text-transform: var(--case-label); color: var(--muted); font-weight: 700; }
+:where(html[data-ax="page"]) .lab-title { font-weight: 600; color: var(--ink); }
+:where(html[data-ax="page"]) .lab-links { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 8px; }
+:where(html[data-ax="page"]) .lab-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--white); color: var(--navy); font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+:where(html[data-ax="page"]) .lab-btn:hover { border-color: var(--navy); background: var(--paper-2); }
+:where(html[data-ax="page"]) .lab-btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+:where(html[data-ax="page"]) .lab-btn .ico { width: 20px; height: 20px; flex: none; }
+/* the open arrow points the way the text reads: mirrored in Arabic (the Colab mark is a logo and is not) */
+:where(html[data-ax="page"][dir="rtl"]) .ico.flip { transform: scaleX(-1); }
+:where(html[data-ax="page"]) .lab-btn.quiet { border-color: transparent; background: transparent; color: var(--muted); padding-inline: 10px; }
+:where(html[data-ax="page"]) .lab-btn.quiet:hover { color: var(--navy); background: var(--paper-2); }
+
 :where(html[data-ax="page"]) .two { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 :where(html[data-ax="page"]) .bar { display: grid; grid-template-columns: 1fr 52px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 15px; }
 :where(html[data-ax="page"]) .bar i { display: block; height: 10px; border-radius: 5px; background: var(--c, var(--teal)); width: var(--w); margin-top: 4px; }
@@ -1605,8 +1624,15 @@ textarea.ax-input { resize: vertical; }
 :where(html[data-ax="page"], html[data-ax="practice"]) footer { margin: 64px 0 0; padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 
 @media (max-width: 640px) {
-  :where(html[data-ax="page"]) :is(td, th) { padding: 9px 12px; }
+  :where(html[data-ax="page"]) :is(td, th) { padding: 9px 10px; }
   :where(html[data-ax="page"]) .day-head { padding: 16px; }
+  /* on a phone the lab buttons may wrap their words and the download button shows its icon only
+     (its name stays in aria-label), so the table keeps to the screen */
+  :where(html[data-ax="page"]) .lab-btn { white-space: normal; padding-inline: 8px 10px; gap: 5px; }
+  :where(html[data-ax="page"]) .lab-btn .ico { width: 18px; height: 18px; }
+  :where(html[data-ax="page"]) .lab-btn.quiet { padding-inline: 8px; }
+  :where(html[data-ax="page"]) .lab-title { hyphens: auto; }
+  :where(html[data-ax="page"]) .lab-btn.quiet span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media print {
   :where(html[data-ax="page"], html[data-ax="practice"]) header { background: var(--navy) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
