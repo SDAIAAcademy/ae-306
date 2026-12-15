@@ -33,11 +33,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 import pandas as pd
 
 STAGING = ["stg_orders", "stg_order_lines", "stg_products", "stg_customers", "stg_prices", "stg_shipments"]
@@ -209,8 +209,8 @@ Q.check(all(r["matched"] == r["groups"] and r["largest difference (SAR)"] < 5 fo
 print(con.sql(QUESTIONS["q5_city_after_freight"]) if QUESTIONS else "")
 
 # %% [markdown]
-# 🔍 Question 5: which city has the highest margin before freight, and which after? Riyadh and Dammam pay more
-# freight per order than Jeddah (the warehouse is in Jeddah).
+# 🔍 Question 5: which city has the highest margin before freight, and which after? City C3 and City C1 pay more
+# freight per order than City C2 (the warehouse is in City C2).
 
 # %% [markdown]
 # ## ✱ Stretch · Allocate freight by pieces

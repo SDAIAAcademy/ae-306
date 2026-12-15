@@ -30,11 +30,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 
 WORK = Q.lab_dir("D2_2")
 os.environ["DLT_DATA_DIR"] = str(WORK / "dlt_home")          # keep dlt's working state inside the lab folder
@@ -79,11 +79,11 @@ def supplier_prices(base_url: str, updated_at=dlt.sources.incremental("updated_a
     # END SOLUTION
 
 
-DB = WORK / "qafila_dlt.duckdb"
+DB = WORK / "supplier_dlt.duckdb"
 
 
 def new_pipeline():
-    return dlt.pipeline(pipeline_name="qafila_supplier_prices", destination=dlt.destinations.duckdb(str(DB)),
+    return dlt.pipeline(pipeline_name="supplier_prices", destination=dlt.destinations.duckdb(str(DB)),
                         dataset_name="raw_suppliers", pipelines_dir=str(WORK / "pipelines"))
 
 
@@ -192,7 +192,8 @@ Q.check(dupes == 0 and not wrong and len(stored) == 102, "merge: one row per pri
 
 # %% [markdown]
 # 🔍 Lab 2.1 kept every version in raw; this merge keeps only the latest. Both are right for different layers. Which
-# would you choose for Qafila's raw layer, and what would you lose with the other?
+# would you choose for the raw layer of a private importer and wholesaler of food and household goods (the case
+# organisation), and what would you lose with the other?
 
 # %% [markdown]
 # ## ✱ Stretch · Freeze the schema

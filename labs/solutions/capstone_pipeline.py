@@ -1,11 +1,11 @@
-"""Qafila margin mart, end to end: the trainer's reference solution of the capstone.
+"""The wholesaler's margin mart, end to end: the trainer's reference solution of the capstone.
 
     cd labs
     uv run python solutions/capstone_pipeline.py                  # the whole pipeline, November batch fixed
     uv run python solutions/capstone_pipeline.py --batch broken   # the contract blocks: the mart is not refreshed
     uv run python solutions/capstone_pipeline.py --backfill 2026-10   # after the fix: rebuild October only
 
-Writes into labs/artifacts/capstone/ (git ignores it): qafila.duckdb (with mart.reorder_training), the Iceberg
+Writes into labs/artifacts/capstone/ (git ignores it): wholesale.duckdb (with mart.reorder_training), the Iceberg
 warehouse and run_report.json (row counts, test results and run time per step). labs/capstone/pipeline.py is the participants'
 starter: the same steps, with the bodies marked BEGIN/END SOLUTION here replaced by NotImplementedError
 (written by _tools/make_capstone_starter.py).
@@ -21,11 +21,11 @@ from pathlib import Path
 LABS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LABS))
 
-import qafila as Q  # noqa: E402
+import wholesale as Q  # noqa: E402
 import contract_gate as G  # noqa: E402
 
 OUT = Q.ARTIFACTS / "capstone"
-DB = OUT / "qafila.duckdb"
+DB = OUT / "wholesale.duckdb"
 REPORT: dict = {"steps": [], "row_counts": {}, "tests": {}}
 
 
@@ -206,7 +206,7 @@ def write_iceberg() -> int:
     mart = mart.cast(pa.schema([pa.field(f.name, pa.float64() if pa.types.is_decimal(f.type) else f.type) for f in mart.schema]))
     wh = OUT / "iceberg"
     wh.mkdir(parents=True, exist_ok=True)
-    catalog = SqlCatalog("qafila", uri=f"sqlite:///{Q.posix(wh)}/catalog.db", warehouse=Q.posix(wh))
+    catalog = SqlCatalog("wholesale", uri=f"sqlite:///{Q.posix(wh)}/catalog.db", warehouse=Q.posix(wh))
     catalog.create_namespace_if_not_exists("mart")
     if catalog.table_exists("mart.margin_lines"):
         catalog.drop_table("mart.margin_lines")

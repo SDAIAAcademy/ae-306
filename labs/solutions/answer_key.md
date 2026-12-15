@@ -1,6 +1,6 @@
 # Answer key, for the trainer
 
-The data is synthetic and generated with fixed seeds (`qafila_data.py`, seed 306; `qafila_more.py`, seed 3061), so these figures are the same on
+The data is synthetic and generated with fixed seeds (`wholesale_data.py`, seed 306; `wholesale_more.py`, seed 3061), so these figures are the same on
 every machine. Figures marked *full* come from a full run; in quick mode (`DE_QUICK=1`) the timing labs use fewer rows
 and print smaller numbers, while every answer the labs check stays the same. Timings depend on the laptop: compare the
 ratios, not the seconds.
@@ -37,7 +37,7 @@ ratios, not the seconds.
 | 2.2 | 93 prices, then 102 after the October release; `incoterm` CIF 10, DAP 9, FOB 15, null 68. |
 | 2.3 | 38 change events, 3 duplicates, 1 out of order; 19 suppliers; 52 versions, 19 current. No supplier has overlapping ranges. |
 | 2.4 | All five schema tests pass on the November week. As loaded: revenue 6,092,150, margin 3,022,369 (49.6%); as corrected: 5,237,566 and 1,172,697 (22.4%). Profile of the four October weeks against November: lines with no discount 0 against 1.0; share of piece lines 0.141 to 0.161 against 0.372; median price to list price 1.00 against 1.15; 95th percentile on piece lines 1.0 against 27.6. All four clauses fail on the batch and pass on the corrected file; the undeclared column is `discount_percent`. *Stretch:* margin 49.6% as loaded, 49.0% with the discount back, 32.5% with units back, 22.4% without VAT. |
-| 3.1 | Freight 772,575 SAR from shipments against 3,036,762 after the naive join (3.9 times). 17,665 fact rows. All five finance questions match within 0.10. Margin after freight by city: Jeddah 5,575,091, Dammam 5,208,470, Riyadh 3,618,555. |
+| 3.1 | Freight 772,575 SAR from shipments against 3,036,762 after the naive join (3.9 times). 17,665 fact rows. All five finance questions match within 0.10. Margin after freight by city: City C2 5,575,091, City C1 5,208,470, City C3 3,618,555. |
 | 3.2 | The dev environment builds 11 models while prod is untouched (0); a non-breaking change rebuilds 1, a breaking change 3. The agent-written SQL totals 116,950,038 against the reference 65,500,535: it joins prices without their dates, keeps cancelled orders and leaves the discount out. |
 | 3.3 | The broken batch fails `cost_present` and `cost_positive_number`; the negative cost is on PR-00043; in the stretch, after mapping `unit_cost` back to `cost`, 36 rows are loadable and 1 is quarantined. The fixed batch passes every rule. In the second stretch, the 1.1.0 batch with both fields passes the 1.0.0 contract; 8 of 37 rows disagree (every cost written with the Arabic decimal separator, so unit_cost is 100 times cost); two consumers still read cost, so 2.0.0 waits. |
 | 3.4 | The schedule `nightly_refresh_schedule` launches the job `nightly_refresh` (declared and inspected; no daemon runs in the notebook). The API asset succeeds after 2 retries and loads 127 versions; the blocked run leaves `current_prices` and the fact not executed; the backfill rebuilds October only. |
@@ -61,4 +61,4 @@ fifteenth test, that the other months did not change. `_tools/make_capstone_star
   watermarks behave as they would on a single-partition topic.
 - **Replaying requests** in Lab 4.4 calls the app's function with a past moment. It is honest here because orders are never
   deleted and `created_at` never changes; where the source is overwritten, log the served features instead.
-- **Fixed exchange rates** (`RATES` in `qafila.py`): USD 3.75, AED 1.0211.
+- **Fixed exchange rates** (`RATES` in `wholesale.py`): USD 3.75, AED 1.0211.

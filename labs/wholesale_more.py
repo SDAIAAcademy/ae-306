@@ -1,9 +1,9 @@
-"""Qafila Trading: the data of Labs 1.3, 1.4, 2.4 and 4.4, derived from the course's extracts.
+"""The wholesaler of the course: the data of Labs 1.3, 1.4, 2.4 and 4.4, derived from the course's extracts.
 
-    uv run python qafila_more.py          # writes the files below when they are missing
-    uv run python qafila_more.py --force  # writes them again
+    uv run python wholesale_more.py          # writes the files below when they are missing
+    uv run python wholesale_more.py --force  # writes them again
 
-Standard library only, seed 3061: every run writes the same files. It reads the extracts that qafila_data.py
+Standard library only, seed 3061: every run writes the same files. It reads the extracts that wholesale_data.py
 wrote and never changes them. Nothing here is real.
 
     data/raw/crm/credit_limit_history.csv   every credit limit of every customer, with the day it took effect

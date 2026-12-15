@@ -1,19 +1,19 @@
 supplier_id,name_en,name_ar,country,currency,payment_terms_days,contact_name,contact_email,iban,contract_ref
-S-01,Al Amana Foods,الأمانة للأغذية,SA,SAR,60,Contact CT106,sales@al-amana-foods.example,SA98383525531533404662,QT-CON-2025-001
-S-02,Hijaz Grains,حبوب الحجاز,SA,SAR,45,Contact CT071,sales@hijaz-grains.example,SA29364138860000170473,QT-CON-2025-002
-S-03,Sahil Oils,زيوت الساحل,SA,SAR,45,Contact CT099,sales@sahil-oils.example,SA41271550754366266260,QT-CON-2025-003
-S-04,Najd Dairy,ألبان نجد,SA,SAR,45,Contact CT160,sales@najd-dairy.example,SA84434824449152710322,QT-CON-2025-004
-S-05,Bayader Paper,بيادر للورق,SA,SAR,90,Contact CT034,sales@bayader-paper.example,SA49914294797335354292,QT-CON-2025-005
-S-06,Khaleej Trading,الخليج التجارية,AE,AED,45,Contact CT115,sales@khaleej-trading.example,AE67433502814102778570,QT-CON-2026-006
-S-07,Jumeirah Canning,جميرا للمعلبات,AE,AED,45,Contact CT037,sales@jumeirah-canning.example,AE13501117873841772704,QT-CON-2026-007
-S-08,Emirates Clean,الإمارات للمنظفات,AE,AED,90,Contact CT078,sales@emirates-clean.example,AE43339381732063161384,QT-CON-2025-008
-S-09,Nile Valley Foods,وادي النيل للأغذية,EG,USD,30,Contact CT051,sales@nile-valley-foods.example,EG72565366418312253295,QT-CON-2025-009
-S-10,Delta Beans,فول الدلتا,EG,USD,90,Contact CT013,sales@delta-beans.example,EG90668963548638361485,QT-CON-2026-010
-S-11,Anatolia Pantry,مؤونة الأناضول,TR,USD,60,Contact CT135,sales@anatolia-pantry.example,TR27685957137309815405,QT-CON-2025-011
-S-12,Bosphorus Oils,زيوت البوسفور,TR,USD,60,Contact CT042,sales@bosphorus-oils.example,TR76624247660966530749,QT-CON-2026-012
-S-13,Izmir Packaging,إزمير للتغليف,TR,USD,90,Contact CT006,sales@izmir-packaging.example,TR37149516243212882453,QT-CON-2025-013
-S-14,Kerala Spice Rice,أرز كيرلا,IN,USD,30,Contact CT103,sales@kerala-spice-rice.example,IN72339977740129134177,QT-CON-2025-014
-S-15,Punjab Basmati,بسمتي البنجاب,IN,USD,60,Contact CT138,sales@punjab-basmati.example,IN81368163025523167835,QT-CON-2025-015
-S-16,Deccan Tea,شاي الدكن,IN,USD,60,Contact CT034,sales@deccan-tea.example,IN18214405757307619180,QT-CON-2026-016
-S-17,Tihama Water,مياه تهامة,SA,SAR,45,Contact CT166,sales@tihama-water.example,SA33331783794509048926,QT-CON-2026-017
-S-18,Asir Coffee,قهوة عسير,SA,SAR,30,Contact CT049,sales@asir-coffee.example,SA62055208866998094827,QT-CON-2026-018
+S-01,Foods Supplier S-01,مورد الأغذية S-01,SA,SAR,60,Contact CT106,sales@foods-supplier-s-01.example,SA98383525531533404662,CON-2025-001
+S-02,Grains Supplier S-02,مورد الحبوب S-02,SA,SAR,45,Contact CT071,sales@grains-supplier-s-02.example,SA29364138860000170473,CON-2025-002
+S-03,Oils Supplier S-03,مورد الزيوت S-03,SA,SAR,45,Contact CT099,sales@oils-supplier-s-03.example,SA41271550754366266260,CON-2025-003
+S-04,Dairy Supplier S-04,مورد الألبان S-04,SA,SAR,45,Contact CT160,sales@dairy-supplier-s-04.example,SA84434824449152710322,CON-2025-004
+S-05,Paper Supplier S-05,مورد الورق S-05,SA,SAR,90,Contact CT034,sales@paper-supplier-s-05.example,SA49914294797335354292,CON-2025-005
+S-06,General Trading Supplier S-06,مورد التجارة العامة S-06,AE,AED,45,Contact CT115,sales@general-trading-supplier-s-06.example,AE67433502814102778570,CON-2026-006
+S-07,Canning Supplier S-07,مورد المعلبات S-07,AE,AED,45,Contact CT037,sales@canning-supplier-s-07.example,AE13501117873841772704,CON-2026-007
+S-08,Cleaning Supplier S-08,مورد المنظفات S-08,AE,AED,90,Contact CT078,sales@cleaning-supplier-s-08.example,AE43339381732063161384,CON-2025-008
+S-09,Foods Supplier S-09,مورد الأغذية S-09,EG,USD,30,Contact CT051,sales@foods-supplier-s-09.example,EG72565366418312253295,CON-2025-009
+S-10,Beans Supplier S-10,مورد البقوليات S-10,EG,USD,90,Contact CT013,sales@beans-supplier-s-10.example,EG90668963548638361485,CON-2026-010
+S-11,Pantry Goods Supplier S-11,مورد المؤونة S-11,TR,USD,60,Contact CT135,sales@pantry-goods-supplier-s-11.example,TR27685957137309815405,CON-2025-011
+S-12,Oils Supplier S-12,مورد الزيوت S-12,TR,USD,60,Contact CT042,sales@oils-supplier-s-12.example,TR76624247660966530749,CON-2026-012
+S-13,Packaging Supplier S-13,مورد التغليف S-13,TR,USD,90,Contact CT006,sales@packaging-supplier-s-13.example,TR37149516243212882453,CON-2025-013
+S-14,Rice Supplier S-14,مورد الأرز S-14,IN,USD,30,Contact CT103,sales@rice-supplier-s-14.example,IN72339977740129134177,CON-2025-014
+S-15,Basmati Supplier S-15,مورد البسمتي S-15,IN,USD,60,Contact CT138,sales@basmati-supplier-s-15.example,IN81368163025523167835,CON-2025-015
+S-16,Tea Supplier S-16,مورد الشاي S-16,IN,USD,60,Contact CT034,sales@tea-supplier-s-16.example,IN18214405757307619180,CON-2026-016
+S-17,Water Supplier S-17,مورد المياه S-17,SA,SAR,45,Contact CT166,sales@water-supplier-s-17.example,SA33331783794509048926,CON-2026-017
+S-18,Coffee Supplier S-18,مورد القهوة S-18,SA,SAR,30,Contact CT049,sales@coffee-supplier-s-18.example,SA62055208866998094827,CON-2026-018

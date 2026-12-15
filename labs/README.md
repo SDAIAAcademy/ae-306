@@ -1,8 +1,9 @@
 # Modern Data Engineering: labs
 
 Hands-on notebooks for the SDAIA Academy course **AE-306 Modern Data Engineering (هندسة البيانات الحديثة)**. Every lab
-rebuilds a piece of the margin report of **Qafila Trading**, a fictional importer and wholesaler of food and household
-goods in Jeddah, Riyadh and Dammam. Each lab starts from a supplied reference state, so none depends on an earlier one.
+rebuilds a piece of the margin report of **a private importer and wholesaler of food and household goods** (the case
+organisation, fictional) in three cities, City C1 to City C3. Each lab starts from a supplied reference state, so none
+depends on an earlier one.
 
 No lab uses a model, an API key, Docker or a cloud account. A laptop CPU or a Colab CPU runtime is enough.
 
@@ -56,17 +57,17 @@ versions are in `solutions/`. Cells marked **✱ Stretch** are optional. Self-ch
 Every lab works in its own folder under `artifacts/<lab>/`, so the shared data in `data/` never changes. Delete
 `artifacts/` before running the course's `academy check`, which reports ignored files under `labs/`.
 
-## The case study: Qafila Trading
+## The case study: a food and household goods wholesaler
 
-Synthetic and deterministic (`qafila_data.py` and `qafila_more.py`, fixed seeds), covering August to October 2026 and
+Synthetic and deterministic (`wholesale_data.py` and `wholesale_more.py`, fixed seeds), covering August to October 2026 and
 the first week of November; no real personal data.
-Qafila sells to 240 shops, restaurants and hotels and buys from 18 suppliers in five countries.
+The wholesaler sells to 240 shops, restaurants and hotels and buys from 18 suppliers in five countries.
 
 | Data | File | Contents |
 |---|---|---|
 | Order system extracts | `data/raw/extracts/` | customers, products, orders, order lines and prices as CSV; shipments as JSON lines |
-| Order database | `data/raw/qafila_orders.sqlite` | the same orders as a transactional database (Lab 1.1) |
-| Supplier price API | `data/raw/supplier_api/price_records.jsonl` | the records `qafila.SupplierAPI` serves, with pagination, a cursor and rate limits |
+| Order database | `data/raw/orders.sqlite` | the same orders as a transactional database (Lab 1.1) |
+| Supplier price API | `data/raw/supplier_api/price_records.jsonl` | the records `wholesale.SupplierAPI` serves, with pagination, a cursor and rate limits |
 | November batch | `data/raw/supplier_api/batch_2026-11-01*.jsonl` | the batch that breaks the contract, and the fixed one (Labs 3.3, 3.4, capstone) |
 | Supplier change feed | `data/raw/suppliers/` | the supplier table on 1 August and 31 October, and the change events between them |
 | Shipment events | `data/raw/events/shipment_events.jsonl` | the event stream of Lab 4.3 |
@@ -80,10 +81,10 @@ Qafila sells to 240 shops, restaurants and hotels and buys from 18 suppliers in 
 
 | File | What it is |
 |---|---|
-| `qafila.py` | paths, `check`, `reference`, `lab_dir`, `timed`, `warehouse` (a DuckDB file with the raw layer), `build_models`, `crm`, `TRAINING_SQL` and `training_set` (Lab 1.3's training set), `FEATURES_SQL` and `features` (one feature definition for a backfill and a request), `SupplierAPI` (a local paginated API with rate limits), `Log` (the file-backed event log) |
+| `wholesale.py` | paths, `check`, `reference`, `lab_dir`, `timed`, `warehouse` (a DuckDB file with the raw layer), `build_models`, `crm`, `TRAINING_SQL` and `training_set` (Lab 1.3's training set), `FEATURES_SQL` and `features` (one feature definition for a backfill and a request), `SupplierAPI` (a local paginated API with rate limits), `Log` (the file-backed event log) |
 | `contract_gate.py` | compiles an ODCS contract's quality rules to SQL and runs them against a table |
-| `qafila_data.py` | regenerates the data: `uv run python qafila_data.py --force` |
-| `qafila_more.py` | regenerates the files of Labs 1.3, 1.4, 2.4 and 4.4 from the extracts: `uv run python qafila_more.py --force` |
+| `wholesale_data.py` | regenerates the data: `uv run python wholesale_data.py --force` |
+| `wholesale_more.py` | regenerates the files of Labs 1.3, 1.4, 2.4 and 4.4 from the extracts: `uv run python wholesale_more.py --force` |
 
 ## The capstone
 

@@ -1,15 +1,16 @@
 # %% [markdown]
 # # Lab 1.1 · Ten workloads, three layers
 #
-# Day 1 · Session 1 (Platform shapes) · 25 min. Qafila's order database answers the sales app in milliseconds,
-# and finance wants it to answer the monthly margin too. In this lab you time one point lookup and one monthly
-# aggregate on a row store (SQLite) and a column store (DuckDB), then place ten Qafila workloads in the
-# transactional, warehouse or lakehouse layer and justify each one in a sentence.
+# Day 1 · Session 1 (Platform shapes) · 25 min. The order database of a private importer and wholesaler of food and
+# household goods (the case organisation) answers the sales app in milliseconds, and finance wants it to answer the
+# monthly margin too. In this lab you time one point lookup and one monthly aggregate on a row store (SQLite) and a
+# column store (DuckDB), then place ten of the wholesaler's workloads in the transactional, warehouse or lakehouse
+# layer and justify each one in a sentence.
 #
 # **AI-tutor.** An AI assistant may give hints in this lab; it does not write your queries, models or tests.
 #
-# **Reference state.** `data/raw/qafila_orders.sqlite` (the order database) and `data/raw/extracts/` (its nightly
-# extracts), both written by `qafila_data.py` with seed 306. Nothing from another lab is needed.
+# **Reference state.** `data/raw/orders.sqlite` (the order database) and `data/raw/extracts/` (its nightly
+# extracts), both written by `wholesale_data.py` with seed 306. Nothing from another lab is needed.
 #
 # **Tasks**
 # - [ ] 1 · Open the order database and the extracts (4')
@@ -30,11 +31,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 Q.ensure_data()
 print("quick mode:", Q.QUICK)
 
@@ -47,7 +48,7 @@ print("quick mode:", Q.QUICK)
 import sqlite3
 import duckdb
 
-oltp = sqlite3.connect(Q.RAW / "qafila_orders.sqlite")
+oltp = sqlite3.connect(Q.RAW / "orders.sqlite")
 for t in ["customers", "products", "orders", "order_lines"]:
     print(f"{t:12s}", oltp.execute(f"SELECT count(*) FROM {t}").fetchall()[0][0], "rows")
 print("indexes:", [r[0] for r in oltp.execute("SELECT name FROM sqlite_master WHERE type = 'index'")])
@@ -188,14 +189,14 @@ print(f"\nagreement: {cmp.same.sum()} of {len(cmp)}")
 # %% [markdown]
 # ## ✱ Stretch · A nightly copy of the order database
 #
-# Where would you keep a nightly copy of `qafila_orders.sqlite`? Measure what the copy costs as files.
+# Where would you keep a nightly copy of `orders.sqlite`? Measure what the copy costs as files.
 
 # %%
 # BEGIN SOLUTION
 snap = Q.lab_dir("D1_1")
 for t in ["orders", "order_lines", "customers", "products"]:
     con.execute(f"COPY (SELECT * FROM raw.{t}) TO '{Q.posix(snap)}/{t}.parquet' (FORMAT parquet)")
-print("SQLite file:", Q.mb((Q.RAW / "qafila_orders.sqlite").stat().st_size), "| Parquet copy:", Q.mb(Q.folder_bytes(snap)))
+print("SQLite file:", Q.mb((Q.RAW / "orders.sqlite").stat().st_size), "| Parquet copy:", Q.mb(Q.folder_bytes(snap)))
 print("The raw layer of the lakehouse: a dated, unchanged copy that any engine can read and that can be replayed.")
 # END SOLUTION
 

@@ -1,11 +1,11 @@
 # %% [markdown]
 # # Lab 1.2 · Reproduce the monthly margin
 #
-# Day 1 · Session 2 (Analytical SQL on a single node) · 25 min. Qafila's finance controller has
-# two numbers for August: the margin report everyone uses and a reference she computed by hand from confirmed
-# orders. They differ. In this lab you query the raw extracts **in place** with DuckDB, compute revenue and cost per
-# line with the price valid on the order date, reproduce her reference and write down the two defects that explain
-# the gap.
+# Day 1 · Session 2 (Analytical SQL on a single node) · 25 min. The finance controller of a private importer and
+# wholesaler of food and household goods (the case organisation) has two numbers for August: the margin report
+# everyone uses and a reference she computed by hand from confirmed orders. They differ. In this lab you query the raw
+# extracts **in place** with DuckDB, compute revenue and cost per line with the price valid on the order date,
+# reproduce her reference and write down the two defects that explain the gap.
 #
 # **AI-off.** This lab is done without an AI assistant: the evidence for this outcome is *your* queries and
 # *your* note.
@@ -32,11 +32,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 Q.ensure_data()
 
 # %% [markdown]

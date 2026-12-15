@@ -1,8 +1,9 @@
-"""Helpers shared by the labs of AE-306 Modern Data Engineering (Qafila Trading).
+"""Helpers shared by the labs of AE-306 Modern Data Engineering. The case organisation is a private importer and
+wholesaler of food and household goods (the wholesaler).
 
-    import qafila as Q
+    import wholesale as Q
 
-Data: Q.ensure_data() writes data/raw/ and data/reference/ with qafila_data.py (seed 306) when they are missing.
+Data: Q.ensure_data() writes data/raw/ and data/reference/ with wholesale_data.py (seed 306) when they are missing.
 Reference states: Q.warehouse(), Q.build_models(), Q.mart_table() build what a lab starts from, so no lab needs another.
 Services: Q.SupplierAPI (the paginated supplier price API, in process) and Q.Log (a single-broker event log on disk).
 Checks: Q.check(condition, message) prints a tick or a cross; with DE_STRICT=1 a cross stops the run.
@@ -49,15 +50,15 @@ def check(ok: bool, message: str) -> bool:
 
 
 def ensure_data(force: bool = False) -> Path:
-    import qafila_data
-    return qafila_data.main(force=force)
+    import wholesale_data
+    return wholesale_data.main(force=force)
 
 
 def ensure_more(force: bool = False) -> Path:
-    """The files of Labs 1.3, 1.4, 2.4 and 4.4 (qafila_more.py, seed 3061), derived from the extracts."""
+    """The files of Labs 1.3, 1.4, 2.4 and 4.4 (wholesale_more.py, seed 3061), derived from the extracts."""
     ensure_data()
-    import qafila_more
-    return qafila_more.main(force=force)
+    import wholesale_more
+    return wholesale_more.main(force=force)
 
 
 def crm(con):

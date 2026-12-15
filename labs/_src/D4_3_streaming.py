@@ -1,11 +1,12 @@
 # %% [markdown]
 # # Lab 4.3 · Shipment events with a watermark
 #
-# Day 4 · Session 3 (Streaming fundamentals) · 25 min. Qafila's carriers send shipment events (picked, departed,
-# delivered) as they happen; some arrive hours or days late, some twice. Operations wants deliveries per day as the
-# events come in, and finance wants them to agree with the batch figures. In this lab you consume the events from a
-# local single-broker log by offset, survive a crash without double counting, count deliveries in daily event-time
-# windows with a watermark, and reconcile with the batch result.
+# Day 4 · Session 3 (Streaming fundamentals) · 25 min. The carriers of a private importer and wholesaler of food and
+# household goods (the case organisation) send shipment events (picked, departed, delivered) as they happen; some
+# arrive hours or days late, some twice. Operations wants deliveries per day as the events come in, and finance wants
+# them to agree with the batch figures. In this lab you consume the events from a local single-broker log by offset,
+# survive a crash without double counting, count deliveries in daily event-time windows with a watermark, and
+# reconcile with the batch result.
 #
 # **AI-tutor.** An AI assistant may give hints in this lab; it does not write your queries, models or tests.
 #
@@ -32,11 +33,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 
 import json
 from collections import Counter, defaultdict

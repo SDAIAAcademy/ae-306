@@ -10,7 +10,7 @@
     "ar": "هندسة البيانات الحديثة"
   },
   "tagline": "Build one tested batch pipeline from raw extracts to an open table, and the point-in-time features a model trains and serves on",
-  "description": "Participants build one batch pipeline end to end for Qafila, the fictional trading company of the Academy's data engineering course, whose margin report nobody trusts. They query raw extracts with analytical SQL, lay files out for the queries that run, ingest an API and a database change feed incrementally, guard the feeds against loud and silent upstream changes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. The same data feeds a model: participants build its training set with point-in-time joins and a feature pipeline that gives training and serving the same values. Day four adds distributed processing and streaming.",
+  "description": "Participants build one batch pipeline end to end for a private importer and wholesaler of food and household goods (the case organisation, fictional), whose margin report nobody trusts. They query raw extracts with analytical SQL, lay files out for the queries that run, ingest an API and a database change feed incrementally, guard the feeds against loud and silent upstream changes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. The same data feeds a model: participants build its training set with point-in-time joins and a feature pipeline that gives training and serving the same values. Day four adds distributed processing and streaming.",
   "track": "ai-engineering",
   "level": 300,
   "badge": {
@@ -70,8 +70,8 @@
     }
   ],
   "case_study": {
-    "name": "Qafila Trading",
-    "summary": "Qafila Trading is a fictional importer and wholesaler of food and household goods in Jeddah, Riyadh and Dammam, selling to 240 shops, restaurants and hotels and buying from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report. Participants rebuild it as one pipeline: order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream, all synthetic, generated with a fixed seed and planted with the problems the labs find."
+    "name": "A food and household goods wholesaler",
+    "summary": "A fictional private importer and wholesaler of food and household goods (the case organisation) in three cities, City C1 to City C3, selling to 240 shops, restaurants and hotels and buying from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report. Participants rebuild it as one pipeline: order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream, all synthetic, generated with a fixed seed and planted with the problems the labs find."
   },
   "format": "intensive",
   "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -92,7 +92,7 @@
       "sessions": [
         {
           "title": "Platform shapes",
-          "summary": "Transactional and analytical systems, ELT, and the layers of a lakehouse, placed on Qafila's workloads",
+          "summary": "Transactional and analytical systems, ELT, and the layers of a lakehouse, placed on the wholesaler's workloads",
           "outcomes": [
             "Tell a transactional workload from an analytical one by its access pattern",
             "Measure a point lookup and an aggregate on a row store and a column store",
@@ -105,7 +105,7 @@
             "id": "1.1",
             "title": "Ten workloads, three layers",
             "minutes": 25,
-            "summary": "Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten Qafila workloads in transactional, warehouse or lakehouse layers and justify each.",
+            "summary": "Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten of the wholesaler's workloads in transactional, warehouse or lakehouse layers and justify each.",
             "href": "D1_1_platform_shapes.ipynb",
             "steps": [
               {
@@ -463,7 +463,7 @@
             "id": "3.2",
             "title": "Models, environments and a state-aware rebuild",
             "minutes": 25,
-            "summary": "Build Qafila's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.",
+            "summary": "Build the wholesaler's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.",
             "href": "D3_2_transformations.ipynb",
             "steps": [
               {
@@ -732,7 +732,7 @@
     }
   ],
   "capstone": {
-    "summary": "The margin mart from raw sources to an Apache Iceberg table, built on the course's Qafila capstone starter (labs/capstone/): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed and backfills after the fix, and the reorder model's point-in-time features computed from one definition with a parity test.",
+    "summary": "The margin mart from raw sources to an Apache Iceberg table, built on the course's capstone starter (labs/capstone/): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed and backfills after the fix, and the reorder model's point-in-time features computed from one definition with a parity test.",
     "submission": "A public GitHub repository link. The assessor re-runs the pipeline from a clean checkout; the README reports row counts, test results and run times, and the commit history and run logs are in the repository. Then an eight-minute defence of one modelling decision, in which the participant also explains one transformation the assessor selects.",
     "talk_minutes": 8,
     "rubric": [

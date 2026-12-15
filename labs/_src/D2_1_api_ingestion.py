@@ -30,11 +30,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 
 api = Q.SupplierAPI(release=1)
 print("supplier API at", api.url)
@@ -118,7 +118,7 @@ Q.check(len(records) == 99 and len({r["price_id"] for r in records}) == 99, "eve
 # inserted.
 
 # %%
-DB = Q.lab_dir("D2_1") / "qafila.duckdb"
+DB = Q.lab_dir("D2_1") / "wholesale.duckdb"
 con = Q.connect(DB)
 con.execute("CREATE SCHEMA IF NOT EXISTS raw")
 con.execute("""CREATE TABLE IF NOT EXISTS raw.supplier_prices (

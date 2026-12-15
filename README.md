@@ -7,7 +7,7 @@ AI Engineering Track · SDAIA Academy · AE-306 · Level 300
 
 Build one tested batch pipeline from raw extracts to an open table, and the point-in-time features a model trains and serves on
 
-Participants build one batch pipeline end to end for Qafila, the fictional trading company of the Academy's data engineering course, whose margin report nobody trusts. They query raw extracts with analytical SQL, lay files out for the queries that run, ingest an API and a database change feed incrementally, guard the feeds against loud and silent upstream changes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. The same data feeds a model: participants build its training set with point-in-time joins and a feature pipeline that gives training and serving the same values. Day four adds distributed processing and streaming.
+Participants build one batch pipeline end to end for a private importer and wholesaler of food and household goods (the case organisation, fictional), whose margin report nobody trusts. They query raw extracts with analytical SQL, lay files out for the queries that run, ingest an API and a database change feed incrementally, guard the feeds against loud and silent upstream changes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. The same data feeds a model: participants build its training set with point-in-time joins and a feature pipeline that gives training and serving the same values. Day four adds distributed processing and streaming.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -39,9 +39,9 @@ Participants build one batch pipeline end to end for Qafila, the fictional tradi
 
 ## Case study
 
-**Qafila Trading** is a fictional importer and wholesaler of food and household goods in Jeddah, Riyadh and Dammam. It sells to 240 shops, restaurants and hotels and buys from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report, and the course rebuilds it as one pipeline.
+The course follows **a private importer and wholesaler of food and household goods** (the case organisation, fictional) in three cities, City C1 to City C3. The wholesaler sells to 240 shops, restaurants and hotels and buys from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report, and the course rebuilds it as one pipeline.
 
-The sources are synthetic and generated with a fixed seed (`labs/qafila_data.py`): three months of order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream. They are planted with the problems the labs find: cancelled orders still counted, lines re-sent by the order system, freight joined at the wrong grain, a supplier batch that breaks its contract, and a deleted customer who survives in history.
+The sources are synthetic and generated with a fixed seed (`labs/wholesale_data.py`): three months of order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream. They are planted with the problems the labs find: cancelled orders still counted, lines re-sent by the order system, freight joined at the wrong grain, a supplier batch that breaks its contract, and a deleted customer who survives in history.
 
 <!-- academy:labs -->
 ## Labs
@@ -72,7 +72,7 @@ Every lab starts from a supplied reference state (`Q.reference(...)` and `labs/d
 
 ## Capstone
 
-The margin mart from raw sources to an Apache Iceberg table, built on the Qafila capstone starter in [`labs/capstone/`](labs/capstone/README.md): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed and backfills after the fix, and the reorder model's point-in-time features computed from one definition with a parity test.
+The margin mart from raw sources to an Apache Iceberg table, built on the capstone starter in [`labs/capstone/`](labs/capstone/README.md): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed and backfills after the fix, and the reorder model's point-in-time features computed from one definition with a parity test.
 
 **Submission:** a public GitHub repository link. The assessor re-runs the pipeline from a clean checkout. The README reports row counts, test results and run times, and the commit history and run logs are in the repository. An eight-minute defence follows: one modelling decision, and one transformation the assessor selects.
 

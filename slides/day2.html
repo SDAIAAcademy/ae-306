@@ -26,10 +26,10 @@
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
 <section class="slide" data-label="The API" id="supplier-api-shape" data-lo="LO2">
-  <div class="kicker">Qafila's supplier price API</div>
+  <div class="kicker">The wholesaler's supplier price API</div>
   <h2>Twenty records a page, a cursor to the next, and a 429 every few calls</h2>
   <pre class="code s" data-file="GET /prices?updated_since=…"><code class="language-json">{"data": [{"price_id": "PR-00009", "product_id": "P-1006",
-           "supplier_name": "مؤسسة حبوب الحجاز", "cost": "81.22",
+           "supplier_name": "مؤسسة مورد الحبوب S-02", "cost": "81.22",
            "currency": "SAR", "unit": "carton",
            "valid_from": "2026-07-01", "updated_at": "2026-06-24T20:17:00+03:00"}, …],
  "next_cursor": "WyIiLCAyMF0="}</code></pre>
@@ -37,7 +37,7 @@
     <li>Corrections come back later with the same <code>price_id</code> and a newer <code>updated_at</code>.</li>
     <li>The cursor is opaque: send it back, never parse it.</li>
   </ul>
-  <aside class="notes"><p>The API runs inside the notebook (Q.SupplierAPI) so no participant depends on a network or a key. It behaves like a real one: pagination, a Retry-After header on 429, and from October a new field. Show one request live in Lab 2.1 step 1.</p></aside>
+  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). The API runs inside the notebook (Q.SupplierAPI) so no participant depends on a network or a key. It behaves like a real one: pagination, a Retry-After header on 429, and from October a new field. Show one request live in Lab 2.1 step 1.</p></aside>
 </section>
 
 <section class="slide" data-label="Paging" id="paging-and-backoff" data-lo="LO2">
@@ -164,7 +164,7 @@ pipeline.run(supplier_prices(api.url))</code></pre>
       <tr><td>NULL</td><td>68</td></tr>
     </table>
   </div>
-  <aside class="notes"><p>Ask whether a NULL incoterm on a September price means "unknown" or "none". It means "not sent": a modelling decision for Day 3. Incoterm matters to margin: under FOB Qafila pays the sea freight, under DAP the supplier does.</p></aside>
+  <aside class="notes"><p>Ask whether a NULL incoterm on a September price means "unknown" or "none". It means "not sent": a modelling decision for Day 3. Incoterm matters to margin: under FOB the wholesaler pays the sea freight, under DAP the supplier does.</p></aside>
 </section>
 
 <section class="slide" data-label="Contracts" id="evolve-or-freeze" data-lo="LO2 LO4">
@@ -196,7 +196,7 @@ pipeline.run(supplier_prices(api.url))</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>The column that appeared</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">The supplier API starts sending <code>incoterm</code>. Qafila's raw layer and its margin mart both read the feed. What should happen in each?</p>
+    <p class="lead">The supplier API starts sending <code>incoterm</code>. The wholesaler's raw layer and its margin mart both read the feed. What should happen in each?</p>
     <div class="opts">
       <div class="opt" data-ok>Raw adds the column; the mart waits until a model uses it</div>
       <div class="opt" data-why="Throws away evidence at the layer meant to keep everything as received">Raw drops it; the mart adds it</div>
@@ -243,7 +243,7 @@ pipeline.run(supplier_prices(api.url))</code></pre>
     <li><code>source.lsn</code>: the order the database committed. <code>ts_ms</code> outside: when the event was sent.</li>
     <li>A delete has <code>after</code> null; a create has <code>before</code> null.</li>
   </ul>
-  <aside class="notes"><p>This is the planted move: Jumeirah Canning (S-07) moves from the UAE to Saudi Arabia on 1 September. Every order before that date belongs to "AE" in finance's question 3, every order after to "SA". The values are the real event from the feed.</p></aside>
+  <aside class="notes"><p>This is the planted move: the canning supplier S-07 moves from the UAE to Saudi Arabia on 1 September. Every order before that date belongs to "AE" in finance's question 3, every order after to "SA". The values are the real event from the feed.</p></aside>
 </section>
 
 <section class="slide" data-label="Order" id="order-by-log-position" data-lo="LO2">
@@ -376,8 +376,8 @@ qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue</code></
     <div class="stat center"><div class="big">1.00 → 1.15</div><div class="lbl">median of price sent ÷ list price</div></div>
     <ul class="bullets small">
       <li><code>unit_price_sar</code> is still a positive number in riyals.</li>
-      <li>From 1 November it includes 15% VAT, which Qafila collects for the state and does not keep.</li>
-      <li>Revenue rose by 785,623 riyals that were never Qafila's.</li>
+      <li>From 1 November it includes 15% VAT, which the wholesaler collects for the state and does not keep.</li>
+      <li>Revenue rose by 785,623 riyals that were never the wholesaler's.</li>
     </ul>
   </div>
   <aside class="notes"><p>Value added tax (VAT) in the Kingdom is 15%; a price list is kept before tax. A ratio to a reference value (the list price, last month's price, the same item in another feed) is the profile metric for a change of unit, currency or tax: the column's type and range stay valid, its ratio to the reference jumps.</p></aside>
@@ -473,7 +473,7 @@ qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue</code></
     <div class="card c-cyan"><h4>The log decides the order</h4><p class="small mb0">Deduplicate and order change events by log position; keep history as versions with ranges.</p></div>
     <div class="card c-coral"><h4>Valid is not the same as right</h4><p class="small mb0">Profile each batch against accepted ones; hold what changed its meaning and ask the producer.</p></div>
   </div>
-  <aside class="notes"><p>Ask one participant to state Qafila's supplier history in one sentence: "52 versions, 19 current, no overlaps, equal to the source." That sentence is the evidence of LO2.</p></aside>
+  <aside class="notes"><p>Ask one participant to state the wholesaler's supplier history in one sentence: "52 versions, 19 current, no overlaps, equal to the source." That sentence is the evidence of LO2.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-model-test">

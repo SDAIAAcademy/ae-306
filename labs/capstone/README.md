@@ -1,16 +1,17 @@
-# Capstone · The Qafila margin mart
+# Capstone · The wholesaler's margin mart
 
-The capstone is individual. You build **Qafila Trading's margin mart, from the raw extracts to an Apache Iceberg
-table**, either on the starter in this folder or on your own code. You publish it in a **public repository**. The
-assessor re-runs it from a clean checkout. Then you defend it in an **eight-minute defence**: one modelling decision
-of your choice, and one transformation the assessor selects.
+The capstone is individual. You build **the margin mart of a private importer and wholesaler of food and household
+goods (the case organisation), from the raw extracts to an Apache Iceberg table**, either on the starter in this
+folder or on your own code. You publish it in a **public repository**. The assessor re-runs it from a clean checkout.
+Then you defend it in an **eight-minute defence**: one modelling decision of your choice, and one transformation the
+assessor selects.
 
 ## The brief
 
 Finance cannot agree with sales on the gross margin. The old report counts cancelled orders and re-sent lines, joins
-freight at the wrong grain and prices every line at today's supplier cost. Qafila wants one mart that answers the
-finance team's five questions (`data/reference/finance_answers.json`) and that a broken supplier feed cannot corrupt.
-Sales wants the same pipeline to feed its reorder model without leaking the future into training.
+freight at the wrong grain and prices every line at today's supplier cost. The wholesaler wants one mart that answers
+the finance team's five questions (`data/reference/finance_answers.json`) and that a broken supplier feed cannot
+corrupt. Sales wants the same pipeline to feed its reorder model without leaking the future into training.
 
 Your mart must:
 
@@ -54,8 +55,8 @@ The assessor clones your repository and runs it with nothing else on the machine
 pipeline reads. Two ways to get there:
 
 - **Fork the course repository** and build in `labs/capstone/`. Everything the starter imports is already there.
-- **Start an empty repository** and copy what the starter needs from `labs/`: `capstone/`, `qafila.py`,
-  `qafila_data.py`, `qafila_more.py`, `contract_gate.py`, `contracts/`, `models/`, `data/`, `pyproject.toml` and `uv.lock`, keeping the
+- **Start an empty repository** and copy what the starter needs from `labs/`: `capstone/`, `wholesale.py`,
+  `wholesale_data.py`, `wholesale_more.py`, `contract_gate.py`, `contracts/`, `models/`, `data/`, `pyproject.toml` and `uv.lock`, keeping the
   same layout.
 
 Either way, state the exact commands of a run in your README, and try them yourself in a fresh clone before you submit.
@@ -85,7 +86,7 @@ The labs closest to each step:
 | `run_tests` | Lab 1.2 and Lab 3.1 (reconciliation) |
 | `backfill`, and orchestration with retries | Lab 3.4 (Dagster): partitions, a retry policy, a blocking check |
 | `write_iceberg` | Lab 4.1 |
-| `features` | Lab 1.3 (closed labels, as-of joins, the past only), Lab 4.4 (one definition, parity test); `qafila.FEATURES_SQL` |
+| `features` | Lab 1.3 (closed labels, as-of joins, the past only), Lab 4.4 (one definition, parity test); `wholesale.FEATURES_SQL` |
 
 You may replace the plain functions with Dagster assets, SQLMesh models or dlt resources. The starter's shape is a
 suggestion; the requirements above are not.

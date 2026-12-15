@@ -10,7 +10,7 @@
 # **AI-tutor.** An AI assistant may give hints in this lab; it does not write your queries, models or tests.
 #
 # **Reference state.** `Q.training_set(con)` builds Lab 1.3's training set (the batch path). The app's path reads the
-# order database `data/raw/qafila_orders.sqlite`, as the app does.
+# order database `data/raw/orders.sqlite`, as the app does.
 #
 # **Tasks**
 # - [ ] 1 · Read both definitions and predict where they differ (4')
@@ -31,7 +31,7 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
@@ -40,7 +40,7 @@ import sqlite3
 from datetime import datetime, timedelta
 
 import pandas as pd
-import qafila as Q
+import wholesale as Q
 
 con = Q.warehouse()
 batch = Q.training_set(con).df()
@@ -55,11 +55,11 @@ print(batch.head(3).to_string(index=False))
 # inside the sales app right after the order is saved and reads the order database directly.
 
 # %%
-APP_DB = sqlite3.connect(Q.RAW / "qafila_orders.sqlite")
+APP_DB = sqlite3.connect(Q.RAW / "orders.sqlite")
 
 
 def app_features(customer_id: str, at: str) -> dict:
-    """The sales app's features for the order saved at `at` (ISO text, Riyadh time), as the app team wrote them."""
+    """The sales app's features for the order saved at `at` (ISO text, Saudi time), as the app team wrote them."""
     since = (datetime.fromisoformat(at) - timedelta(days=30)).isoformat()
     n, rev = APP_DB.execute("""
         SELECT count(DISTINCT o.order_id), coalesce(sum(l.qty * l.unit_price_sar), 0)

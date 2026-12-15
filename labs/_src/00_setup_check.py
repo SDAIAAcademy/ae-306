@@ -1,9 +1,10 @@
 # %% [markdown]
 # # Setup check
 #
-# Run this once before Day 1 (3 to 5 minutes). It installs the packages on Colab, generates Qafila's synthetic data,
-# checks the package versions and runs a short smoke test of the tools the labs use. No model, no API key, no Docker
-# and no cloud account are needed.
+# Run this once before Day 1 (3 to 5 minutes). It installs the packages on Colab, generates the synthetic data of a
+# private importer and wholesaler of food and household goods (the case organisation), checks the package versions
+# and runs a short smoke test of the tools the labs use. No model, no API key, no Docker and no cloud account are
+# needed.
 #
 # Locally: `cd labs && uv sync && uv run jupyter lab`. On Colab: run the cells; a CPU runtime is enough.
 
@@ -19,11 +20,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 Q.ensure_data()
 print("data:", Q.RAW.relative_to(Q.LABS).as_posix(), "| quick mode:", Q.QUICK)
 
@@ -47,9 +48,9 @@ Q.check(all(v != "MISSING" for _, v in rows), "every package the labs use is ins
 pd.DataFrame(rows, columns=["package", "version"])
 
 # %% [markdown]
-# ## 2 · Qafila's data
+# ## 2 · The wholesaler's data
 #
-# The sources are synthetic and generated with a fixed seed by `qafila_data.py`: no real personal data.
+# The sources are synthetic and generated with a fixed seed by `wholesale_data.py`: no real personal data.
 
 # %%
 import duckdb
@@ -78,7 +79,7 @@ page = requests.get(f"{api.url}/prices", timeout=10).json()
 api.stop()
 Q.check(len(page["data"]) > 0, f"the local supplier API answered with {len(page['data'])} prices")
 
-df = pl.DataFrame({"city": ["Jeddah", "Riyadh", "Dammam"], "orders": [3, 2, 1]})
+df = pl.DataFrame({"city": ["City C1", "City C2", "City C3"], "orders": [3, 2, 1]})
 Q.check(df["orders"].sum() == 6, "Polars works")
 
 lab = Q.lab_dir("00_setup")

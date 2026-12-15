@@ -1,9 +1,10 @@
 # %% [markdown]
 # # Lab 3.4 · Assets, a failure, a retry and a backfill
 #
-# Day 3 · Session 4 (Orchestration) · 25 min. Qafila's pipeline now has parts: a supplier load, a contract, a price
-# table, the fact and the monthly margin. In this lab you declare them as Dagster assets with their dependencies,
-# put them on a nightly schedule, watch a retry policy absorb a flaky API, let the contract check **block** the refresh when the November batch
+# Day 3 · Session 4 (Orchestration) · 25 min. The pipeline of a private importer and wholesaler of food and household
+# goods (the case organisation) now has parts: a supplier load, a contract, a price table, the fact and the monthly
+# margin. In this lab you declare them as Dagster assets with their dependencies, put them on a nightly schedule,
+# watch a retry policy absorb a flaky API, let the contract check **block** the refresh when the November batch
 # breaks, fix the feed and backfill one month of the margin.
 #
 # **AI-tutor.** An AI assistant may give hints in this lab; it does not write your queries, models or tests.
@@ -32,11 +33,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 import contract_gate as G
 
 import logging
@@ -51,7 +52,7 @@ logging.getLogger("dagster").setLevel(logging.ERROR)
 import dagster as dg
 import requests
 
-DB = WORK / "qafila.duckdb"
+DB = WORK / "wholesale.duckdb"
 with Q.warehouse(DB) as _con:
     _con.execute("CREATE VIEW products AS SELECT * FROM raw.products")   # the contract's product_known rule reads it
 CONTRACT = G.load(Path("contracts/supplier_prices.odcs.yaml"))
@@ -248,7 +249,7 @@ with db() as con:
 
 # %%
 # BEGIN SOLUTION
-run_log = (f"Run {run2.run_id[:8]}: contract qafila-supplier-prices failed on the November batch ({check.metadata['failed'].value}). "
+run_log = (f"Run {run2.run_id[:8]}: contract supplier-prices failed on the November batch ({check.metadata['failed'].value}). "
            f"current_prices and fct_order_line were not refreshed; the mart keeps October's prices.")
 not_built = {"current_prices", "fct_order_line"}.isdisjoint(ran)
 # END SOLUTION
@@ -313,9 +314,9 @@ events = []
 for e in run3.all_events:
     if e.event_type_value == "ASSET_MATERIALIZATION":
         key = e.asset_key
-        events.append({"eventType": "COMPLETE", "run": {"runId": run3.run_id}, "job": {"namespace": "qafila", "name": key.to_user_string()},
-                       "inputs": [{"namespace": "qafila", "name": k.to_user_string()} for k in graph.get(key).parent_keys],
-                       "outputs": [{"namespace": "qafila", "name": key.to_user_string()}]})
+        events.append({"eventType": "COMPLETE", "run": {"runId": run3.run_id}, "job": {"namespace": "wholesale", "name": key.to_user_string()},
+                       "inputs": [{"namespace": "wholesale", "name": k.to_user_string()} for k in graph.get(key).parent_keys],
+                       "outputs": [{"namespace": "wholesale", "name": key.to_user_string()}]})
 print(json.dumps(events[-1], indent=1))
 print(len(events), "lineage events")
 # END SOLUTION

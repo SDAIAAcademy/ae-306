@@ -15,7 +15,7 @@ LABS = Path(__file__).resolve().parents[1]
 SRC = LABS / "solutions" / "capstone_pipeline.py"
 DST = LABS / "capstone" / "pipeline.py"
 
-HEADER = '''"""Qafila margin mart, end to end: your capstone pipeline.
+HEADER = '''"""The wholesaler's margin mart, end to end: your capstone pipeline.
 
     cd labs
     uv run python capstone/pipeline.py                  # the whole pipeline, November batch fixed

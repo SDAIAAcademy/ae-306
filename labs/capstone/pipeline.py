@@ -1,4 +1,4 @@
-"""Qafila margin mart, end to end: your capstone pipeline.
+"""The wholesaler's margin mart, end to end: your capstone pipeline.
 
     cd labs
     uv run python capstone/pipeline.py                  # the whole pipeline, November batch fixed
@@ -21,11 +21,11 @@ from pathlib import Path
 LABS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LABS))
 
-import qafila as Q  # noqa: E402
+import wholesale as Q  # noqa: E402
 import contract_gate as G  # noqa: E402
 
 OUT = Q.ARTIFACTS / "capstone"
-DB = OUT / "qafila.duckdb"
+DB = OUT / "wholesale.duckdb"
 REPORT: dict = {"steps": [], "row_counts": {}, "tests": {}}
 
 

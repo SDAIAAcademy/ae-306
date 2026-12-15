@@ -10,7 +10,7 @@
   <div class="kicker">Review of Day 2</div>
   <h2>A supplier moves country</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">Jumeirah Canning moved from the UAE to Saudi Arabia on 1 September. Finance asks for August's margin by supplier country. Which supplier table gives the right answer?</p>
+    <p class="lead">Supplier S-07, a canning supplier, moved from the UAE to Saudi Arabia on 1 September. Finance asks for August's margin by supplier country. Which supplier table gives the right answer?</p>
     <div class="opts">
       <div class="opt" data-ok>The type 2 history, joined on the order's creation time</div>
       <div class="opt" data-why="Uses today's state for last month's orders: August's orders move to Saudi Arabia">The merged copy of the supplier table</div>
@@ -43,14 +43,14 @@
   <div class="kicker">Dimensional modelling</div>
   <h2>State the grain in one sentence before anything else</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Qafila's grain</h4><p class="mb0">One row per line of a confirmed order.</p></div>
+    <div class="card c-teal"><h4>The wholesaler's grain</h4><p class="mb0">One row per line of a confirmed order.</p></div>
     <ul class="bullets small">
       <li>Facts are the numbers that add up at that grain: pieces, revenue, cost, freight.</li>
       <li>Dimensions are what you group and filter by: date, customer, product, supplier.</li>
       <li>A fact at another grain (freight per shipment) must be brought to this one, or get its own table.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The grain sentence is the test you will write in step 3: no order line twice. Kimball's four steps (business process, grain, dimensions, facts) are the classic source; the order matters, grain before columns.</p></aside>
+  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). The grain sentence is the test you will write in step 3: no order line twice. Kimball's four steps (business process, grain, dimensions, facts) are the classic source; the order matters, grain before columns.</p></aside>
 </section>
 
 <section class="slide" data-label="The star" id="margin-star" data-lo="LO3">
@@ -90,7 +90,7 @@
     <li>An inner join drops their 139,619 riyals from some reports and not others.</li>
     <li>A row <code>'Unknown'</code> in the dimension, and the fact points to it: every report shows the same total, with the unknown visible.</li>
   </ul>
-  <aside class="notes"><p>The orders stay because they are Qafila's own records, but nothing identifies the person any more; AE-207 covers the erasure duties under the Personal Data Protection Law. The unknown member is the modelling half of that answer, and Lab 1.3 kept the same 13 orders with a NULL credit limit for the same reason.</p></aside>
+  <aside class="notes"><p>The orders stay because they are the wholesaler's own records, but nothing identifies the person any more; AE-207 covers the erasure duties under the Personal Data Protection Law. The unknown member is the modelling half of that answer, and Lab 1.3 kept the same 13 orders with a NULL credit limit for the same reason.</p></aside>
 </section>
 
 <section class="slide" data-label="Fan-out" id="freight-fan-out" data-lo="LO3">
@@ -109,12 +109,12 @@
   <h2>All five answers match finance's key, and question 5 changes the ranking</h2>
   <table class="t small">
     <tr><th>City</th><th>Margin</th><th>Freight</th><th>After freight</th></tr>
-    <tr><td>Jeddah</td><td>5,795,845</td><td>220,754</td><td>5,575,091</td></tr>
-    <tr><td>Dammam</td><td>5,547,067</td><td>338,597</td><td>5,208,470</td></tr>
-    <tr><td>Riyadh</td><td>3,830,144</td><td>211,589</td><td>3,618,555</td></tr>
+    <tr><td>City C2</td><td>5,795,845</td><td>220,754</td><td>5,575,091</td></tr>
+    <tr><td>City C1</td><td>5,547,067</td><td>338,597</td><td>5,208,470</td></tr>
+    <tr><td>City C3</td><td>3,830,144</td><td>211,589</td><td>3,618,555</td></tr>
   </table>
   <p class="small">Largest difference from the key on any of the five questions: 0.10 riyal, from rounding.</p>
-  <aside class="notes"><p>Dammam pays the most freight per riyal of revenue: the warehouse is in Jeddah. The unknown member carries 33,718 of margin. These figures come from the course's run of Lab 3.1.</p></aside>
+  <aside class="notes"><p>City C1 pays the most freight per riyal of revenue: the warehouse is in City C2. The unknown member carries 33,718 of margin. These figures come from the course's run of Lab 3.1.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO3">
@@ -183,7 +183,7 @@ QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1</code></pre>
   <h2>Rebuild a model in full, or only the time range that is new</h2>
   <table class="t small">
     <tr><th>Kind</th><th>Each run</th><th>Use when</th></tr>
-    <tr><td><code>FULL</code></td><td>rebuilds every row</td><td>the table is small, as all of Qafila's are</td></tr>
+    <tr><td><code>FULL</code></td><td>rebuilds every row</td><td>the table is small, as all of the wholesaler's are</td></tr>
     <tr><td><code>INCREMENTAL_BY_TIME_RANGE</code></td><td>rebuilds the days it is given</td><td>a fact grows by date and old days do not change</td></tr>
     <tr><td><code>INCREMENTAL_BY_UNIQUE_KEY</code></td><td>merges changed rows by key</td><td>rows change after they arrive</td></tr>
   </table>
@@ -206,7 +206,7 @@ QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>What rebuilds?</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">You change the rows <code>stg.orders</code> returns. Qafila's project has eleven models. Which ones does a state-aware plan rebuild?</p>
+    <p class="lead">You change the rows <code>stg.orders</code> returns. The wholesaler's project has eleven models. Which ones does a state-aware plan rebuild?</p>
     <div class="opts">
       <div class="opt" data-why="Rebuilds everything like a scheduler without state; correct but wasteful">All eleven</div>
       <div class="opt" data-ok>stg.orders and the models downstream of it</div>
@@ -243,7 +243,7 @@ QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1</code></pre>
   <h2>The producer and the consumer agree on the feed, in a file both can read</h2>
   <pre class="code s" data-file="contracts/supplier_prices.odcs.yaml"><code class="language-yaml">apiVersion: v3.1.0
 kind: DataContract
-id: qafila-supplier-prices
+id: supplier-prices
 schema:
   - name: supplier_prices
     properties:
@@ -318,7 +318,7 @@ schema:
     <div class="step c-coral"><b>2.0.0 contract</b>drop freight_sar</div>
   </div>
   <p class="small mt">Adding a field breaks nobody, so it is a minor version. Removing one breaks whoever still reads it, so it waits, and it is a major version.</p>
-  <aside class="notes"><p>The example is a parallel one: the shipment extract renaming freight_sar to freight_cost. The November supplier batch did all three phases in one night, unannounced, which is why the gate had to stop it. The version numbers are Qafila's rule for its contracts (minor for an addition, major for a removal); the contract's version field carries them. During the migrate phase the contract gains one quality rule: rows where the two fields differ must be 0. Sources: Danilo Sato, "Parallel Change" (martinfowler.com), which names the three phases expand, migrate and contract.</p></aside>
+  <aside class="notes"><p>The example is a parallel one: the shipment extract renaming freight_sar to freight_cost. The November supplier batch did all three phases in one night, unannounced, which is why the gate had to stop it. The version numbers are the wholesaler's rule for its contracts (minor for an addition, major for a removal); the contract's version field carries them. During the migrate phase the contract gains one quality rule: rows where the two fields differ must be 0. Sources: Danilo Sato, "Parallel Change" (martinfowler.com), which names the three phases expand, migrate and contract.</p></aside>
 </section>
 
 <section class="slide" data-label="Cutover" id="cutover-register" data-lo="LO4">
@@ -406,9 +406,9 @@ schema:
   <h2>Every run can say what it read and what it wrote</h2>
   <pre class="code s" data-file="one OpenLineage-style event"><code class="language-json">{"eventType": "COMPLETE",
  "run": {"runId": "6e655101-…"},
- "job": {"namespace": "qafila", "name": "fct_order_line"},
- "inputs": [{"namespace": "qafila", "name": "current_prices"}],
- "outputs": [{"namespace": "qafila", "name": "fct_order_line"}]}</code></pre>
+ "job": {"namespace": "wholesale", "name": "fct_order_line"},
+ "inputs": [{"namespace": "wholesale", "name": "current_prices"}],
+ "outputs": [{"namespace": "wholesale", "name": "fct_order_line"}]}</code></pre>
   <p class="small">Lineage answers the auditor's question: which run, from which inputs, produced the number on the report.</p>
   <aside class="notes"><p>OpenLineage is the open standard for these events; Marquez is a reference server that stores them. The stretch of Lab 3.4 builds the events from Dagster's materialisations and the graph.</p></aside>
 </section>
@@ -418,7 +418,7 @@ schema:
   <h2>An alert the owner can act on says what failed, what was held and what stayed</h2>
   <table class="t small">
     <tr><th>Field</th><th>The November supplier batch</th></tr>
-    <tr><td>Contract and rule</td><td>qafila-supplier-prices, cost_present</td></tr>
+    <tr><td>Contract and rule</td><td>supplier-prices, cost_present</td></tr>
     <tr><td>Batch</td><td>batch_2026-11-01, 37 rows, kept in raw</td></tr>
     <tr><td>Not refreshed</td><td>current_prices and fct_order_line: "Not executing"</td></tr>
     <tr><td>In place</td><td>October's prices, from the last run that passed</td></tr>

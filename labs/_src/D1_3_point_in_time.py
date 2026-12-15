@@ -1,8 +1,9 @@
 # %% [markdown]
 # # Lab 1.3 · A training set as of each order
 #
-# Day 1 · Session 3 (Point-in-time joins) · 25 min. Qafila's sales team wants a weekly call list: customers who are
-# unlikely to order again within seven days. A data scientist will train the model; your job is the training set.
+# Day 1 · Session 3 (Point-in-time joins) · 25 min. The sales team of a private importer and wholesaler of food and
+# household goods (the case organisation) wants a weekly call list: customers who are unlikely to order again within
+# seven days. A data scientist will train the model; your job is the training set.
 # Each row is one confirmed order at the moment it was placed. The label comes from the seven days after that moment.
 # Every feature must come from before it. You build the label, see what a join to today's customer table does, then
 # build the features with an as-of join and windows over the past only.
@@ -32,11 +33,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 
 con = Q.warehouse()
 Q.crm(con)
@@ -114,7 +115,8 @@ print(con.sql("SELECT account_status, min(updated_at), max(updated_at) FROM crm.
 #
 # ✏️ **Exercise** · Write `ASOF_SQL`: every row of `labels` with `credit_limit_sar` as of `t`, using DuckDB's
 # `ASOF LEFT JOIN ... ON l.customer_id = h.customer_id AND l.t >= h.valid_ts`, where `valid_ts` is `valid_from` as a
-# timestamp at midnight Riyadh time (`credit_hist`, given). Keep every label row, even a customer with no history.
+# timestamp at midnight Saudi time, UTC+3 (`credit_hist`, given). Keep every label row, even a customer with no
+# history.
 
 # %%
 con.execute("""CREATE OR REPLACE TABLE credit_hist AS

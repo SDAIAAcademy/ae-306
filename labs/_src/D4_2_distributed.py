@@ -1,10 +1,11 @@
 # %% [markdown]
 # # Lab 4.2 · One node or a local cluster
 #
-# Day 4 · Session 2 (Distributed processing when measured) · 25 min. Someone proposes moving Qafila's pipeline to a
-# distributed engine "for scale". In this lab you run the heaviest transformation, the margin join of every order
-# line to the price valid on its date, on DuckDB and on Dask with a local cluster, read Dask's task graph, and compare
-# run time and peak memory at two data sizes. The decision comes from the numbers.
+# Day 4 · Session 2 (Distributed processing when measured) · 25 min. Someone proposes moving the pipeline of a private
+# importer and wholesaler of food and household goods (the case organisation) to a distributed engine "for scale". In
+# this lab you run the heaviest transformation, the margin join of every order line to the price valid on its date, on
+# DuckDB and on Dask with a local cluster, read Dask's task graph, and compare run time and peak memory at two data
+# sizes. The decision comes from the numbers.
 #
 # **AI-tutor.** An AI assistant may give hints in this lab; it does not write your queries, models or tests.
 #
@@ -31,11 +32,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 
 import gc
 import threading
@@ -228,7 +229,7 @@ print("\nDuckDB faster at every size:", bool((pivot["DuckDB, one node"] < pivot[
 print(f"laptop memory: {psutil.virtual_memory().total / 1e9:.0f} GB")
 
 # %% [markdown]
-# ✏️ Write the decision for Qafila in two sentences in the cell below: which engine, up to what size, and what
+# ✏️ Write the decision for the wholesaler in two sentences in the cell below: which engine, up to what size, and what
 # measurement would make you change it.
 
 # %% [markdown]
@@ -264,7 +265,7 @@ cluster.close()
 # 2. What does a shuffle cost, and when can a join avoid one?
 #    <details><summary>Answer</summary>Every row crosses the network (or the process boundary) once. A join with a
 #    small table avoids it by broadcasting the small table to every partition.</details>
-# 3. What would justify a cluster for Qafila?
+# 3. What would justify a cluster for the wholesaler?
 #    <details><summary>Answer</summary>Data that no longer fits one machine's memory and disk, or a deadline one
 #    machine cannot meet, shown by a measurement like this one, not by habit.</details>
 #

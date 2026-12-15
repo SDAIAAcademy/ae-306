@@ -31,11 +31,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -46,7 +46,7 @@ from pyiceberg.transforms import MonthTransform
 mart = Q.mart_table()
 mart = mart.cast(pa.schema([pa.field(f.name, pa.float64() if pa.types.is_decimal(f.type) else f.type) for f in mart.schema]))
 WH = Q.lab_dir("D4_1")
-catalog = SqlCatalog("qafila", uri=f"sqlite:///{Q.posix(WH)}/catalog.db", warehouse=Q.posix(WH))
+catalog = SqlCatalog("wholesale", uri=f"sqlite:///{Q.posix(WH)}/catalog.db", warehouse=Q.posix(WH))
 catalog.create_namespace("mart")
 TABLE_DIR = WH / "mart" / "margin_lines"
 before_oct = mart.filter(pc.less(mart["month"], "2026-10")).drop_columns(["freight"])

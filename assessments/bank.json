@@ -341,7 +341,7 @@
     {
       "id": "de-lo4-parallel-change",
       "type": "single",
-      "prompt": "Qafila's order system will rename pack_size to pieces_per_carton in the products extract. Three models read pack_size, and each runs on its own schedule. Which plan keeps every model running through the change?",
+      "prompt": "A wholesaler's order system will rename pack_size to pieces_per_carton in the products extract. Three models read pack_size, and each runs on its own schedule. Which plan keeps every model running through the change?",
       "options": [
         "Rename the column and change all three models in one release, deployed together on the same night",
         "Add pieces_per_carton beside pack_size, fill both, move each model in turn, then drop pack_size",
@@ -768,17 +768,17 @@
     {
       "id": "de-lo2-lsn-versions",
       "type": "single",
-      "prompt": "Before tonight's change feed, supplier S-04 has one current version in a type 2 table, with city Riyadh. The feed delivers:\nevent at log position 410: update S-04 city to Dammam, at 09:00;\nevent at log position 405: update S-04 city to Jeddah, at 08:55, arriving after position 410;\nevent at log position 418: delete S-04, at 10:00.\nApplied in log order, what should the table hold for S-04?",
+      "prompt": "Before tonight's change feed, supplier S-04 has one current version in a type 2 table, with its city set to City C3. The feed delivers:\nevent at log position 410: update S-04's city to City C1, at 09:00;\nevent at log position 405: update S-04's city to City C2, at 08:55, arriving after position 410;\nevent at log position 418: delete S-04, at 10:00.\nApplied in log order, what should the table hold for S-04?",
       "options": [
-        "Two versions, with Jeddah current, because its event arrived last in the feed",
-        "Three versions with Dammam still current, because a type 2 table ignores deletes",
-        "Three versions in all, none of them current, with Dammam's range closed at 10:00",
+        "Two versions, with City C2 current, because its event arrived last in the feed",
+        "Three versions with City C1 still current, because a type 2 table ignores deletes",
+        "Three versions in all, none of them current, with City C1's range closed at 10:00",
         "No rows for S-04, because a delete removes the supplier and its history together"
       ],
       "correct": [
         2
       ],
-      "explanation": "In log order: Riyadh closes at 08:55, Jeddah runs 08:55 to 09:00, Dammam runs 09:00 to 10:00, and the delete closes Dammam. That is 1 + 2 = 3 versions with none current; the late arrival changes nothing because order comes from the log position.",
+      "explanation": "In log order: City C3 closes at 08:55, City C2 runs 08:55 to 09:00, City C1 runs 09:00 to 10:00, and the delete closes City C1. That is 1 + 2 = 3 versions with none current; the late arrival changes nothing because order comes from the log position.",
       "misconceptions": [
         "Arrival order is not log order; applying position 405 last makes an old value current.",
         "A delete must close the current version, or the supplier looks active forever.",

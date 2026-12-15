@@ -7,9 +7,9 @@
 #
 # **AI-tutor.** An AI assistant may give hints in this lab; it does not write your queries, models or tests.
 #
-# **Reference state.** `labs/models/*.sql`: Qafila's staging and mart models (Lab 3.1's tables) with a SQLMesh
-# `MODEL (...)` header each, and `Q.warehouse(path)`, which writes the raw tables into the project's DuckDB file.
-# Nothing from another lab is needed.
+# **Reference state.** `labs/models/*.sql`: the staging and mart models (Lab 3.1's tables) of a private importer and
+# wholesaler of food and household goods (the case organisation), with a SQLMesh `MODEL (...)` header each, and
+# `Q.warehouse(path)`, which writes the raw tables into the project's DuckDB file. Nothing from another lab is needed.
 #
 # **Tasks**
 # - [ ] 1 · The project and its first commit (5')
@@ -30,11 +30,11 @@ if IN_COLAB:
     os.chdir("/content/data-engineering/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("qafila.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("wholesale.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import qafila as Q
+import wholesale as Q
 
 import logging
 import shutil
@@ -43,9 +43,9 @@ logging.getLogger("sqlmesh").setLevel(logging.ERROR)
 from sqlmesh import Context
 from sqlmesh.core.config import Config, DuckDBConnectionConfig, GatewayConfig, ModelDefaultsConfig
 
-PROJ = Q.lab_dir("D3_2") / "qafila_models"
+PROJ = Q.lab_dir("D3_2") / "margin_models"
 (PROJ / "models").mkdir(parents=True)
-DB = PROJ / "qafila.duckdb"
+DB = PROJ / "wholesale.duckdb"
 Q.warehouse(DB).close()                       # raw.* tables, as the nightly load leaves them
 
 # %% [markdown]
@@ -70,7 +70,7 @@ git("init", "-q", "-b", "main")
 assert (PROJ / ".git").is_dir(), "git init did not create a repository here: stop, or the commits below would go into the enclosing repository"
 (PROJ / ".gitignore").write_text("*.duckdb\n*.wal\n.cache/\nlogs/\n", encoding="utf-8")
 git("add", ".")
-print(git("-c", "user.name=Qafila data team", "-c", "user.email=data@qafila.example", "commit", "-q", "-m", "Staging and dimension models"))
+print(git("-c", "user.name=Data team", "-c", "user.email=data@wholesaler.example", "commit", "-q", "-m", "Staging and dimension models"))
 print(git("log", "--oneline"))
 
 # %% [markdown]
@@ -99,7 +99,7 @@ ORDER BY 1
 if not (PROJ / "models" / "margin_monthly.sql").exists():  # safety net
     shutil.copy(Q.MODELS / "margin_monthly.sql", PROJ / "models" / "margin_monthly.sql")
 git("add", ".")
-git("-c", "user.name=Qafila data team", "-c", "user.email=data@qafila.example", "commit", "-q", "-m", "Monthly margin mart")
+git("-c", "user.name=Data team", "-c", "user.email=data@wholesaler.example", "commit", "-q", "-m", "Monthly margin mart")
 CONFIG = Config(gateways={"local": GatewayConfig(connection=DuckDBConnectionConfig(database=str(DB)))},
                 default_gateway="local", model_defaults=ModelDefaultsConfig(dialect="duckdb"))
 
@@ -110,7 +110,7 @@ def context() -> Context:
 
 ctx = context()
 print(sorted(ctx.models))
-print("upstream of mart.margin_monthly:", sorted(ctx.dag.upstream('"qafila"."mart"."margin_monthly"')))
+print("upstream of mart.margin_monthly:", sorted(ctx.dag.upstream('"wholesale"."mart"."margin_monthly"')))
 
 # %% [markdown]
 # ## 3 · Plan dev, then promote to prod (6')
