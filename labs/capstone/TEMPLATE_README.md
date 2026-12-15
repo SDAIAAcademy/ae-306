@@ -2,7 +2,7 @@
 
 > One sentence: which question the mart answers, for whom, and from which sources.
 
-[Modern Data Engineering - SDAIA Academy](https://github.com/sdaiaacademy/data-engineering/)
+[Modern Data Engineering - SDAIA Academy](https://github.com/SDAIAAcademy/ae-306/)
 
 **Author:** <name>
 **Engine and tools:** <for example DuckDB, dlt, SQLMesh, Dagster, PyIceberg>, chosen because <your reason>

@@ -313,7 +313,7 @@ table.append(august_and_september)          # 11,590 lines, 2 files</code></pre>
     <div class="row"><span>days_since_prev</span><div class="bar c-teal" style="--w:5%"></div><span class="val">4.7% of 300</span></div>
   </div>
   <p class="small mt">A parity test: the same customer at the same moment, through each path; equal when they differ by at most 0.05.</p>
-  <aside class="notes"><p>Replaying means calling the request path with a past moment, as if the order were being saved now. It works here because the order database is append-only for creation times; where the source is overwritten, log the features the service used at request time and compare those with the batch path instead. Different rates per feature are a clue: a cause that touches every row is in the definition, one that touches a few rows is in the data.</p></aside>
+  <aside class="notes"><p>Replaying means calling the request path with a past moment, as if the order were being saved now. It works here because the order database is append-only for creation times; where the source is overwritten, log the features the service used at request time and compare those with the batch path instead. Different rates per feature are a clue: a cause that touches every row is in the definition, one that touches a few rows is in the data. AE-201 compared two implementations of one feature; here the comparison runs on 300 past requests and every disagreement is counted.</p></aside>
 </section>
 
 <section class="slide" data-label="Causes" id="three-causes-counted" data-lo="LO6">

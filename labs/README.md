@@ -17,7 +17,7 @@ No lab uses a model, an API key, Docker or a cloud account. A laptop CPU or a Co
 **Local**
 ```bash
 git clone https://github.com/SDAIAAcademy/ae-306
-cd data-engineering/labs
+cd ae-306/labs
 uv sync                        # creates .venv from pyproject.toml (uv.lock pins every version)
 uv run jupyter lab
 ```

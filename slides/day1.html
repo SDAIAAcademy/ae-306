@@ -137,7 +137,7 @@ con.sql("""
   FROM read_csv('data/raw/extracts/orders.csv')
   GROUP BY ALL""")</code></pre>
   <p class="small">No server, no load step: a CSV, Parquet or JSON file is a table. The same SQL later runs on a warehouse.</p>
-  <aside class="notes"><p>Other in-process engines: Polars (SQL and dataframes, Day 2), chDB, DataFusion. DuckDB is the course's default because its SQL is close to the warehouses' and it reads every format we use. Show SUMMARIZE live: one line profiles a whole file.</p></aside>
+  <aside class="notes"><p>Other in-process engines: Polars (SQL and dataframes; the setup check runs it), chDB, DataFusion. DuckDB is the course's default because its SQL is close to the warehouses' and it reads every format we use. Show SUMMARIZE live: one line profiles a whole file.</p></aside>
 </section>
 
 <section class="slide" data-label="Profile" id="profile-before-query" data-lo="LO1">
@@ -310,7 +310,7 @@ ASOF LEFT JOIN credit_hist h
 count(p.created_at) FILTER (WHERE p.created_at &gt;= w.t - INTERVAL 30 DAY) AS orders_30d,
 round(epoch(w.t - max(p.created_at)) / 86400, 2)                     AS days_since_prev</code></pre>
   <p class="small">You wrote windows over rows in FN-104. Here the window is over time before each row: the last 30 days, and the latest earlier order.</p>
-  <aside class="notes"><p>The join-and-group form is easy to read and to test. A window with RANGE BETWEEN INTERVAL 30 DAY PRECEDING AND CURRENT ROW gives the same count only if you then subtract the current row: the frame includes it. Group by the training row's key, not GROUP BY ALL, so that the row count is decided by you.</p></aside>
+  <aside class="notes"><p>The join-and-group form is easy to read and to test. A window with RANGE BETWEEN INTERVAL 30 DAY PRECEDING AND CURRENT ROW gives the same count only if you then subtract the current row: the frame includes it. Group by the training row's key, not GROUP BY ALL, so that the row count is decided by you. AE-201 built history features from earlier rows in pandas and tested them by travelling in time; here the same rule is written in SQL over the warehouse, where the training set is built.</p></aside>
 </section>
 
 <section class="slide" data-label="One character" id="boundary-off-by-one" data-lo="LO6">
@@ -452,7 +452,7 @@ round(epoch(w.t - max(p.created_at)) / 86400, 2)                     AS days_sin
     <ul class="bullets small">
       <li>Inside the month folder, write the rows ordered by <code>customer_id</code>, then <code>order_date</code>.</li>
       <li>Sales' query for one customer then finds that customer in one or two row groups of each month.</li>
-      <li>The partition serves 99% of runs; the sort order serves the next 27% at no extra file.</li>
+      <li>The partition serves 99% of runs when a date filter also names the month; the sort order serves the next 27% at no extra file.</li>
     </ul>
     <div class="card c-teal flat"><h4>In a table format</h4><p class="small mb0">The same idea is a sort order or clustering key that the table records, so every writer and every compaction keeps it.</p></div>
   </div>
@@ -513,13 +513,13 @@ WHERE month = '2026-09'      -- Scanning Files: 1/3</code></pre>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-ingest">
-  <div class="kicker">Day 2 · Ingest and clean</div>
+  <div class="kicker">Day 2 · Ingest and guard</div>
   <h2>Tomorrow the data stops arriving as tidy extracts</h2>
   <ul class="bullets">
     <li>A paginated supplier price API that throttles you and re-sends corrections</li>
     <li>A change feed with duplicates, events out of order and a deleted supplier</li>
     <li>A new release of the order app that changes what the data means without changing its shape</li>
   </ul>
-  <p class="small">Before tomorrow: make sure <code>uv run python -c "import dlt, polars"</code> works, or open Lab 2.1 in Colab once.</p>
+  <p class="small">Before tomorrow: make sure <code>uv run python -c "import dlt"</code> works, or open Lab 2.1 in Colab once.</p>
   <aside class="notes"><p>The pre-work for Day 2 is the setup check only. Participants who struggled today start level tomorrow: every Day 2 lab loads its own reference state.</p></aside>
 </section>
