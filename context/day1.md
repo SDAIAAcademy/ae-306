@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.2.0"
+version: "2027.3.1"
 deck: "day1"
 day: 1
 language: "en"
@@ -25,10 +25,10 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Today*
 
-- **Session 1 · Platform shapes**: Transactional and analytical systems, ELT, and the layers of a lakehouse, placed on Qafila's workloads
+- **Session 1 · Platform shapes**: Transactional and analytical systems, ELT, and the layers of a lakehouse, placed on the wholesaler's workloads
 - **Session 2 · Analytical SQL on a single node**: Query extracts in place with an in-process engine and reproduce a number before trusting it
-- **Session 3 · Window functions**: Running totals, changes from the previous row and first and last per group, without collapsing rows
-- **Session 4 · Columnar files and partitioning**: Parquet, row-group statistics and partitions, measured in time and bytes
+- **Session 3 · Point-in-time joins**: Training rows as of each order: closed label windows, as-of joins and history from the past only
+- **Session 4 · Partition design for the queries that run**: Read the query log, then partition and sort for the filters most runs use, and measure what each query reads
 
 ### Session 1: Platform shapes
 
@@ -40,18 +40,18 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Measure a point lookup and an aggregate on a row store and a column store
 - Place a workload in a layer and justify it in one sentence
 
-#### [day1#qafila-margin-problem] Qafila's margin report is wrong, and nobody can say by how much
+#### [day1#margin-problem] A wholesaler's margin report is wrong, and nobody can say by how much
 
 *The case for the week*
 
-- **Qafila Trading**: a fictional importer and wholesaler in Jeddah, Riyadh and Dammam
+- **The case organisation**: a fictional private importer and wholesaler of food and household goods in three cities, City C1 to City C3
 - 240 business customers, 18 suppliers in five countries, three currencies
 - An order database, nightly extracts, a supplier price API, a change feed, shipment events
 - All synthetic, written with a fixed seed: every number in this course can be reproduced
 
 - **The finance controller.** Signs the monthly margin. Does not trust it.
 - **The procurement data owner.** Owns the supplier price feed.
-- **The margin analyst.** Reads the mart; must not read customer contacts.
+- **The sales lead.** Wants a model that flags customers about to stop ordering.
 
 #### [day1#two-access-patterns] The sales app and finance ask the same database opposite questions
 
@@ -115,7 +115,7 @@ Some teams call them bronze, silver and gold. The names matter less than the rul
 
 *Checkpoint*
 
-**Question:** Finance points a dashboard at Qafila's order database and refreshes the monthly margin every five minutes. What breaks first?
+**Question:** Finance points a dashboard at the wholesaler's order database and refreshes the monthly margin every five minutes. What breaks first?
 
 - A. Nothing: the dashboard only reads
 - B. The sales app slows down while the scans run
@@ -126,7 +126,7 @@ Some teams call them bronze, silver and gold. The names matter less than the rul
 
 Lab 1.1 · 25 min
 
-Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten Qafila workloads in transactional, warehouse or lakehouse layers and justify each.
+Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten of the wholesaler's workloads in transactional, warehouse or lakehouse layers and justify each.
 
 [D1_1_platform_shapes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_1_platform_shapes.ipynb)
 
@@ -245,136 +245,206 @@ Query the raw extracts in place and reproduce finance's monthly margin without A
 - [ ] Find the two defects and write the note (6 min)
 - [ ] ✱ Stretch: An incremental predicate: recompute only the month that changed
 
-### Session 3: Window functions
+### Session 3: Point-in-time joins
 
-#### [day1#s3] Window functions
+#### [day1#s3] Point-in-time joins
 
 *Session 3*
 
-- Write a running total with a window frame
-- Detect changes with LAG over an ordered partition
-- Keep one row per group with ROW_NUMBER and QUALIFY
+- Build a label from a window that has closed
+- Join a changing value as of each row's moment with an as-of join
+- Test that no feature reads data from at or after the moment
 
-#### [day1#over-keeps-rows] GROUP BY collapses rows; a window keeps them and adds a value
+#### [day1#training-row-moment] A training row is a customer at a moment
 
-*GROUP BY and OVER*
+*The same data feeds a model*
 
-```sql
--- file: one row per day
-SELECT order_date, sum(revenue)
-FROM mart.fct_order_line
-GROUP BY order_date
-```
+1. **Before t** the features: only what was known
+2. **t** the order is placed; the model scores it
+3. **After t** the label: did the customer order again within 7 days?
 
-```sql
--- file: every line, with its day
-SELECT order_id, revenue,
-  sum(revenue) OVER (
-    PARTITION BY order_date)
-FROM mart.fct_order_line
-```
+- Sales wants a weekly list of customers who are about to go quiet.
+- Each confirmed order is one training row. Its moment `t` is when it was created.
+- A value from after `t` in a feature is the answer, copied into the question.
 
-One September week: 7 rows on the left, 1,228 on the right, each with its day's total beside it.
+#### [day1#label-window-closed] A label needs a window that has closed
 
-#### [day1#partition-order-frame] Partition says where it restarts, order says what "so far" means
+*Lab 1.3 · step 1*
 
-*Three parts of OVER*
+- **4,682** orders with a closed 7-day window
+- **19.2%** of them: no reorder within 7 days
+- **368** orders after 24 October: left out
 
-```sql
--- file: Lab 1.3 · step 2
-sum(margin) OVER (
-  PARTITION BY month              -- restart each month
-  ORDER BY order_date             -- "so far" in date order
-  ROWS BETWEEN UNBOUNDED PRECEDING
-           AND CURRENT ROW)        -- the frame
-```
+The data ends on 31 October. An order placed on 28 October has had three days to be followed by another. Labelled now, it would count as "no reorder" by mistake.
 
-The last day of each month equals finance's monthly margin: 5,413,128 riyals for August.
+#### [day1#todays-table-leaks] Today's customer table already knows how the story ended
 
-#### [day1#lag-price-changes] LAG compares each price with the one before it
+*Lab 1.3 · step 2*
 
-*The previous row*
+| Status in the CRM today | Training orders | No reorder in 7 days |
+| --- | --- | --- |
+| active | 4,540 | 18.2% |
+| dormant | 129 | 51.9% |
+
+- **When was "dormant" written?** On 28 October, by a credit review of customers with no order for 21 days. It was decided from the very orders the label counts.
+
+The model looks strong offline and learns nothing it can use when it scores a new order.
+
+#### [day1#as-of-join] An as-of join takes the latest value at or before each row's moment
+
+*The value at the time*
 
 ```sql
 -- file: Lab 1.3 · step 3
-lag(cost_piece_sar) OVER (
-  PARTITION BY product_id ORDER BY valid_from) AS previous_cost
+SELECT l.*, h.credit_limit_sar
+FROM labels l
+ASOF LEFT JOIN credit_hist h
+  ON l.customer_id = h.customer_id   -- the same customer
+ AND l.t >= h.valid_ts              -- the latest limit not after t
 ```
 
-| Product | From | Previous | New | Change |
-| --- | --- | --- | --- | --- |
-| P-1004 | 13 Sep | 2.73 | 3.06 | +12.1% |
-| P-1019 | 15 Aug | 14.51 | 16.24 | +11.9% |
-| P-1016 | 22 Aug | 28.08 | 31.27 | +11.4% |
+- Each label row gets at most one history row: no fan-out, by construction.
+- LEFT keeps a row with no history and gives it NULL.
+- Session 2's price join, for a history with start dates only.
 
-#### [day1#qualify-one-per-group] ROW_NUMBER and QUALIFY keep the first or last row of each group
+#### [day1#as-of-measured] 330 training rows had a different credit limit at the time
 
-*One row per group*
+*Lab 1.3 · step 3*
+
+- **330** rows where the limit then differs from the limit today
+- **13** rows with no history: the erased customer, kept with NULL
+
+Rows before and after the join: 4,682 and 4,682.
+
+#### [day1#past-only-history] History features read the past only: strictly before the moment
+
+*Lab 1.3 · step 4*
 
 ```sql
--- file: deduplicate or pick the latest
-SELECT * FROM stg.orders
-QUALIFY row_number() OVER (
-  PARTITION BY customer_id ORDER BY created_at DESC) = 1
+-- file: three features per training row
+LEFT JOIN past p
+  ON p.customer_id = w.customer_id
+ AND p.created_at < w.t                       -- before t, never at t
+...
+count(p.created_at) FILTER (WHERE p.created_at >= w.t - INTERVAL 30 DAY) AS orders_30d,
+round(epoch(w.t - max(p.created_at)) / 86400, 2)                     AS days_since_prev
 ```
 
-- The same pattern deduplicates the re-sent lines of Lab 1.2 and picks the latest change event on Day 2.
-- Windows run after WHERE, so WHERE cannot filter them; QUALIFY can.
+You wrote windows over rows in FN-104. Here the window is over time before each row: the last 30 days, and the latest earlier order.
 
-#### [day1#incremental-predicates] Recompute only the month that changed
+#### [day1#boundary-off-by-one] One character changes 4,646 of 4,682 rows: < against <=
 
-*Incremental predicates*
+*The boundary*
 
-- **17,665** lines read by a full recompute
-- **6,075** lines read for October alone
+| Join condition | The previous order of the order at t | days_since_prev |
+| --- | --- | --- |
+| `p.created_at < w.t` | the last order before it | the real gap: 3.7 days on average, NULL for a first order |
+| `p.created_at <= w.t` | the order itself | 0, on every row that changes |
 
-A predicate on the partition you know changed (`order_date >= DATE '2026-10-01'`) turns a rebuild into an update. The result must equal the full recompute: test that.
+> **A model learns the boundary.** Trained on zeros, it meets real gaps at scoring time and every customer looks unusual.
 
-#### [day1#checkpoint-3] A running total that never resets
+#### [day1#known-at-time] A fact can be used once it has arrived, not when it happened
+
+*Event time and arrival time*
+
+- The extracts land once a night, at 03:00.
+- At 14:00 the warehouse holds nothing from today: today's earlier orders are invisible to a model that reads it.
+- Training on what happened, when serving sees what arrived, is a quieter leak.
+
+**1,221** training rows whose orders_30d changes when only last night's load is visible
+
+#### [day1#training-set-tests] Two tests on every training set: one row per label, nothing from the future
+
+*Tests on a training set*
+
+| Test | Query | Lab 1.3 |
+| --- | --- | --- |
+| One row per labelled order | `count(*) = count(DISTINCT order_id) = rows of labels` | 4,682 = 4,682 |
+| No source at or after t | `count(*) WHERE newest_source >= t` is 0 | 0 |
+| Each as-of value is the latest before t | compare with `arg_max(value, valid_ts)` over rows before t | 0 differ |
+
+Keep each row's newest source timestamp until the file is written.
+
+#### [day1#checkpoint-future-feature] Which feature reads the future?
 
 *Checkpoint*
 
-**Question:** Your margin-to-date keeps growing across August, September and October instead of restarting on the first of each month. What is missing?
+**Question:** A training set predicts whether an order is paid late. Its features come from the orders before each order, the customer's segment from today's customer table, and the price valid on the order date. Offline accuracy is far above the pilot's. Where do you look first?
 
-- A. PARTITION BY month in the window
-- B. ORDER BY month instead of order_date
-- C. A GROUP BY month around the query
-- D. ROWS BETWEEN 30 PRECEDING AND CURRENT ROW
+- A. The price valid on the order date
+- B. The orders before each order
+- C. The segment from today's customer table
+- D. The size of the training sample
 
-#### [day1#lab-1-3] Running margin, price changes, first and last orders
+#### [day1#lab-1-3] A training set as of each order
 
 Lab 1.3 · 25 min
 
-Compute the running margin by month, each supplier price change with its size, and every customer's first and last order.
+Label each confirmed order by whether the customer orders again within seven days, see what a join to today's customer table leaks, and build the credit limit and order-history features as of each order.
 
-[D1_3_windows.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_windows.ipynb)
+[D1_3_point_in_time.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_point_in_time.ipynb)
 
-- [ ] GROUP BY against OVER on one week (4 min)
-- [ ] Running margin that restarts each month (6 min)
-- [ ] Supplier price changes with LAG (7 min)
-- [ ] First and last order per customer (8 min)
-- [ ] ✱ Stretch: ROW_NUMBER, RANK and DENSE_RANK on a tie
+- [ ] The label and its closed window (5 min)
+- [ ] The join to today's table, and what it predicts (5 min)
+- [ ] The credit limit as of each order, with an as-of join (7 min)
+- [ ] Order history from the past only (8 min)
+- [ ] ✱ Stretch: Features as of the last nightly load
 
-### Session 4: Columnar files and partitioning
+### Session 4: Partition design for the queries that run
 
-#### [day1#s4] Columnar files and partitioning
+#### [day1#s4] Partition design for the queries that run
 
 *Session 4*
 
-- Convert row files to Parquet and compare size and scan time
-- Read row-group statistics and see which groups a filter skips
-- Partition by month and measure what a one-month query reads
+- Choose a partition column from a query log by its share of runs and its number of values
+- Sort rows inside files so that row-group statistics can skip
+- Measure the files and bytes each layout makes a query read
 
-#### [day1#parquet-vs-csv] The same lines as Parquet are seven times smaller and scan 25 times faster
+#### [day1#layout-after-format] You chose Parquet in FN-104; today you choose how its rows are laid out
 
-*Lab 1.4 · full run, 745,200 lines*
+*From FN-104*
+
+- **Format (FN-104).** Typed, compressed columns. A scan reads only the columns it names.
+- **Order inside a file.** Which rows sit together, so a reader can skip the rest.
+- **Folders and files.** Which files a query opens at all, and how many of them.
+
+The format makes a scan cheaper. The layout decides how much is scanned. Both are chosen for the queries that run.
+
+#### [day1#query-log-first] Start from the query log, not from the table
+
+*Lab 1.4 · step 1*
+
+| Query | Who | Filters on | Runs a week |
+| --- | --- | --- | --- |
+| Q1, Q2: margin by category or city, one month | finance | month | 65 |
+| Q3: one customer's lines, last 90 days | sales | customer_id, order_date | 60 |
+| Q4: one product's quantities, one month | procurement | month, product_id | 30 |
+| Q5: revenue of the last seven days | dashboard | order_date | 70 |
+| Q6: every line of the quarter | audit | nothing | 1 |
+
+#### [day1#filter-shares] Nearly every run filters on the order date, at one grain or another
+
+*Lab 1.4 · step 1*
 
 | Item | Value |
 | --- | --- |
-| CSV size | 71.1 MB |
-| Parquet size | 9.6 MB |
-| CSV scan | 545 ms |
-| Parquet scan | 21 ms |
+| order_date | 57.5% |
+| month | 42.0% |
+| customer_id | 26.5% |
+| product_id | 13.3% |
+
+Share of the week's 226 runs that filter on each column. Month and date together: 225 of 226 runs.
+
+#### [day1#partition-key-rules] Partition on a column most runs filter on and that has few values
+
+*Choosing the partition column*
+
+- **Filtered often.** Month: 99% of runs through the date.
+- **Few values.** 3 months, against 92 days and 240 customers.
+- **Never updated.** An order's month does not change, so rows never move folder.
+- **Big files.** Each partition large enough that its footer is a small part of the read.
+
+Customer fails two tests: one run in four filters on it, and it has 240 values.
 
 #### [day1#row-group-statistics] Each row group keeps the minimum and maximum of every column
 
@@ -388,6 +458,16 @@ Compute the running margin by month, each supplier price change with its size, a
 | --- | --- |
 | shuffled | 7 of 7 |
 | sorted by date | 2 of 15 |
+
+#### [day1#sort-inside-partitions] Sort inside each partition by the next most common filter
+
+*The second filter*
+
+- Inside the month folder, write the rows ordered by `customer_id`, then `order_date`.
+- Sales' query for one customer then finds that customer in one or two row groups of each month.
+- The partition serves 99% of runs when a date filter also names the month; the sort order serves the next 27% at no extra file.
+
+- **In a table format.** The same idea is a sort order or clustering key that the table records, so every writer and every compaction keeps it.
 
 #### [day1#hive-partitions] A folder per month lets the reader skip whole files
 
@@ -423,34 +503,34 @@ Every file has a footer to open and a request to make. Partition on a column tha
 - C. Three folders are too few to prune
 - D. The filter is on order_date, not on the partition column month
 
-#### [day1#lab-1-4] Partitioned columnar files, measured
+#### [day1#lab-1-4] A layout chosen from the query log
 
 Lab 1.4 · 25 min
 
-Convert the order-line extracts to Parquet partitioned by month, and measure query time and bytes read against the CSV.
+Read a week of queries against the order lines, then lay them out sorted and partitioned by month, and measure the row groups, files and bytes each query reads, including the cost of too many small files.
 
 [D1_4_columnar.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb)
 
-- [ ] CSV against Parquet: size and scan time (6 min)
+- [ ] Read the query log (5 min)
 - [ ] Row groups and their statistics (6 min)
 - [ ] Partition by month and query one month (8 min)
-- [ ] Too many small files, measured (5 min)
+- [ ] Too many small files, measured (6 min)
 - [ ] ✱ Stretch: Prove the pruning in the query plan
 
 #### [day1#day-1-recap] Three things to keep from today
 
 *Day 1*
 
-- **Match the store to the question.** Rows for lookups by key, columns for scans. Analytics runs on a copy.
-- **Reproduce before you trust.** Count against keys, join on the valid price, and match a reference to the riyal.
-- **Lay files out for the reads.** Parquet, sorted, partitioned by what queries filter on, not too small.
+- **Reproduce before you trust.** Analytics runs on a copy. Count against keys, join on the valid price, match a reference to the riyal.
+- **Train on what was known.** Labels from closed windows; features as of each moment, from the past only.
+- **Lay files out for the reads.** Partition by what most runs filter on, sort by the next filter, avoid small files.
 
 #### [day1#tomorrow-ingest] Tomorrow the data stops arriving as tidy extracts
 
-*Day 2 · Ingest and clean*
+*Day 2 · Ingest and guard*
 
 - A paginated supplier price API that throttles you and re-sends corrections
 - A change feed with duplicates, events out of order and a deleted supplier
-- Prices in three currencies, per carton or per piece, with Arabic names spelt four ways
+- A new release of the order app that changes what the data means without changing its shape
 
-Before tomorrow: make sure `uv run python -c "import dlt, polars"` works, or open Lab 2.1 in Colab once.
+Before tomorrow: make sure `uv run python -c "import dlt"` works, or open Lab 2.1 in Colab once.

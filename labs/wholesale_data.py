@@ -1,10 +1,12 @@
-"""Qafila Trading: the synthetic data of the course, and its answer key.
+"""The wholesaler of the course (a private importer and wholesaler of food and household goods): its synthetic
+data, and its answer key.
 
-    uv run python qafila_data.py          # writes data/raw/ and data/reference/ (a few seconds)
-    uv run python qafila_data.py --force  # writes them again
+    uv run python wholesale_data.py          # writes data/raw/ and data/reference/ (a few seconds)
+    uv run python wholesale_data.py --force  # writes them again
 
 Standard library only, seed 306: every run writes the same data. August to October 2026.
-Nothing here is real: organisations, people, numbers, phone numbers and addresses are invented.
+Nothing here is real: numbers, phone numbers and addresses are invented. Organisations, people and places are
+coded labels (supplier S-01, customer C-1001, Contact CT001, City C1), not names.
 The planted problems are listed in PLANTED below and, with the numbers, in solutions/answer_key.md.
 """
 from __future__ import annotations
@@ -22,10 +24,10 @@ RAW = LABS / "data" / "raw"
 REF = LABS / "data" / "reference"
 SEED = 306
 START, END = date(2026, 8, 1), date(2026, 10, 31)
-RIYADH = timezone(timedelta(hours=3))
+KSA = timezone(timedelta(hours=3))                         # Saudi time, UTC+3
 RATES = {"SAR": 1.0, "USD": 3.75, "AED": 1.0211}          # SAR per unit of currency (fixed for the course)
-API_SPLIT = datetime(2026, 10, 16, tzinfo=RIYADH)          # first release of the API ends here
-INCOTERM_FROM = datetime(2026, 10, 1, tzinfo=RIYADH)       # the API adds "incoterm" from here
+API_SPLIT = datetime(2026, 10, 16, tzinfo=KSA)             # first release of the API ends here
+INCOTERM_FROM = datetime(2026, 10, 1, tzinfo=KSA)          # the API adds "incoterm" from here
 DUP_DAY = date(2026, 9, 14)                                # the extract re-sent this day's order lines
 ERASED = "C-1187"                                          # erasure request: removed from the customer table
 STREAM_FROM = date(2026, 10, 18)                           # shipment events cover the last two weeks
@@ -34,11 +36,11 @@ PLANTED = """
 1. order_lines.csv repeats every line of the orders placed on 2026-09-14 (a re-sent batch). Lab 1.2.
 2. The old margin report counts cancelled orders. Lab 1.2.
 3. Order lines are priced per carton or per piece; cost is per piece. Lab 1.2.
-4. Prices change inside the quarter: cost needs the price valid on the order date. Labs 1.2, 1.3.
-5. Customer C-1187 asked to be erased: the customer row is gone, the orders stay (orphans). Labs 3.1, 4.4.
+4. Prices change inside the quarter: cost needs the price valid on the order date. Labs 1.2, 3.1.
+5. Customer C-1187 asked to be erased: the customer row is gone, the orders stay (orphans). Labs 1.3, 3.1.
 6. The supplier API re-sends corrected prices with a later updated_at, and adds "incoterm" in October. Labs 2.1, 2.2.
 7. API costs come per carton or per piece, in SAR, USD or AED, some with Arabic-Indic digits or a decimal comma,
-   and supplier names in several Arabic spellings. Lab 2.4.
+   and supplier names in several Arabic spellings. Labs 3.3, 3.4 (num() reads the digits).
 8. The supplier change feed repeats three events and delivers two out of order. Lab 2.3.
 9. Supplier S-07 moves from the UAE to Saudi Arabia on 2026-09-01; S-12 is deleted on 2026-10-10. Labs 2.3, 3.1.
 10. Freight is per shipment (one per order): joining it to lines repeats it. Lab 3.1.
@@ -46,12 +48,13 @@ PLANTED = """
 12. Shipment events arrive late (some by days) and some twice. Lab 4.3.
 """
 
-CITIES = [("Jeddah", "جدة", .45), ("Riyadh", "الرياض", .35), ("Dammam", "الدمام", .20)]
+# Three cities, coded C1 to C3. The list order and the weights are those the seed was drawn with.
+CITIES = [("City C2", .45), ("City C3", .35), ("City C1", .20)]
 TYPES = [("shop", .50), ("restaurant", .25), ("caterer", .15), ("hotel", .10)]
 SHOP_WORDS = {"shop": ["Mini Market", "Grocery", "Store"], "restaurant": ["Restaurant", "Kitchen", "Grill"],
               "caterer": ["Catering", "Events Kitchen"], "hotel": ["Hotel", "Suites"]}
-NAME_WORDS = ["Al Noor", "Al Rawdah", "Al Safa", "Durrat", "Al Bustan", "Al Manar", "Lulu", "Al Waha Corner",
-              "Sanabel", "Al Hamra", "Najmat", "Al Faisaliah", "Al Andalus", "Taiba", "Al Shati", "Rimal"]
+# A customer's trading name is a coded label: its kind of business, a letter and a number ("Grocery G-01").
+NAME_LETTERS = list("ABCDEFGHJKLMNPRS")
 # Contact persons are coded labels, not names: one draw for each of two parts (16 x 12 codes), so equal codes mean
 # the same contact and the random stream is the same as when the parts were names.
 N_FIRST, N_FAMILY = 16, 12
@@ -70,24 +73,24 @@ CATEGORIES = {
     "Cleaning": ["Dish soap 1 l", "Laundry powder 3 kg", "Bleach 2 l", "Floor cleaner 3 l"],
     "Paper and packaging": ["Paper towels 6 rolls", "Takeaway boxes 50", "Aluminium foil 30 m", "Napkins 500"],
 }
-# id, English name, Arabic name, country, currency
+# id, English name, Arabic name, country, currency. Names are coded labels: what the supplier sells and its id.
 SUPPLIERS = [
-    ("S-01", "Al Amana Foods", "الأمانة للأغذية", "SA", "SAR"), ("S-02", "Hijaz Grains", "حبوب الحجاز", "SA", "SAR"),
-    ("S-03", "Sahil Oils", "زيوت الساحل", "SA", "SAR"), ("S-04", "Najd Dairy", "ألبان نجد", "SA", "SAR"),
-    ("S-05", "Bayader Paper", "بيادر للورق", "SA", "SAR"), ("S-06", "Khaleej Trading", "الخليج التجارية", "AE", "AED"),
-    ("S-07", "Jumeirah Canning", "جميرا للمعلبات", "AE", "AED"), ("S-08", "Emirates Clean", "الإمارات للمنظفات", "AE", "AED"),
-    ("S-09", "Nile Valley Foods", "وادي النيل للأغذية", "EG", "USD"), ("S-10", "Delta Beans", "فول الدلتا", "EG", "USD"),
-    ("S-11", "Anatolia Pantry", "مؤونة الأناضول", "TR", "USD"), ("S-12", "Bosphorus Oils", "زيوت البوسفور", "TR", "USD"),
-    ("S-13", "Izmir Packaging", "إزمير للتغليف", "TR", "USD"), ("S-14", "Kerala Spice Rice", "أرز كيرلا", "IN", "USD"),
-    ("S-15", "Punjab Basmati", "بسمتي البنجاب", "IN", "USD"), ("S-16", "Deccan Tea", "شاي الدكن", "IN", "USD"),
-    ("S-17", "Tihama Water", "مياه تهامة", "SA", "SAR"), ("S-18", "Asir Coffee", "قهوة عسير", "SA", "SAR"),
+    ("S-01", "Foods Supplier S-01", "مورد الأغذية S-01", "SA", "SAR"), ("S-02", "Grains Supplier S-02", "مورد الحبوب S-02", "SA", "SAR"),
+    ("S-03", "Oils Supplier S-03", "مورد الزيوت S-03", "SA", "SAR"), ("S-04", "Dairy Supplier S-04", "مورد الألبان S-04", "SA", "SAR"),
+    ("S-05", "Paper Supplier S-05", "مورد الورق S-05", "SA", "SAR"), ("S-06", "General Trading Supplier S-06", "مورد التجارة العامة S-06", "AE", "AED"),
+    ("S-07", "Canning Supplier S-07", "مورد المعلبات S-07", "AE", "AED"), ("S-08", "Cleaning Supplier S-08", "مورد المنظفات S-08", "AE", "AED"),
+    ("S-09", "Foods Supplier S-09", "مورد الأغذية S-09", "EG", "USD"), ("S-10", "Beans Supplier S-10", "مورد البقوليات S-10", "EG", "USD"),
+    ("S-11", "Pantry Goods Supplier S-11", "مورد المؤونة S-11", "TR", "USD"), ("S-12", "Oils Supplier S-12", "مورد الزيوت S-12", "TR", "USD"),
+    ("S-13", "Packaging Supplier S-13", "مورد التغليف S-13", "TR", "USD"), ("S-14", "Rice Supplier S-14", "مورد الأرز S-14", "IN", "USD"),
+    ("S-15", "Basmati Supplier S-15", "مورد البسمتي S-15", "IN", "USD"), ("S-16", "Tea Supplier S-16", "مورد الشاي S-16", "IN", "USD"),
+    ("S-17", "Water Supplier S-17", "مورد المياه S-17", "SA", "SAR"), ("S-18", "Coffee Supplier S-18", "مورد القهوة S-18", "SA", "SAR"),
 ]
-NEW_SUPPLIERS = [("S-19", "Qassim Dates", "تمور القصيم", "SA", "SAR", date(2026, 9, 10)),
-                 ("S-20", "Muscat Foods", "مسقط للأغذية", "OM", "USD", date(2026, 10, 5))]
+NEW_SUPPLIERS = [("S-19", "Dates Supplier S-19", "مورد التمور S-19", "SA", "SAR", date(2026, 9, 10)),
+                 ("S-20", "Foods Supplier S-20", "مورد الأغذية S-20", "OM", "USD", date(2026, 10, 5))]
 CATEGORY_SUPPLIERS = {"Rice and grains": ["S-02", "S-14", "S-15", "S-10"], "Oils and ghee": ["S-03", "S-12", "S-11"],
                       "Canned food": ["S-01", "S-07", "S-09", "S-10"], "Beverages": ["S-04", "S-16", "S-17", "S-18", "S-06"],
                       "Cleaning": ["S-08", "S-06"], "Paper and packaging": ["S-05", "S-13"]}
-CARRIERS = ["Naql Express", "Bahr Freight", "Qafila fleet"]
+CARRIERS = ["Carrier K2", "Carrier K1", "Own fleet"]          # two outside carriers and the wholesaler's own trucks
 ARABIC_DIGITS = str.maketrans("0123456789.", "٠١٢٣٤٥٦٧٨٩٫")
 
 
@@ -117,14 +120,15 @@ def make_customers(rng):
     for n in range(240):
         cid = f"C-{1001 + n}"
         kind = weighted(rng, TYPES)[0]
-        city, city_ar, _ = weighted(rng, CITIES)
+        city, _ = weighted(rng, CITIES)
         contact = contact_label(rng)
+        letter = rng.choice(NAME_LETTERS)
         rows.append({
-            "customer_id": cid, "name": f"{rng.choice(NAME_WORDS)} {rng.choice(SHOP_WORDS[kind])} {n % 37 + 1}",
+            "customer_id": cid, "name": f"{rng.choice(SHOP_WORDS[kind])} {letter}-{n % 37 + 1:02d}",
             "customer_type": kind, "city": city, "contact_name": contact,
             "mobile": f"+9665{rng.randint(0, 99999999):08d}",
-            "email": f"contact.{cid.lower()}@{city.lower()}-shop.example",
-            "cr_number": f"{ {'Jeddah': 4030, 'Riyadh': 1010, 'Dammam': 2050}[city]}{rng.randint(0, 999999):06d}",
+            "email": f"contact.{cid.lower()}@{city.lower().replace(' ', '-')}-shop.example",
+            "cr_number": f"{ {'City C2': 4030, 'City C3': 1010, 'City C1': 2050}[city]}{rng.randint(0, 999999):06d}",
             "credit_limit_sar": rng.choice([20000, 50000, 100000, 250000]),
             "created_at": (date(2024, 1, 1) + timedelta(days=rng.randint(0, 900))).isoformat(),
         })
@@ -139,7 +143,7 @@ def make_suppliers(rng):
                      "contact_name": contact_label(rng),
                      "contact_email": f"sales@{en.lower().replace(' ', '-')}.example",
                      "iban": f"{ 'SA' if country == 'SA' else country}{rng.randint(10, 99)}{rng.randint(0, 10**18 - 1):018d}",
-                     "contract_ref": f"QT-CON-{2025 if rng.random() < .6 else 2026}-{int(sid[2:]):03d}"})
+                     "contract_ref": f"CON-{2025 if rng.random() < .6 else 2026}-{int(sid[2:]):03d}"})
     return rows
 
 
@@ -176,7 +180,7 @@ def make_prices(rng, products, suppliers):
             cost_piece_sar = base * (1 + (rng.uniform(-.05, .12) if j else 0))
             per = p["units_per_carton"] if unit == "carton" else 1
             cost_ccy = round(cost_piece_sar * per / RATES[c], 2)
-            upd = datetime(vf.year, vf.month, vf.day, 6, 0, tzinfo=RIYADH) - timedelta(days=rng.randint(1, 6),
+            upd = datetime(vf.year, vf.month, vf.day, 6, 0, tzinfo=KSA) - timedelta(days=rng.randint(1, 6),
                                                                                         minutes=rng.randint(0, 600))
             api.append({"price_id": f"PR-{k:05d}", "product_id": p["product_id"], "supplier_id": sid,
                         "supplier_name": ar_variant(rng, ar[sid], k), "cost": cost_ccy, "currency": c, "unit": unit,
@@ -184,7 +188,7 @@ def make_prices(rng, products, suppliers):
     # corrections: 25 records re-sent late in October with a corrected cost
     for rec in rng.sample(api, 25):
         rec["cost"] = round(rec["cost"] * rng.choice([.97, 1.03, 1.05]), 2)
-        rec["corrected_at"] = datetime(2026, 10, rng.randint(17, 30), rng.randint(7, 20), tzinfo=RIYADH)
+        rec["corrected_at"] = datetime(2026, 10, rng.randint(17, 30), rng.randint(7, 20), tzinfo=KSA)
     return api
 
 
@@ -231,7 +235,7 @@ def make_orders(rng, customers, products):
         for _ in range(max(n, 5)):
             oid += 1
             c = weighted(rng, cust_w)[0]
-            created = datetime(d.year, d.month, d.day, rng.randint(7, 21), rng.randint(0, 59), tzinfo=RIYADH)
+            created = datetime(d.year, d.month, d.day, rng.randint(7, 21), rng.randint(0, 59), tzinfo=KSA)
             status = "cancelled" if rng.random() < .04 else "confirmed"
             updated = created + (timedelta(hours=rng.randint(1, 30)) if status == "cancelled" else timedelta(0))
             orders.append({"order_id": oid, "customer_id": c["customer_id"], "order_date": d.isoformat(),
@@ -252,8 +256,8 @@ def make_shipments(rng, orders, cust_city, lines):
     value = {}
     for ln in lines:
         value[ln["order_id"]] = value.get(ln["order_id"], 0) + ln["qty"] * ln["unit_price_sar"]
-    base = {"Jeddah": 35, "Riyadh": 85, "Dammam": 110, None: 60}
-    days = {"Jeddah": (0, 1), "Riyadh": (1, 2), "Dammam": (1, 3), None: (1, 2)}
+    base = {"City C2": 35, "City C3": 85, "City C1": 110, None: 60}       # the warehouse is in City C2
+    days = {"City C2": (0, 1), "City C3": (1, 2), "City C1": (1, 3), None: (1, 2)}
     out = []
     for o in orders:
         if o["status"] != "confirmed":
@@ -278,7 +282,7 @@ def make_events(rng, shipments):
             continue
         for status, t in (("picked", shipped - timedelta(hours=2)), ("departed", shipped),
                           ("delivered", datetime.fromisoformat(s["delivered_at"]))):
-            if t >= datetime(2026, 11, 1, tzinfo=RIYADH):
+            if t >= datetime(2026, 11, 1, tzinfo=KSA):
                 continue
             n += 1
             r = rng.random()
@@ -301,7 +305,7 @@ def make_supplier_cdc(rng, suppliers):
     changes = []
 
     def at(d: date, h: int) -> datetime:
-        return datetime(d.year, d.month, d.day, h, rng.randint(0, 59), tzinfo=RIYADH)
+        return datetime(d.year, d.month, d.day, h, rng.randint(0, 59), tzinfo=KSA)
 
     plan = []
     for _ in range(30):
@@ -329,7 +333,7 @@ def make_supplier_cdc(rng, suppliers):
             elif field == "country":
                 after.update(country="SA", currency="SAR")
             elif field == "name_en":
-                after.update(name_en="Bayader Paper and Packaging")
+                after.update(name_en="Paper and Packaging Supplier S-05")
             state[sid] = after
         elif op == "c":
             en, ar, country, ccy = field
@@ -337,7 +341,7 @@ def make_supplier_cdc(rng, suppliers):
                      "payment_terms_days": 60, "contact_name": contact_label(rng),
                      "contact_email": f"sales@{en.lower().replace(' ', '-')}.example",
                      "iban": f"SA{rng.randint(10, 99)}{rng.randint(0, 10**18 - 1):018d}",
-                     "contract_ref": f"QT-CON-2026-{int(sid[2:]):03d}"}
+                     "contract_ref": f"CON-2026-{int(sid[2:]):03d}"}
             state[sid] = after
         else:
             after = None
@@ -367,7 +371,7 @@ def scd2(suppliers, changes):
     for s in suppliers:
         cur[s["supplier_id"]] = dict(s, valid_from="2026-08-01T00:00:00+03:00")
     for e in sorted(changes, key=lambda e: e["source"]["lsn"]):
-        when = iso(datetime.fromtimestamp(e["source"]["ts_ms"] / 1000, RIYADH))
+        when = iso(datetime.fromtimestamp(e["source"]["ts_ms"] / 1000, KSA))
         sid = (e["after"] or e["before"])["supplier_id"]
         if sid in cur:
             rows.append(dict(cur.pop(sid), valid_to=when))
@@ -544,8 +548,8 @@ def main(force: bool = False) -> Path:
     broken[7]["unit_cost"] = "-" + str(broken[7]["unit_cost"])
 
     RAW.mkdir(parents=True, exist_ok=True)
-    write_sqlite(RAW / "qafila_orders.sqlite", {"customers": kept, "products": products, "orders": orders,
-                                                 "order_lines": lines})
+    write_sqlite(RAW / "orders.sqlite", {"customers": kept, "products": products, "orders": orders,
+                                         "order_lines": lines})
     write_csv(RAW / "extracts" / "orders.csv", orders)
     write_csv(RAW / "extracts" / "order_lines.csv", extract_lines)
     write_csv(RAW / "extracts" / "customers.csv", kept)

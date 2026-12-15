@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.2.0"
+version: "2027.3.1"
 deck: "day3"
 day: 3
 language: "en"
@@ -34,7 +34,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Review of Day 2*
 
-**Question:** Jumeirah Canning moved from the UAE to Saudi Arabia on 1 September. Finance asks for August's margin by supplier country. Which supplier table gives the right answer?
+**Question:** Supplier S-07, a canning supplier, moved from the UAE to Saudi Arabia on 1 September. Finance asks for August's margin by supplier country. Which supplier table gives the right answer?
 
 - A. The type 2 history, joined on the order's creation time
 - B. The merged copy of the supplier table
@@ -67,7 +67,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Dimensional modelling*
 
-- **Qafila's grain.** One row per line of a confirmed order.
+- **The wholesaler's grain.** One row per line of a confirmed order.
 
 - Facts are the numbers that add up at that grain: pieces, revenue, cost, freight.
 - Dimensions are what you group and filter by: date, customer, product, supplier.
@@ -83,6 +83,21 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 - **dim_supplier (type 2).** one row per version: country valid from, valid to
 - **date.** order_date, and the month derived from it
+
+#### [day3#type-2-join-as-of] The fact points to the supplier version that was valid when the order was created
+
+*Lab 3.1 · step 3*
+
+```sql
+-- file: building fct_order_line
+LEFT JOIN mart.dim_supplier s
+  ON s.supplier_id = lines.supplier_id
+ AND lines.created_at >= s.valid_from      -- the version had started
+ AND lines.created_at <  s.valid_to        -- and had not yet ended
+```
+
+- It is the same question as Day 1's as-of join: which value held at this row's moment?
+- The fact keeps `supplier_key`, so a later change of country never rewrites past margin.
 
 #### [day3#unknown-member] An unknown member keeps revenue that has lost its customer
 
@@ -107,9 +122,9 @@ Fix: share each shipment's freight among its lines by a stated rule (here, reven
 
 | City | Margin | Freight | After freight |
 | --- | --- | --- | --- |
-| Jeddah | 5,795,845 | 220,754 | 5,575,091 |
-| Dammam | 5,547,067 | 338,597 | 5,208,470 |
-| Riyadh | 3,830,144 | 211,589 | 3,618,555 |
+| City C2 | 5,795,845 | 220,754 | 5,575,091 |
+| City C1 | 5,547,067 | 338,597 | 5,208,470 |
+| City C3 | 3,830,144 | 211,589 | 3,618,555 |
 
 Largest difference from the key on any of the five questions: 0.10 riyal, from rounding.
 
@@ -181,6 +196,18 @@ Production's views were pointed at the tables dev had built: same model versions
 | New column in stg_products | non-breaking | 1 | 10 |
 | Filter rows in stg_orders | breaking | 3: stg.orders, fct_order_line, margin_monthly | 8 |
 
+#### [day3#full-or-incremental] Rebuild a model in full, or only the time range that is new
+
+*Model kinds*
+
+| Kind | Each run | Use when |
+| --- | --- | --- |
+| `FULL` | rebuilds every row | the table is small, as all of the wholesaler's are |
+| `INCREMENTAL_BY_TIME_RANGE` | rebuilds the days it is given | a fact grows by date and old days do not change |
+| `INCREMENTAL_BY_UNIQUE_KEY` | merges changed rows by key | rows change after they arrive |
+
+An incremental model filters its source with the run's range, for example `WHERE order_date BETWEEN @start_ds AND @end_ds`.
+
 #### [day3#verify-agent-sql] A model an assistant wrote runs, has the right grain, and is wrong by 51 million
 
 *Verifying agent-written SQL*
@@ -194,7 +221,7 @@ Three defects: prices joined without dates, cancelled orders kept, the discount 
 
 *Checkpoint*
 
-**Question:** You change the rows `stg.orders` returns. Qafila's project has eleven models. Which ones does a state-aware plan rebuild?
+**Question:** You change the rows `stg.orders` returns. The wholesaler's project has eleven models. Which ones does a state-aware plan rebuild?
 
 - A. All eleven
 - B. stg.orders and the models downstream of it
@@ -205,7 +232,7 @@ Three defects: prices joined without dates, cancelled orders kept, the discount 
 
 Lab 3.2 · 25 min
 
-Build Qafila's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.
+Build the wholesaler's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.
 
 [D3_2_transformations.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_2_transformations.ipynb)
 
@@ -244,7 +271,7 @@ A test returns the rows that break a rule: zero rows passes.
 # file: contracts/supplier_prices.odcs.yaml
 apiVersion: v3.1.0
 kind: DataContract
-id: qafila-supplier-prices
+id: supplier-prices
 schema:
   - name: supplier_prices
     properties:
@@ -281,6 +308,25 @@ Seven quality rules and nine required columns: sixteen checks, all passing on th
 - The fixed batch passes and the refresh runs
 
 - **What the margin reads.** 102 prices before, 102 after the broken batch, unchanged to the halala. October's prices stay until the fix.
+
+#### [day3#meaning-rules-in-contract] Day 2's meaning clauses belong in the same contract file
+
+*From Day 2*
+
+```yaml
+# file: contracts/order_lines.odcs.yaml (part)
+      - name: discount_pct
+        required: true
+        quality:
+          - id: discount_present
+            description: Sent on every line; 0 for no discount. Empty is not 0.
+            type: sql
+            query: SELECT avg(CASE WHEN {property} IS NULL THEN 1 ELSE 0 END) FROM {object}
+            mustBeLessThan: 0.02
+```
+
+- A schema rule fails on a broken feed. A profile rule fails on a feed that changed its meaning.
+- The description is the sentence the producer agreed to; the threshold is the band from history.
 
 #### [day3#expand-migrate-contract] Expand, migrate, then contract: both fields live until the last consumer moves
 
@@ -381,12 +427,24 @@ The backfill rebuilt October only; August and September keep the runs that built
 // file: one OpenLineage-style event
 {"eventType": "COMPLETE",
  "run": {"runId": "6e655101-…"},
- "job": {"namespace": "qafila", "name": "fct_order_line"},
- "inputs": [{"namespace": "qafila", "name": "current_prices"}],
- "outputs": [{"namespace": "qafila", "name": "fct_order_line"}]}
+ "job": {"namespace": "wholesale", "name": "fct_order_line"},
+ "inputs": [{"namespace": "wholesale", "name": "current_prices"}],
+ "outputs": [{"namespace": "wholesale", "name": "fct_order_line"}]}
 ```
 
 Lineage answers the auditor's question: which run, from which inputs, produced the number on the report.
+
+#### [day3#alert-owner-can-act] An alert the owner can act on says what failed, what was held and what stayed
+
+*After the block*
+
+| Field | The November supplier batch |
+| --- | --- |
+| Contract and rule | supplier-prices, cost_present |
+| Batch | batch_2026-11-01, 37 rows, kept in raw |
+| Not refreshed | current_prices and fct_order_line: "Not executing" |
+| In place | October's prices, from the last run that passed |
+| Who acts | the supplier feed's owner, named in the contract |
 
 #### [day3#checkpoint-4] Retry or block?
 
@@ -427,6 +485,6 @@ Declare the pipeline as Dagster assets on a nightly schedule, watch a retry abso
 
 - An Iceberg table that a second engine reads, at today's snapshot and at last week's
 - When a distributed engine pays, measured on a laptop
-- Shipment events that arrive late, and the classification of every field Qafila holds
+- Shipment events that arrive late, and the reorder model's features computed one way for training and serving
 
 Before tomorrow: run `uv run python -c "import pyiceberg, dask"`, or open Lab 4.1 in Colab once.

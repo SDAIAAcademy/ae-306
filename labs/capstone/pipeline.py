@@ -1,12 +1,14 @@
-"""Qafila margin mart, end to end: your capstone pipeline.
+"""The wholesaler's margin mart, end to end: your capstone pipeline.
 
     cd labs
-    uv run python capstone/pipeline.py                  # the whole pipeline, November batch fixed
-    uv run python capstone/pipeline.py --batch broken   # the contract must block: the mart is not refreshed
+    uv run python capstone/pipeline.py                  # the whole pipeline, November batch fixed: exit status 0
+    uv run python capstone/pipeline.py --batch broken   # the contract must block: the mart is not refreshed, exit status 1
     uv run python capstone/pipeline.py --backfill 2026-10   # after the fix: rebuild one month only
 
 Each step below names the lab whose code it reuses. Replace each NotImplementedError with your own code; the
-steps you have not built yet are reported, not fatal, so you can run the file at any point. The run writes
+steps you have not built yet are reported, not fatal, so you can run the file at any point. The exit status is 0
+only when the contract let the batch through, every step is built and every test ran and passed; otherwise it is
+1, with the reasons on stderr, so that a scheduler or a CI job marks the run as failed. The run writes
 labs/artifacts/capstone/run_report.json (row counts, test results and run time per step): commit a copy of it as
 evidence. The brief and the rubric are in capstone/README.md.
 """
@@ -14,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 import time
 from pathlib import Path
@@ -22,11 +23,11 @@ from pathlib import Path
 LABS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LABS))
 
-import qafila as Q  # noqa: E402
+import wholesale as Q  # noqa: E402
 import contract_gate as G  # noqa: E402
 
 OUT = Q.ARTIFACTS / "capstone"
-DB = OUT / "qafila.duckdb"
+DB = OUT / "wholesale.duckdb"
 REPORT: dict = {"steps": [], "row_counts": {}, "tests": {}}
 
 
@@ -97,8 +98,9 @@ def write_iceberg() -> int:
 
 
 @step
-def govern() -> dict:
-    """Minimise, mask for the analyst role in its own database, and test access (Lab 4.4)."""
+def features() -> dict:
+    """The reorder model's training set as of each order, from one feature definition that a single request also
+    calls, with the credit limit valid at the time (Labs 1.3 and 4.4)."""
     raise NotImplementedError("your code here")
 
 
@@ -130,10 +132,29 @@ def main(batch: str = "fixed", backfill_month: str | None = None) -> dict:
             backfill(backfill_month)
         run_tests()
         write_iceberg()
-        govern()
+        features()
         REPORT["mart_refreshed"] = True
     REPORT["total_seconds"] = round(time.perf_counter() - t, 2)
     return report()
+
+
+def exit_status(report: dict) -> int:
+    """0 only when the contract let the batch through, every step is built and every test ran and passed; 1
+    otherwise. A blocked or failing run must fail loudly: a scheduler or a CI job reads the exit status, not the log."""
+    reasons = []
+    if report.get("mart_refreshed") is False:
+        reasons.append("the contract blocked the batch: " + ", ".join(report.get("contract_failed_checks") or []))
+    unbuilt = [s["step"] for s in report["steps"] if s["status"] != "done"]
+    if unbuilt:
+        reasons.append("steps not built yet: " + ", ".join(unbuilt))
+    failed = [k for k, v in report["tests"].items() if not v]
+    if failed:
+        reasons.append("tests failed: " + ", ".join(failed))
+    if not report["tests"]:
+        reasons.append("no test ran")
+    for r in reasons:
+        print("RUN FAILED:", r, file=sys.stderr)
+    return 1 if reasons else 0
 
 
 if __name__ == "__main__":
@@ -141,4 +162,4 @@ if __name__ == "__main__":
     p.add_argument("--batch", choices=["fixed", "broken"], default="fixed")
     p.add_argument("--backfill", metavar="YYYY-MM", help="after a fix: rebuild this month of the monthly mart only")
     args = p.parse_args()
-    main(args.batch, args.backfill)
+    sys.exit(exit_status(main(args.batch, args.backfill)))

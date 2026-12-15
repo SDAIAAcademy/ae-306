@@ -2399,7 +2399,9 @@ html.ax-overview .ax-ov-bar {
 .ax-practice-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 6px; font-size: 14px; color: var(--muted); }
 .ax-practice-meta b { color: var(--navy); }
 .ax-practice-main .quiz { font-size: 18px; }
-.ax-practice-main .quiz .lead { font-size: 21px; line-height: 1.4; margin: 0 0 14px; color: var(--ink); }
+/* a prompt keeps the line breaks it was written with: a log line, a config line or a table of values
+   reads as lines, as a .prompt does on a lab page */
+.ax-practice-main .quiz .lead { font-size: 21px; line-height: 1.4; margin: 0 0 14px; color: var(--ink); white-space: pre-line; }
 .ax-practice-main .quiz .opts { display: grid; gap: 10px; }
 .ax-practice-main .quiz .opt {
   background: var(--white);

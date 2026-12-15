@@ -33,7 +33,7 @@
   },
   {
    "customer_type": "caterer",
-   "city": "Dammam",
+   "city": "City C1",
    "revenue": 3534652.39,
    "cost": 2718197.46,
    "margin": 816454.93,
@@ -41,7 +41,7 @@
   },
   {
    "customer_type": "caterer",
-   "city": "Jeddah",
+   "city": "City C2",
    "revenue": 2965751.27,
    "cost": 2290119.89,
    "margin": 675631.38,
@@ -49,7 +49,7 @@
   },
   {
    "customer_type": "caterer",
-   "city": "Riyadh",
+   "city": "City C3",
    "revenue": 3444803.52,
    "cost": 2656156.74,
    "margin": 788646.78,
@@ -57,7 +57,7 @@
   },
   {
    "customer_type": "hotel",
-   "city": "Dammam",
+   "city": "City C1",
    "revenue": 2283635.06,
    "cost": 1738512.83,
    "margin": 545122.23,
@@ -65,7 +65,7 @@
   },
   {
    "customer_type": "hotel",
-   "city": "Jeddah",
+   "city": "City C2",
    "revenue": 809043.02,
    "cost": 626314.39,
    "margin": 182728.63,
@@ -73,7 +73,7 @@
   },
   {
    "customer_type": "hotel",
-   "city": "Riyadh",
+   "city": "City C3",
    "revenue": 1630589.6,
    "cost": 1249612.93,
    "margin": 380976.67,
@@ -81,7 +81,7 @@
   },
   {
    "customer_type": "restaurant",
-   "city": "Dammam",
+   "city": "City C1",
    "revenue": 5541519.98,
    "cost": 4309652.47,
    "margin": 1231867.51,
@@ -89,7 +89,7 @@
   },
   {
    "customer_type": "restaurant",
-   "city": "Jeddah",
+   "city": "City C2",
    "revenue": 7807290.71,
    "cost": 5975921.42,
    "margin": 1831369.29,
@@ -97,7 +97,7 @@
   },
   {
    "customer_type": "restaurant",
-   "city": "Riyadh",
+   "city": "City C3",
    "revenue": 2498699.39,
    "cost": 1918099.01,
    "margin": 580600.38,
@@ -105,7 +105,7 @@
   },
   {
    "customer_type": "shop",
-   "city": "Dammam",
+   "city": "City C1",
    "revenue": 12406556.05,
    "cost": 9452933.59,
    "margin": 2953622.46,
@@ -113,7 +113,7 @@
   },
   {
    "customer_type": "shop",
-   "city": "Jeddah",
+   "city": "City C2",
    "revenue": 13379827.43,
    "cost": 10273711.4,
    "margin": 3106116.03,
@@ -121,7 +121,7 @@
   },
   {
    "customer_type": "shop",
-   "city": "Riyadh",
+   "city": "City C3",
    "revenue": 9058547.93,
    "cost": 6978627.69,
    "margin": 2079920.24,
@@ -313,7 +313,7 @@
  ],
  "q5_city_after_freight": [
   {
-   "city": "Dammam",
+   "city": "City C1",
    "revenue": 23766363.48,
    "cost": 18219296.35,
    "margin": 5547067.13,
@@ -322,7 +322,7 @@
    "margin_after_freight": 5208469.81
   },
   {
-   "city": "Jeddah",
+   "city": "City C2",
    "revenue": 24961912.43,
    "cost": 19166067.1,
    "margin": 5795845.33,
@@ -331,7 +331,7 @@
    "margin_after_freight": 5575090.86
   },
   {
-   "city": "Riyadh",
+   "city": "City C3",
    "revenue": 16632640.44,
    "cost": 12802496.37,
    "margin": 3830144.07,

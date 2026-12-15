@@ -1,0 +1,56 @@
+[
+ {
+  "query": "Q1",
+  "who": "finance",
+  "what": "margin by category for one month",
+  "filters": [
+   "month"
+  ],
+  "runs_per_week": 40
+ },
+ {
+  "query": "Q2",
+  "who": "finance",
+  "what": "margin by city for one month",
+  "filters": [
+   "month"
+  ],
+  "runs_per_week": 25
+ },
+ {
+  "query": "Q3",
+  "who": "sales",
+  "what": "one customer's lines over the last 90 days",
+  "filters": [
+   "customer_id",
+   "order_date"
+  ],
+  "runs_per_week": 60
+ },
+ {
+  "query": "Q4",
+  "who": "procurement",
+  "what": "one product's quantities for one month",
+  "filters": [
+   "month",
+   "product_id"
+  ],
+  "runs_per_week": 30
+ },
+ {
+  "query": "Q5",
+  "who": "dashboard",
+  "what": "revenue of the last seven days",
+  "filters": [
+   "order_date"
+  ],
+  "runs_per_week": 70
+ },
+ {
+  "query": "Q6",
+  "who": "audit",
+  "what": "every line of the quarter",
+  "filters": [],
+  "runs_per_week": 1
+ }
+]

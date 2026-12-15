@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.2.0"
+version: "2027.3.1"
 deck: "day5"
 day: 5
 language: "en"
@@ -29,7 +29,7 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 - **Defences**: eight minutes each, with questions after
 - **Review and closing**: the trainer's review, the follow-up task
 
-#### [day5#the-brief] Qafila's margin mart, from the raw extracts to an Iceberg table
+#### [day5#the-brief] The wholesaler's margin mart, from the raw extracts to an Iceberg table
 
 *What you build*
 
@@ -39,7 +39,7 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 
 - **Gate** each batch with the contract: a broken one changes nothing.
 - **Store** the mart as Iceberg, read by a second engine.
-- **Govern** the fields: register, masking, access tests.
+- **Feed** the reorder model: features as of each order, one definition, a parity test.
 
 > **Starter:** `labs/capstone/pipeline.py` has the nine steps, each naming the lab it reuses. The first is done.
 
@@ -58,8 +58,8 @@ uv run python capstone/pipeline.py --backfill 2026-10
 
 | Run | Must show |
 | --- | --- |
-| Fixed batch | row counts and test results equal to your README |
-| Broken batch | the contract's failed checks, and the mart not refreshed |
+| Fixed batch | row counts and test results equal to your README; exit status 0 |
+| Broken batch | the contract's failed checks, the mart not refreshed, and exit status 1 |
 | Second run | no new rows from the API |
 | Backfill | one month rebuilt, the others untouched |
 
@@ -75,7 +75,7 @@ uv run python capstone/pipeline.py --backfill 2026-10
 | Ingestion and history | 20% |
 | Tests and contract | 20% |
 | Orchestration and recovery | 15% |
-| Table format and governance | 10% |
+| Table format and features | 10% |
 | Reproducibility | 10% |
 
 > **The repository is 60% of your result** and needs at least 60% on this rubric. The defence is 20%, the supervised checks 20%. The pass mark is 70% overall.

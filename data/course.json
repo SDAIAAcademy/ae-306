@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.0.2",
+  "engine": "1.0.3",
   "build": {
-    "at": "2026-12-14T17:16:02Z",
-    "version": "2027.2.0",
-    "commit": "e2c1cdd"
+    "at": "2026-12-15T08:59:57Z",
+    "version": "2027.3.1",
+    "commit": "672dd7e"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,10 +15,10 @@
   "course": {
     "id": "ae-306",
     "code": "AE-306",
-    "version": "2027.2.0",
+    "version": "2027.3.1",
     "title": "Modern Data Engineering",
-    "tagline": "Build one batch pipeline from raw extracts to a tested, governed open table that two engines read",
-    "description": "Participants build one batch pipeline end to end for Qafila, the fictional trading company of the Academy's data engineering course, whose margin report nobody trusts. They query raw extracts with analytical SQL, ingest an API and a database change feed incrementally, clean with dataframes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. Day four adds distributed processing, streaming and governance.",
+    "tagline": "Build one tested batch pipeline from raw extracts to an open table, and the point-in-time features a model trains and serves on",
+    "description": "Participants build one batch pipeline end to end for a private importer and wholesaler of food and household goods (the case organisation, fictional), whose margin report nobody trusts. They query raw extracts with analytical SQL, lay files out for the queries that run, ingest an API and a database change feed incrementally, guard the feeds against loud and silent upstream changes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. The same data feeds a model: participants build its training set with point-in-time joins and a feature pipeline that gives training and serving the same values. Day four adds distributed processing and streaming.",
     "track": "ai-engineering",
     "track_name": "AI Engineering Track",
     "level": 300,
@@ -26,10 +26,11 @@
       "name": "AI Engineering",
       "level": "Associate"
     },
-    "audience": "Practitioners: engineers and analysts who already write SQL and work with Python dataframes, and who now need a batch pipeline that is incremental, tested, held by a contract and governed.",
+    "audience": "Practitioners: engineers and analysts who already write SQL and work with Python dataframes, and who now need a batch pipeline that is incremental, tested, held by a contract and able to feed both reports and models.",
     "prerequisites": [
       "FN-102 Command Line, Git and Reproducible Projects",
       "FN-104 SQL and Data Wrangling",
+      "AE-201 Machine Learning Foundations and Model Evaluation",
       "Writes SQL joins, grouping and simple window functions",
       "Filters and joins tables with a Python dataframe library",
       "Commits with Git from a shell",
@@ -53,7 +54,7 @@
     "outcomes": [
       {
         "id": "LO1",
-        "text": "Analyse raw transactional extracts with analytical SQL, including window functions and incremental predicates, given three months of synthetic orders, shipments and prices in columnar files",
+        "text": "Analyse raw transactional extracts with analytical SQL, including joins to the value valid on a date and incremental predicates, given three months of synthetic orders, shipments and prices in columnar files",
         "level": "Applied",
         "evidence": "queries that reproduce the reference monthly margin and a note on two defects found"
       },
@@ -71,26 +72,26 @@
       },
       {
         "id": "LO4",
-        "text": "Build an orchestrated pipeline with a data contract, quality gates, retries and backfills that fails safely when an upstream feed breaks, given a supplier feed that changes its schema without notice",
+        "text": "Build an orchestrated pipeline with a data contract, profile checks, quality gates, retries and backfills that fails safely when an upstream feed breaks or changes its meaning, given a supplier feed that changes its schema without notice and an order feed that changes silently",
         "level": "Performance",
-        "evidence": "a run log showing the violation caught, the mart left unrefreshed and a backfill after the fix"
+        "evidence": "a run log showing the violation caught, the mart left unrefreshed and a backfill after the fix, and a silently changed batch held with its reasons"
       },
       {
         "id": "LO5",
-        "text": "Configure an open table format with partitioning, schema evolution and time travel, and read it from a second engine, given the margin mart and one schema change",
+        "text": "Design file layouts and an open table format for the queries that run, with partitioning, schema evolution and time travel, and read the table from a second engine, given a week of the query log, the margin mart and one schema change",
         "level": "Applied",
-        "evidence": "identical results from two engines and a query against an earlier snapshot"
+        "evidence": "a layout justified by the query log, identical results from two engines and a query against an earlier snapshot"
       },
       {
         "id": "LO6",
-        "text": "Classify every field under the national classification levels and apply minimisation, masking and access rules, given the customer and supplier tables",
+        "text": "Build point-in-time training sets and a feature pipeline whose training and serving values come from one definition, given the customer reorder model and the sales app's own feature code",
         "level": "Applied",
-        "evidence": "a classification register and a masked view that passes access tests"
+        "evidence": "a training set in which no feature reads data from at or after its moment, and a parity test with no mismatch between the two paths"
       }
     ],
     "case_study": {
-      "name": "Qafila Trading",
-      "summary": "Qafila Trading is a fictional importer and wholesaler of food and household goods in Jeddah, Riyadh and Dammam, selling to 240 shops, restaurants and hotels and buying from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report. Participants rebuild it as one pipeline: order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream, all synthetic, generated with a fixed seed and planted with the problems the labs find."
+      "name": "A food and household goods wholesaler",
+      "summary": "A fictional private importer and wholesaler of food and household goods (the case organisation) in three cities, City C1 to City C3, selling to 240 shops, restaurants and hotels and buying from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report. Participants rebuild it as one pipeline: order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream, all synthetic, generated with a fixed seed and planted with the problems the labs find."
     },
     "days": [
       {
@@ -110,7 +111,7 @@
             "n": 1,
             "label": "Session 1",
             "title": "Platform shapes",
-            "summary": "Transactional and analytical systems, ELT, and the layers of a lakehouse, placed on Qafila's workloads",
+            "summary": "Transactional and analytical systems, ELT, and the layers of a lakehouse, placed on the wholesaler's workloads",
             "outcomes": [
               "Tell a transactional workload from an analytical one by its access pattern",
               "Measure a point lookup and an aggregate on a row store and a column store",
@@ -123,7 +124,7 @@
             "lab": {
               "id": "1.1",
               "title": "Ten workloads, three layers",
-              "summary": "Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten Qafila workloads in transactional, warehouse or lakehouse layers and justify each.",
+              "summary": "Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten of the wholesaler's workloads in transactional, warehouse or lakehouse layers and justify each.",
               "minutes": 25,
               "href": "../labs/D1_1_platform_shapes.ipynb",
               "steps": [
@@ -191,53 +192,53 @@
           {
             "n": 3,
             "label": "Session 3",
-            "title": "Window functions",
-            "summary": "Running totals, changes from the previous row and first and last per group, without collapsing rows",
+            "title": "Point-in-time joins",
+            "summary": "Training rows as of each order: closed label windows, as-of joins and history from the past only",
             "outcomes": [
-              "Write a running total with a window frame",
-              "Detect changes with LAG over an ordered partition",
-              "Keep one row per group with ROW_NUMBER and QUALIFY"
+              "Build a label from a window that has closed",
+              "Join a changing value as of each row's moment with an as-of join",
+              "Test that no feature reads data from at or after the moment"
             ],
             "lo": [
-              "LO1"
+              "LO6"
             ],
             "minutes": 50,
             "lab": {
               "id": "1.3",
-              "title": "Running margin, price changes, first and last orders",
-              "summary": "Compute the running margin by month, each supplier price change with its size, and every customer's first and last order.",
+              "title": "A training set as of each order",
+              "summary": "Label each confirmed order by whether the customer orders again within seven days, see what a join to today's customer table leaks, and build the credit limit and order-history features as of each order.",
               "minutes": 25,
-              "href": "../labs/D1_3_windows.ipynb",
+              "href": "../labs/D1_3_point_in_time.ipynb",
               "steps": [
                 {
-                  "text": "GROUP BY against OVER on one week",
-                  "minutes": 4
+                  "text": "The label and its closed window",
+                  "minutes": 5
                 },
                 {
-                  "text": "Running margin that restarts each month",
-                  "minutes": 6
+                  "text": "The join to today's table, and what it predicts",
+                  "minutes": 5
                 },
                 {
-                  "text": "Supplier price changes with LAG",
+                  "text": "The credit limit as of each order, with an as-of join",
                   "minutes": 7
                 },
                 {
-                  "text": "First and last order per customer",
+                  "text": "Order history from the past only",
                   "minutes": 8
                 }
               ],
-              "stretch": "ROW_NUMBER, RANK and DENSE_RANK on a tie"
+              "stretch": "Features as of the last nightly load"
             }
           },
           {
             "n": 4,
             "label": "Session 4",
-            "title": "Columnar files and partitioning",
-            "summary": "Parquet, row-group statistics and partitions, measured in time and bytes",
+            "title": "Partition design for the queries that run",
+            "summary": "Read the query log, then partition and sort for the filters most runs use, and measure what each query reads",
             "outcomes": [
-              "Convert row files to Parquet and compare size and scan time",
-              "Read row-group statistics and see which groups a filter skips",
-              "Partition by month and measure what a one-month query reads"
+              "Choose a partition column from a query log by its share of runs and its number of values",
+              "Sort rows inside files so that row-group statistics can skip",
+              "Measure the files and bytes each layout makes a query read"
             ],
             "lo": [
               "LO5"
@@ -245,14 +246,14 @@
             "minutes": 50,
             "lab": {
               "id": "1.4",
-              "title": "Partitioned columnar files, measured",
-              "summary": "Convert the order-line extracts to Parquet partitioned by month, and measure query time and bytes read against the CSV.",
+              "title": "A layout chosen from the query log",
+              "summary": "Read a week of queries against the order lines, then lay them out sorted and partitioned by month, and measure the row groups, files and bytes each query reads, including the cost of too many small files.",
               "minutes": 25,
               "href": "../labs/D1_4_columnar.ipynb",
               "steps": [
                 {
-                  "text": "CSV against Parquet: size and scan time",
-                  "minutes": 6
+                  "text": "Read the query log",
+                  "minutes": 5
                 },
                 {
                   "text": "Row groups and their statistics",
@@ -264,7 +265,7 @@
                 },
                 {
                   "text": "Too many small files, measured",
-                  "minutes": 5
+                  "minutes": 6
                 }
               ],
               "stretch": "Prove the pruning in the query plan"
@@ -278,7 +279,7 @@
         "n": 2,
         "number": 2,
         "label": "Day 2",
-        "title": "Ingest and clean",
+        "title": "Ingest and guard",
         "subtitle": "",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day2.html",
@@ -411,46 +412,42 @@
           {
             "n": 4,
             "label": "Session 4",
-            "title": "Cleaning with dataframes",
-            "summary": "Expressions, lazy plans and cleaning rules kept as data, with a log of what each rule changed",
+            "title": "Silent upstream changes",
+            "summary": "A renamed column, a default fill or a changed meaning passes every schema test: profile each batch against accepted ones and write the meaning into the contract",
             "outcomes": [
-              "Write cleaning steps as Polars expressions",
-              "Convert currencies and units to one cost per piece in SAR",
-              "Normalise Arabic names and log every rule with the rows it changed"
+              "Tell a loud schema break from a silent change of meaning",
+              "Profile a batch against bands built from accepted batches",
+              "Write contract clauses for meaning and hold a batch that breaks them"
             ],
             "lo": [
-              "LO3"
+              "LO4"
             ],
             "minutes": 50,
             "lab": {
               "id": "2.4",
-              "title": "Currencies, units and Arabic names",
-              "summary": "Clean the supplier prices with Polars: currencies, units, Arabic supplier names and Arabic-Indic digits, logging every rule applied, then reconcile with the ERP price list.",
+              "title": "The batch that passed every test",
+              "summary": "Run the schema tests on the first November week of order lines, profile it against four accepted weeks, find three silent changes and write the contract clauses that hold it.",
               "minutes": 25,
-              "href": "../labs/D2_4_cleaning.ipynb",
+              "href": "../labs/D2_4_silent_changes.ipynb",
               "steps": [
                 {
-                  "text": "Profile the raw prices",
+                  "text": "The batch passes the schema tests",
                   "minutes": 4
                 },
                 {
-                  "text": "Digits and currencies",
+                  "text": "Profile the last four accepted weeks and the new batch",
+                  "minutes": 7
+                },
+                {
+                  "text": "Bands from history, and the three changes",
                   "minutes": 6
                 },
                 {
-                  "text": "Units: cartons to pieces",
-                  "minutes": 5
-                },
-                {
-                  "text": "Arabic supplier names to one id",
-                  "minutes": 6
-                },
-                {
-                  "text": "The rule log and the reconciliation",
-                  "minutes": 4
+                  "text": "Contract clauses and the quarantine",
+                  "minutes": 8
                 }
               ],
-              "stretch": "The same rules as a lazy plan: read the optimised plan"
+              "stretch": "What each change did to the margin"
             }
           }
         ]
@@ -526,7 +523,7 @@
             "lab": {
               "id": "3.2",
               "title": "Models, environments and a state-aware rebuild",
-              "summary": "Build Qafila's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.",
+              "summary": "Build the wholesaler's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.",
               "minutes": 25,
               "href": "../labs/D3_2_transformations.ipynb",
               "steps": [
@@ -773,12 +770,12 @@
           {
             "n": 4,
             "label": "Session 4",
-            "title": "Governance with PDPL and NDMO",
-            "summary": "Classification levels, minimisation, masking and access rules, and erasure against history",
+            "title": "Feature pipelines for training and serving",
+            "summary": "One feature definition for the backfill and the request: parity tests on replayed requests, backfills that do not read the future, and freshness",
             "outcomes": [
-              "Classify every field under the national classification levels",
-              "Drop what the report does not need and mask the rest per role",
-              "Test that a role cannot read what it must not"
+              "Find the causes of train-serve skew by replaying requests through both paths",
+              "Compute training and serving features from one definition",
+              "Backfill a new feature without reading the future"
             ],
             "lo": [
               "LO6"
@@ -786,29 +783,29 @@
             "minutes": 50,
             "lab": {
               "id": "4.4",
-              "title": "Classification, masking and access tests",
-              "summary": "Classify every customer and supplier field, drop what the margin report does not need, mask customer contact data for the analyst role, and test that the role cannot read it.",
+              "title": "One feature, two paths",
+              "summary": "Replay 300 past orders through the batch path and the sales app's own feature code, count the mismatches and their causes, and replace both with one definition that serves the backfill and a single request.",
               "minutes": 25,
-              "href": "../labs/D4_4_governance.ipynb",
+              "href": "../labs/D4_4_feature_parity.ipynb",
               "steps": [
                 {
-                  "text": "The classification register",
-                  "minutes": 7
-                },
-                {
-                  "text": "Minimise: drop what the report does not need",
+                  "text": "Read both definitions and predict where they differ",
                   "minutes": 4
                 },
                 {
-                  "text": "Masked views per role",
+                  "text": "A parity test on 300 replayed orders",
                   "minutes": 7
                 },
                 {
-                  "text": "Access tests for the analyst role",
-                  "minutes": 7
+                  "text": "Three causes, each counted",
+                  "minutes": 6
+                },
+                {
+                  "text": "One definition for the backfill and the request",
+                  "minutes": 8
                 }
               ],
-              "stretch": "Trace an erased customer through history and snapshots"
+              "stretch": "Backfill a new feature without reading the future"
             }
           }
         ]
@@ -829,7 +826,7 @@
       }
     ],
     "capstone": {
-      "summary": "The margin mart from raw sources to an Apache Iceberg table, built on the course's Qafila capstone starter (labs/capstone/): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed and backfills after the fix, and classification and masking of customer and supplier fields.",
+      "summary": "The margin mart from raw sources to an Apache Iceberg table, built on the course's capstone starter (labs/capstone/): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed, exits with a failure status and backfills after the fix, and the reorder model's point-in-time features computed from one definition with a parity test.",
       "submission": "A public GitHub repository link. The assessor re-runs the pipeline from a clean checkout; the README reports row counts, test results and run times, and the commit history and run logs are in the repository. Then an eight-minute defence of one modelling decision, in which the participant also explains one transformation the assessor selects.",
       "talk_minutes": 8,
       "qa_minutes": null,
@@ -851,7 +848,7 @@
           "weight": 15
         },
         {
-          "criterion": "Table format and governance",
+          "criterion": "Table format and features",
           "weight": 10
         },
         {
@@ -922,6 +919,13 @@
           "Apache Kafka",
           "Apache Flink",
           "OpenLineage"
+        ]
+      },
+      {
+        "slot": "Feature definitions for training and serving",
+        "examples": [
+          "Feast",
+          "a shared SQL feature definition"
         ]
       }
     ],
@@ -1007,6 +1011,18 @@
           {
             "title": "Dask documentation",
             "url": "https://docs.dask.org/en/stable/"
+          },
+          {
+            "title": "DuckDB: AS OF joins",
+            "url": "https://duckdb.org/docs/stable/guides/sql_features/asof_join"
+          },
+          {
+            "title": "Feast: point-in-time joins",
+            "url": "https://docs.feast.dev/getting-started/concepts/point-in-time-joins"
+          },
+          {
+            "title": "SQLMesh: model kinds",
+            "url": "https://sqlmesh.readthedocs.io/en/stable/concepts/models/model_kinds/"
           }
         ]
       }

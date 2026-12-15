@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.2.0"
+version: "2027.3.1"
 deck: "day4"
 day: 4
 language: "en"
@@ -28,7 +28,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Session 1 · Open table formats**: Snapshots, schema evolution, partition specs and time travel, read by more than one engine
 - **Session 2 · Distributed processing when measured**: Partitions, shuffles and stages, and the measurement that decides whether you need them
 - **Session 3 · Streaming fundamentals**: Logs, offsets, delivery guarantees, event time, windows and watermarks, reconciled with batch
-- **Session 4 · Governance with PDPL and NDMO**: Classification levels, minimisation, masking and access rules, and erasure against history
+- **Session 4 · Feature pipelines for training and serving**: One feature definition for the backfill and the request: parity tests on replayed requests, backfills that do not read the future, and freshness
 
 #### [day4#review-day-3] The run that half failed
 
@@ -205,7 +205,7 @@ The cluster never caught up on a 32 GB laptop. Same answer from both, to the riy
 - A deadline that one machine cannot meet, shown by a measurement.
 - Many independent jobs at once, where the cluster is shared.
 
-> **Qafila:** three months of lines are a few megabytes. Ten years would be under a gigabyte. One node.
+> **The wholesaler:** three months of lines are a few megabytes. Ten years would be under a gigabyte. One node.
 
 #### [day4#checkpoint-2] Which engine?
 
@@ -307,105 +307,133 @@ Consume shipment events from a local single-broker log, survive a crash without 
 - [ ] Reconcile with the batch result (5 min)
 - [ ] ✱ Stretch: Two watermarks: what each one drops and how late it answers
 
-### Session 4: Governance with PDPL and NDMO
+### Session 4: Feature pipelines for training and serving
 
-#### [day4#s4] Governance with PDPL and NDMO
+#### [day4#s4] Feature pipelines for training and serving
 
 *Session 4*
 
-- Classify every field under the national classification levels
-- Drop what the report does not need and mask the rest per role
-- Test that a role cannot read what it must not
+- Find the causes of train-serve skew by replaying requests through both paths
+- Compute training and serving features from one definition
+- Backfill a new feature without reading the future
 
-#### [day4#national-classification-levels] Four levels, by the impact of unauthorised disclosure
+#### [day4#model-sees-two-numbers] The model learnt from one number and is scored on another
 
-*National Data Classification Policy*
+*Back to the reorder model*
 
-| Level | Impact | Examples the policy gives |
+- Lab 1.3 built the training set in the warehouse: orders in the last 30 days, their revenue, days since the previous order.
+- The sales app scores each order the moment it is saved. Its team wrote the same three features in the app's own code.
+- Two pieces of code, one name per feature. AE-201 called the result train-serve skew.
+
+- **What sales saw in the pilot.** Almost no customer was flagged as about to go quiet, though about one order in five is followed by a quiet week.
+
+#### [day4#batch-path-request-path] A batch path computes features for training; a request path computes them for serving
+
+*Where features are computed*
+
+|  | Batch path | Request path |
 | --- | --- | --- |
-| Top Secret | high | national security, critical infrastructure keys |
-| Secret | medium | vital installations, major financial loss |
-| Restricted (older texts: Confidential) | low | personally identifiable information, bank accounts, supplier contracts and quotations |
-| Public | none | public announcements, contact persons at organisations |
+| When | once, over every past moment (a backfill) | for one customer, now, in milliseconds |
+| Reads | the warehouse, loaded nightly | the order database, or a store of precomputed values |
+| Written by | the data team, in SQL | often the application team, in the app's language |
+| Fails how | a value from the future (Lab 1.3) | a different definition, or a stale value |
 
-#### [day4#classification-register] Twenty fields: twelve Restricted, eight Public, four personal
+#### [day4#parity-replayed-requests] Replay past requests through both paths and count the disagreements
 
-*Lab 4.4 · step 1*
+*Lab 4.4 · step 2*
 
-| Field | Level | Personal |
+| Item | Value |
+| --- | --- |
+| orders_30d | 100% of 300 |
+| revenue_30d | 100% of 300 |
+| days_since_prev | 4.7% of 300 |
+
+A parity test: the same customer at the same moment, through each path; equal when they differ by at most 0.05.
+
+#### [day4#three-causes-counted] Three causes, and each one is counted, not guessed
+
+*Lab 4.4 · step 3*
+
+| The app's code | The batch definition | Effect |
 | --- | --- | --- |
-| customers.mobile, email, contact_name | Restricted | yes |
-| suppliers.contact_name | Restricted | yes |
-| suppliers.iban, contract_ref, payment_terms_days | Restricted | no |
-| suppliers.contact_email (sales@…) | Public | no |
-| customers.city, customer_type | Public | no |
+| `created_at <= at` | strictly before t | the scored order counts itself: +1 on every row |
+| any status | confirmed orders only | +1 per cancelled order; 14 rows with a cancelled "previous order" |
+| `qty * unit_price_sar` | after the discount | revenue higher by the discount, 1.29% of gross on average |
 
-#### [day4#minimise-then-mask] Drop what the report does not need; mask what a role needs in part
+The check: app minus batch equals 1 plus the cancelled orders in the window, on all 300 rows.
 
-*Lab 4.4 · steps 2 and 3*
-
-- **Minimise.** The mart keeps customer_id, type and city. Seven customer fields never reach it.
-- **Mask for the analyst.** `C. C.` · `+966*******86` · `***@riyadh-shop.example`
-
-The Personal Data Protection Law asks for personal data to be limited to what the purpose needs. A field that is not there needs no mask and no test.
-
-#### [day4#access-tests] Test the rules as code, on every build
+#### [day4#one-definition-two-callers] One definition, called by the backfill and by the request
 
 *Lab 4.4 · step 4*
 
-| Test on the analyst's connection | Result |
-| --- | --- |
-| The raw customer table cannot be read | pass |
-| No value looks like a full Saudi mobile number | pass |
-| No value is a full e-mail address | pass |
-| Margin by city still matches finance's question 5 | pass |
+```python
+# file: the feature definition, in one place
+def features_sql(requests: str) -> str:   # any table of (order_id, customer_id, t)
+    return f"""... FROM {requests} q LEFT JOIN past p
+               ON p.customer_id = q.customer_id AND p.created_at < q.t ..."""
 
-The same tests fail on the finance controller's connection, as they should.
+backfill = con.sql(features_sql("training"))       # 4,682 past moments
+one = serve("C-1044", 51877, now)                    # a one-row table, the same SQL
+```
 
-#### [day4#erasure-reaches-history] Erasure must reach every copy, not only the current table
+The backfill reproduces all 4,682 training rows; 50 single requests equal the backfill: 0 mismatches.
 
-*The erased customer*
+#### [day4#backfill-new-feature] A backfill computes a new feature as of every past moment, not as of today
 
-- C-1187's row is gone from the customer table; 13 orders stay with the unknown member.
-- Last quarter's customer snapshot still holds the contact name, mobile and e-mail.
-- Table formats keep old snapshots: expire them, and delete the files they leave.
+*A new feature for an old model*
 
-#### [day4#ndmo-quality-architecture] The pipeline already writes the evidence a quality and architecture audit asks for
+- Sales asks for `cancelled_30d`. The model needs it for all 4,682 training rows.
+- Each value reads only orders created before its own `t`.
+- Test: no source timestamp at or after `t`; one value per training row.
 
-*NDMO Data Management and Personal Data Protection Standards*
+- **Backfill or wait?** Backfill when the sources keep their history. When they overwrite it, start logging the feature now and train on it later.
 
-| Area of control | What an auditor asks | Evidence from this week |
-| --- | --- | --- |
-| Data quality | Which rules, and who owns them? | the contract and its owner (Lab 3.3) |
-| What happened when a rule failed? | the run log of the blocked batch (Lab 3.4) |  |
-| Architecture and modelling | Where is the model, and who changed it? | the star and the models in git (Labs 3.1, 3.2) |
-| Where did this number come from? | lineage events per run (Lab 3.4) |  |
-| Personal data | Who may read each field? | the register and access tests (Lab 4.4) |
+#### [day4#online-freshness] A precomputed value is as old as its last refresh
 
-#### [day4#checkpoint-4] Still in last month's snapshot
+*Serving from precomputed values*
+
+1. **Nightly batch** computes every customer's features
+2. **Online store** one row per customer, keyed for fast reads
+3. **Request** reads the row in a millisecond
+
+- At 14:00 the row still holds last night's values: today's orders are missing.
+- Train with the same cut-off (Lab 1.3's stretch: 1,221 rows change), or refresh the row from the event stream of Session 3.
+
+#### [day4#feature-store-pattern] A feature store packages definitions, an offline store, an online store and point-in-time joins
+
+*The pattern, packaged*
+
+- **Definitions.** Each feature written once, with its entity, source and freshness.
+- **Offline store.** History for training sets, joined as of each row's timestamp.
+- **Online store.** The latest value per entity, for requests.
+- **Materialisation.** The job that copies fresh values from offline to online.
+
+Open source (Feast) and cloud platforms offer it. The tests of this course still apply: parity, no future, freshness.
+
+#### [day4#checkpoint-train-serve] Where is the skew?
 
 *Checkpoint*
 
-**Question:** A customer asked to be erased. The row is gone from today's table, but last month's Iceberg snapshot still holds the contact data. What removes it?
+**Question:** A parity test on 500 replayed requests shows that "visits in the last 7 days" differs on every row by exactly 1, while "days since last visit" agrees on all rows. What is the most likely cause?
 
-- A. A masked view on the current table
-- B. Moving the snapshot to cheaper storage
-- C. Expire the snapshots that hold it and delete their files
-- D. Reclassifying the old snapshot as Restricted
+- A. The online store was refreshed late
+- B. The serving code counts the current visit in its own window
+- C. The serving code includes cancelled visits
+- D. Rounding differences between the two engines
 
-#### [day4#lab-4-4] Classification, masking and access tests
+#### [day4#lab-4-4] One feature, two paths
 
 Lab 4.4 · 25 min
 
-Classify every customer and supplier field, drop what the margin report does not need, mask customer contact data for the analyst role, and test that the role cannot read it.
+Replay 300 past orders through the batch path and the sales app's own feature code, count the mismatches and their causes, and replace both with one definition that serves the backfill and a single request.
 
-[D4_4_governance.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_governance.ipynb)
+[D4_4_feature_parity.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_feature_parity.ipynb)
 
-- [ ] The classification register (7 min)
-- [ ] Minimise: drop what the report does not need (4 min)
-- [ ] Masked views per role (7 min)
-- [ ] Access tests for the analyst role (7 min)
-- [ ] ✱ Stretch: Trace an erased customer through history and snapshots
+- [ ] Read both definitions and predict where they differ (4 min)
+- [ ] A parity test on 300 replayed orders (7 min)
+- [ ] Three causes, each counted (6 min)
+- [ ] One definition for the backfill and the request (8 min)
+- [ ] ✱ Stretch: Backfill a new feature without reading the future
 
 #### [day4#day-4-recap] Three things to keep from today
 
@@ -413,9 +441,9 @@ Classify every customer and supplier field, drop what the margin report does not
 
 - **Open tables.** Snapshots, ids, hidden partitions: two engines, one answer, any point in time.
 - **Measure before you scale.** One node until a measurement says otherwise; know your shuffles.
-- **People in the data.** Classify every field, minimise, mask per role, test access, erase every copy.
+- **One definition, two paths.** Training and serving call the same feature code; a parity test proves they agree.
 
-#### [day4#tomorrow-capstone] Tomorrow you build Qafila's margin mart from raw sources to an Iceberg table
+#### [day4#tomorrow-capstone] Tomorrow you build the wholesaler's margin mart from raw sources to an Iceberg table
 
 *Day 5 · Capstone*
 

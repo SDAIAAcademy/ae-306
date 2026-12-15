@@ -1,9 +1,9 @@
-# Data contract for Qafila's supplier price feed, in the Open Data Contract Standard (ODCS) format.
+# Data contract for the wholesaler's supplier price feed, in the Open Data Contract Standard (ODCS) format.
 # Producer: the suppliers' price API, owned in procurement by the procurement data owner. Consumer: the margin mart.
 # Lab 3.3 compiles the quality rules below to SQL checks; Lab 3.4 runs them as a blocking check.
 apiVersion: v3.1.0
 kind: DataContract
-id: qafila-supplier-prices
+id: supplier-prices
 name: Supplier prices
 version: 1.0.0
 status: active
@@ -48,7 +48,7 @@ schema:
       - name: cost
         logicalType: string
         required: true
-        classification: restricted   # a supplier's quoted price: classified before it is loaded (Lab 4.4)
+        classification: restricted   # a supplier's quoted price: classified before it is loaded
         description: A positive decimal; Arabic-Indic digits and a decimal comma are accepted.
         quality:
           - id: cost_positive_number

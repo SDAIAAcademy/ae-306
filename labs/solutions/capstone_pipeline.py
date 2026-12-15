@@ -1,12 +1,15 @@
-"""Qafila margin mart, end to end: the trainer's reference solution of the capstone.
+"""The wholesaler's margin mart, end to end: the trainer's reference solution of the capstone.
 
     cd labs
-    uv run python solutions/capstone_pipeline.py                  # the whole pipeline, November batch fixed
-    uv run python solutions/capstone_pipeline.py --batch broken   # the contract blocks: the mart is not refreshed
+    uv run python solutions/capstone_pipeline.py                  # the whole pipeline, November batch fixed: exit status 0
+    uv run python solutions/capstone_pipeline.py --batch broken   # the contract blocks: the mart is not refreshed, exit status 1
     uv run python solutions/capstone_pipeline.py --backfill 2026-10   # after the fix: rebuild October only
 
-Writes into labs/artifacts/capstone/ (git ignores it): qafila.duckdb, the Iceberg warehouse, analyst.duckdb and
-run_report.json (row counts, test results and run time per step). labs/capstone/pipeline.py is the participants'
+The exit status is 0 only when the contract let the batch through, every step is built and every test ran and
+passed; otherwise it is 1 and the reasons go to stderr, so that a scheduler or a CI job marks the run as failed.
+
+Writes into labs/artifacts/capstone/ (git ignores it): wholesale.duckdb (with mart.reorder_training), the Iceberg
+warehouse and run_report.json (row counts, test results and run time per step). labs/capstone/pipeline.py is the participants'
 starter: the same steps, with the bodies marked BEGIN/END SOLUTION here replaced by NotImplementedError
 (written by _tools/make_capstone_starter.py).
 """
@@ -14,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 import time
 from pathlib import Path
@@ -22,11 +24,11 @@ from pathlib import Path
 LABS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LABS))
 
-import qafila as Q  # noqa: E402
+import wholesale as Q  # noqa: E402
 import contract_gate as G  # noqa: E402
 
 OUT = Q.ARTIFACTS / "capstone"
-DB = OUT / "qafila.duckdb"
+DB = OUT / "wholesale.duckdb"
 REPORT: dict = {"steps": [], "row_counts": {}, "tests": {}}
 
 
@@ -207,7 +209,7 @@ def write_iceberg() -> int:
     mart = mart.cast(pa.schema([pa.field(f.name, pa.float64() if pa.types.is_decimal(f.type) else f.type) for f in mart.schema]))
     wh = OUT / "iceberg"
     wh.mkdir(parents=True, exist_ok=True)
-    catalog = SqlCatalog("qafila", uri=f"sqlite:///{Q.posix(wh)}/catalog.db", warehouse=Q.posix(wh))
+    catalog = SqlCatalog("wholesale", uri=f"sqlite:///{Q.posix(wh)}/catalog.db", warehouse=Q.posix(wh))
     catalog.create_namespace_if_not_exists("mart")
     if catalog.table_exists("mart.margin_lines"):
         catalog.drop_table("mart.margin_lines")
@@ -222,32 +224,37 @@ def write_iceberg() -> int:
 
 
 @step
-def govern() -> dict:
-    """Minimise, mask for the analyst role in its own database, and test access (Lab 4.4)."""
+def features() -> dict:
+    """The reorder model's training set as of each order, from one feature definition that a single request also
+    calls, with the credit limit valid at the time (Labs 1.3 and 4.4)."""
     # BEGIN SOLUTION
-    import duckdb
-    analyst = OUT / "analyst.duckdb"
-    analyst.unlink(missing_ok=True)
     with Q.connect(DB) as con:
-        con.execute(f"ATTACH '{Q.posix(analyst)}' AS analyst")
-        con.execute(r"""CREATE TABLE analyst.customers AS SELECT customer_id, name, customer_type, city,
-            regexp_replace(contact_name, '(\w)\w*', '\1.', 'g') AS contact_name,
-            left(mobile, 4) || repeat('*', length(mobile) - 6) || right(mobile, 2) AS mobile,
-            regexp_replace(email, '^[^@]+', '***') AS email FROM raw.customers""")
-        con.execute("""CREATE TABLE analyst.margin_lines AS SELECT f.order_id, f.line_no, f.order_date, c.customer_type, c.city,
-            p.category, f.revenue, f.cost, f.freight FROM mart.fct_order_line f JOIN mart.dim_customer c USING (customer_id)
-            JOIN mart.dim_product p USING (product_id)""")
-        con.execute("DETACH analyst")
-    with duckdb.connect(str(analyst), read_only=True) as a:
-        values = [str(v) for t in ("customers", "margin_lines") for row in a.execute(f"SELECT * FROM {t}").fetchall() for v in row]
-        try:
-            a.execute("SELECT * FROM raw.customers").fetchall()
-            raw_hidden = False
-        except duckdb.Error:
-            raw_hidden = True
-    t = {"analyst_cannot_read_raw": raw_hidden,
-         "analyst_sees_no_mobile": not any(re.search(r"\+9665\d{8}", v) for v in values),
-         "analyst_sees_no_email": not any(re.search(r"^[^*\s][^@\s]*@", v) for v in values)}
+        Q.crm(con)
+        Q.training_set(con, "mart.reorder_training")          # closed 7-day labels, features from the past only
+        con.execute("""CREATE OR REPLACE TABLE mart.reorder_training AS
+            SELECT w.*, h.credit_limit_sar FROM mart.reorder_training w
+            ASOF LEFT JOIN (SELECT customer_id, CAST(credit_limit_sar AS INTEGER) AS credit_limit_sar,
+                                   CAST(valid_from || ' 00:00:00+03' AS TIMESTAMPTZ) AS valid_ts FROM crm.credit_limit_history) h
+              ON w.customer_id = h.customer_id AND w.t >= h.valid_ts
+            ORDER BY w.order_id""")
+        q = lambda sql: con.execute(sql).fetchall()[0][0]  # noqa: E731
+        differ = """SELECT count(*) FROM mart.reorder_training w JOIN ({}) f USING (order_id)
+                    WHERE w.orders_30d <> f.orders_30d OR abs(w.revenue_30d - f.revenue_30d) > 0.05
+                       OR (w.days_since_prev IS NULL) <> (f.days_since_prev IS NULL)
+                       OR abs(w.days_since_prev - f.days_since_prev) > 0.05"""
+        backfill = q(differ.format(Q.FEATURES_SQL.format(requests="mart.reorder_training")))
+        requests = con.execute("SELECT order_id, customer_id, t FROM mart.reorder_training ORDER BY hash(order_id) LIMIT 20").fetchall()
+        mismatched = 0
+        for order_id, customer_id, t in requests:              # the request path: one row, the same definition
+            con.execute("CREATE OR REPLACE TEMP TABLE one_request AS SELECT ?::BIGINT AS order_id, ?::VARCHAR AS customer_id, "
+                        "?::TIMESTAMPTZ AS t", [order_id, customer_id, t])
+            mismatched += q(differ.format(Q.FEATURES_SQL.format(requests="one_request")))
+        t = {"features_one_row_per_label": q("SELECT count(*) - count(DISTINCT order_id) FROM mart.reorder_training") == 0,
+             "features_backfill_equals_definition": backfill == 0,
+             "features_request_equals_backfill": mismatched == 0,
+             "credit_limit_as_of_order": q("""SELECT count(*) FROM mart.reorder_training w WHERE w.credit_limit_sar IS DISTINCT FROM
+                 (SELECT arg_max(CAST(h.credit_limit_sar AS INTEGER), h.valid_from) FROM crm.credit_limit_history h
+                  WHERE h.customer_id = w.customer_id AND CAST(h.valid_from || ' 00:00:00+03' AS TIMESTAMPTZ) <= w.t)""") == 0}
     REPORT["tests"].update(t)
     return t
     # END SOLUTION
@@ -281,10 +288,29 @@ def main(batch: str = "fixed", backfill_month: str | None = None) -> dict:
             backfill(backfill_month)
         run_tests()
         write_iceberg()
-        govern()
+        features()
         REPORT["mart_refreshed"] = True
     REPORT["total_seconds"] = round(time.perf_counter() - t, 2)
     return report()
+
+
+def exit_status(report: dict) -> int:
+    """0 only when the contract let the batch through, every step is built and every test ran and passed; 1
+    otherwise. A blocked or failing run must fail loudly: a scheduler or a CI job reads the exit status, not the log."""
+    reasons = []
+    if report.get("mart_refreshed") is False:
+        reasons.append("the contract blocked the batch: " + ", ".join(report.get("contract_failed_checks") or []))
+    unbuilt = [s["step"] for s in report["steps"] if s["status"] != "done"]
+    if unbuilt:
+        reasons.append("steps not built yet: " + ", ".join(unbuilt))
+    failed = [k for k, v in report["tests"].items() if not v]
+    if failed:
+        reasons.append("tests failed: " + ", ".join(failed))
+    if not report["tests"]:
+        reasons.append("no test ran")
+    for r in reasons:
+        print("RUN FAILED:", r, file=sys.stderr)
+    return 1 if reasons else 0
 
 
 if __name__ == "__main__":
@@ -292,4 +318,4 @@ if __name__ == "__main__":
     p.add_argument("--batch", choices=["fixed", "broken"], default="fixed")
     p.add_argument("--backfill", metavar="YYYY-MM", help="after a fix: rebuild this month of the monthly mart only")
     args = p.parse_args()
-    main(args.batch, args.backfill)
+    sys.exit(exit_status(main(args.batch, args.backfill)))

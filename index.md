@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.2.0"
+version: "2027.3.1"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-306/index.html"
@@ -13,17 +13,17 @@ source: "https://sdaiaacademy.github.io/ae-306/index.html"
 
 AI Engineering Track · 4 teaching days + capstone day · 26 hours · Level 300
 
-Build one batch pipeline from raw extracts to a tested, governed open table that two engines read
+Build one tested batch pipeline from raw extracts to an open table, and the point-in-time features a model trains and serves on
 
-Participants build one batch pipeline end to end for Qafila, the fictional trading company of the Academy's data engineering course, whose margin report nobody trusts. They query raw extracts with analytical SQL, ingest an API and a database change feed incrementally, clean with dataframes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. Day four adds distributed processing, streaming and governance.
+Participants build one batch pipeline end to end for a private importer and wholesaler of food and household goods (the case organisation, fictional), whose margin report nobody trusts. They query raw extracts with analytical SQL, lay files out for the queries that run, ingest an API and a database change feed incrementally, guard the feeds against loud and silent upstream changes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. The same data feeds a model: participants build its training set with point-in-time joins and a feature pipeline that gives training and serving the same values. Day four adds distributed processing and streaming.
 
-**Who it is for:** Practitioners: engineers and analysts who already write SQL and work with Python dataframes, and who now need a batch pipeline that is incremental, tested, held by a contract and governed.
+**Who it is for:** Practitioners: engineers and analysts who already write SQL and work with Python dataframes, and who now need a batch pipeline that is incremental, tested, held by a contract and able to feed both reports and models.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
 ## The case study
 
-**Qafila Trading.** Qafila Trading is a fictional importer and wholesaler of food and household goods in Jeddah, Riyadh and Dammam, selling to 240 shops, restaurants and hotels and buying from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report. Participants rebuild it as one pipeline: order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream, all synthetic, generated with a fixed seed and planted with the problems the labs find.
+**A food and household goods wholesaler.** A fictional private importer and wholesaler of food and household goods (the case organisation) in three cities, City C1 to City C3, selling to 240 shops, restaurants and hotels and buying from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report. Participants rebuild it as one pipeline: order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream, all synthetic, generated with a fixed seed and planted with the problems the labs find.
 
 ## The course
 
@@ -41,18 +41,18 @@ Slides: https://sdaiaacademy.github.io/ae-306/slides/day1.md
   - Join lines to a price list valid on the order date
   - Reproduce a reference figure and explain each difference
   - [Lab 1.2: Reproduce the monthly margin (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_2_margin_sql.ipynb)
-- **Session 3: Window functions**
-  - Write a running total with a window frame
-  - Detect changes with LAG over an ordered partition
-  - Keep one row per group with ROW_NUMBER and QUALIFY
-  - [Lab 1.3: Running margin, price changes, first and last orders (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_windows.ipynb)
-- **Session 4: Columnar files and partitioning**
-  - Convert row files to Parquet and compare size and scan time
-  - Read row-group statistics and see which groups a filter skips
-  - Partition by month and measure what a one-month query reads
-  - [Lab 1.4: Partitioned columnar files, measured (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb)
+- **Session 3: Point-in-time joins**
+  - Build a label from a window that has closed
+  - Join a changing value as of each row's moment with an as-of join
+  - Test that no feature reads data from at or after the moment
+  - [Lab 1.3: A training set as of each order (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_point_in_time.ipynb)
+- **Session 4: Partition design for the queries that run**
+  - Choose a partition column from a query log by its share of runs and its number of values
+  - Sort rows inside files so that row-group statistics can skip
+  - Measure the files and bytes each layout makes a query read
+  - [Lab 1.4: A layout chosen from the query log (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb)
 
-### Day 2: Ingest and clean
+### Day 2: Ingest and guard
 
 Slides: https://sdaiaacademy.github.io/ae-306/slides/day2.md
 
@@ -71,11 +71,11 @@ Slides: https://sdaiaacademy.github.io/ae-306/slides/day2.md
   - Apply updates and deletes to a copy with MERGE
   - Keep history as a type 2 dimension with valid ranges
   - [Lab 2.3: Supplier changes and their history (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_3_cdc_scd.ipynb)
-- **Session 4: Cleaning with dataframes**
-  - Write cleaning steps as Polars expressions
-  - Convert currencies and units to one cost per piece in SAR
-  - Normalise Arabic names and log every rule with the rows it changed
-  - [Lab 2.4: Currencies, units and Arabic names (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_cleaning.ipynb)
+- **Session 4: Silent upstream changes**
+  - Tell a loud schema break from a silent change of meaning
+  - Profile a batch against bands built from accepted batches
+  - Write contract clauses for meaning and hold a batch that breaks them
+  - [Lab 2.4: The batch that passed every test (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_silent_changes.ipynb)
 
 ### Day 3: Model and test
 
@@ -121,11 +121,11 @@ Slides: https://sdaiaacademy.github.io/ae-306/slides/day4.md
   - Make a consumer idempotent under at-least-once delivery
   - Window by event time with a watermark and reconcile with batch
   - [Lab 4.3: Shipment events with a watermark (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_3_streaming.ipynb)
-- **Session 4: Governance with PDPL and NDMO**
-  - Classify every field under the national classification levels
-  - Drop what the report does not need and mask the rest per role
-  - Test that a role cannot read what it must not
-  - [Lab 4.4: Classification, masking and access tests (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_governance.ipynb)
+- **Session 4: Feature pipelines for training and serving**
+  - Find the causes of train-serve skew by replaying requests through both paths
+  - Compute training and serving features from one definition
+  - Backfill a new feature without reading the future
+  - [Lab 4.4: One feature, two paths (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_feature_parity.ipynb)
 
 ### Capstone: Capstone: the margin mart and its defence
 
@@ -133,7 +133,7 @@ Slides: https://sdaiaacademy.github.io/ae-306/slides/day5.md
 
 ## Capstone
 
-The margin mart from raw sources to an Apache Iceberg table, built on the course's Qafila capstone starter (labs/capstone/): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed and backfills after the fix, and classification and masking of customer and supplier fields.
+The margin mart from raw sources to an Apache Iceberg table, built on the course's capstone starter (labs/capstone/): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed, exits with a failure status and backfills after the fix, and the reorder model's point-in-time features computed from one definition with a parity test.
 
 **What you submit:** A public GitHub repository link. The assessor re-runs the pipeline from a clean checkout; the README reports row counts, test results and run times, and the commit history and run logs are in the repository. Then an eight-minute defence of one modelling decision, in which the participant also explains one transformation the assessor selects.
 
@@ -143,17 +143,17 @@ The margin mart from raw sources to an Apache Iceberg table, built on the course
 - Ingestion and history: 20%
 - Tests and contract: 20%
 - Orchestration and recovery: 15%
-- Table format and governance: 10%
+- Table format and features: 10%
 - Reproducibility: 10%
 
 ## Outcomes
 
-- **LO1** Analyse raw transactional extracts with analytical SQL, including window functions and incremental predicates, given three months of synthetic orders, shipments and prices in columnar files (Applied) Evidence: queries that reproduce the reference monthly margin and a note on two defects found
+- **LO1** Analyse raw transactional extracts with analytical SQL, including joins to the value valid on a date and incremental predicates, given three months of synthetic orders, shipments and prices in columnar files (Applied) Evidence: queries that reproduce the reference monthly margin and a note on two defects found
 - **LO2** Implement incremental ingestion from an API and a change feed, keeping supplier history as a slowly changing dimension, given a paginated API and a feed with updates and deletes (Applied) Evidence: loads that add no duplicates on re-run and correct validity ranges
 - **LO3** Design a dimensional model at a stated grain and build it as tested, version-controlled transformations, given the finance team's five margin questions (Performance) Evidence: a star schema, passing tests and a rebuild that skips unchanged models
-- **LO4** Build an orchestrated pipeline with a data contract, quality gates, retries and backfills that fails safely when an upstream feed breaks, given a supplier feed that changes its schema without notice (Performance) Evidence: a run log showing the violation caught, the mart left unrefreshed and a backfill after the fix
-- **LO5** Configure an open table format with partitioning, schema evolution and time travel, and read it from a second engine, given the margin mart and one schema change (Applied) Evidence: identical results from two engines and a query against an earlier snapshot
-- **LO6** Classify every field under the national classification levels and apply minimisation, masking and access rules, given the customer and supplier tables (Applied) Evidence: a classification register and a masked view that passes access tests
+- **LO4** Build an orchestrated pipeline with a data contract, profile checks, quality gates, retries and backfills that fails safely when an upstream feed breaks or changes its meaning, given a supplier feed that changes its schema without notice and an order feed that changes silently (Performance) Evidence: a run log showing the violation caught, the mart left unrefreshed and a backfill after the fix, and a silently changed batch held with its reasons
+- **LO5** Design file layouts and an open table format for the queries that run, with partitioning, schema evolution and time travel, and read the table from a second engine, given a week of the query log, the margin mart and one schema change (Applied) Evidence: a layout justified by the query log, identical results from two engines and a query against an earlier snapshot
+- **LO6** Build point-in-time training sets and a feature pipeline whose training and serving values come from one definition, given the customer reorder model and the sales app's own feature code (Applied) Evidence: a training set in which no feature reads data from at or after its moment, and a parity test with no mismatch between the two paths
 
 ## Tools
 
@@ -165,11 +165,13 @@ The margin mart from raw sources to an Apache Iceberg table, built on the course
 - **Open table format and catalogue:** Apache Iceberg with a REST catalogue, Delta Lake, DuckLake
 - **Distributed engine:** Apache Spark, Trino
 - **Event streaming and lineage:** Apache Kafka, Apache Flink, OpenLineage
+- **Feature definitions for training and serving:** Feast, a shared SQL feature definition
 
 ## Prerequisites
 
 - FN-102 Command Line, Git and Reproducible Projects
 - FN-104 SQL and Data Wrangling
+- AE-201 Machine Learning Foundations and Model Evaluation
 - Writes SQL joins, grouping and simple window functions
 - Filters and joins tables with a Python dataframe library
 - Commits with Git from a shell
@@ -204,9 +206,12 @@ The margin mart from raw sources to an Apache Iceberg table, built on the course
 - [SQLMesh documentation](https://sqlmesh.readthedocs.io/en/stable/)
 - [Dagster documentation](https://docs.dagster.io/)
 - [Dask documentation](https://docs.dask.org/en/stable/)
+- [DuckDB: AS OF joins](https://duckdb.org/docs/stable/guides/sql_features/asof_join)
+- [Feast: point-in-time joins](https://docs.feast.dev/getting-started/concepts/point-in-time-joins)
+- [SQLMesh: model kinds](https://sqlmesh.readthedocs.io/en/stable/concepts/models/model_kinds/)
 
 ---
 
 SDAIA Academy · AI Engineering Track · Modern Data Engineering
 
-Course version 2027.2.0 · engine 1.0.2 · built 2026-12-14 · commit e2c1cdd
+Course version 2027.3.1 · engine 1.0.3 · built 2026-12-15 · commit 672dd7e

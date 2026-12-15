@@ -6,7 +6,7 @@
     "los": [
       {
         "code": "LO1",
-        "description": "Analyse raw transactional extracts with analytical SQL, including window functions and incremental predicates, given three months of synthetic orders, shipments and prices in columnar files"
+        "description": "Analyse raw transactional extracts with analytical SQL, including joins to the value valid on a date and incremental predicates, given three months of synthetic orders, shipments and prices in columnar files"
       },
       {
         "code": "LO2",
@@ -18,15 +18,15 @@
       },
       {
         "code": "LO4",
-        "description": "Build an orchestrated pipeline with a data contract, quality gates, retries and backfills that fails safely when an upstream feed breaks, given a supplier feed that changes its schema without notice"
+        "description": "Build an orchestrated pipeline with a data contract, profile checks, quality gates, retries and backfills that fails safely when an upstream feed breaks or changes its meaning, given a supplier feed that changes its schema without notice and an order feed that changes silently"
       },
       {
         "code": "LO5",
-        "description": "Configure an open table format with partitioning, schema evolution and time travel, and read it from a second engine, given the margin mart and one schema change"
+        "description": "Design file layouts and an open table format for the queries that run, with partitioning, schema evolution and time travel, and read the table from a second engine, given a week of the query log, the margin mart and one schema change"
       },
       {
         "code": "LO6",
-        "description": "Classify every field under the national classification levels and apply minimisation, masking and access rules, given the customer and supplier tables"
+        "description": "Build point-in-time training sets and a feature pipeline whose training and serving values come from one definition, given the customer reorder model and the sales app's own feature code"
       }
     ]
   },
@@ -34,7 +34,7 @@
     {
       "id": "checkpoint-1-q1",
       "type": "single",
-      "prompt": "Finance points a dashboard at Qafila's order database and refreshes the monthly margin every five minutes. What breaks first?",
+      "prompt": "Finance points a dashboard at the wholesaler's order database and refreshes the monthly margin every five minutes. What breaks first?",
       "options": [
         "Nothing: the dashboard only reads",
         "The sales app slows down while the scans run",
@@ -63,8 +63,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 11
     },
     {
@@ -92,52 +92,52 @@
       "explanation": "Revenue and cost inflated by the same factor means extra rows. Rows against distinct keys at the expected grain finds them in one query.",
       "misconceptions": [
         "Starts from the prices; a wrong price moves cost alone and would shift the percentage",
-        "Starts from the currency; Qafila sells in riyals only, so no conversion touches revenue",
+        "Starts from the currency; the wholesaler sells in riyals only, so no conversion touches revenue",
         "",
         "Starts from rounding; rounding moves riyals, not millions"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 20
     },
     {
-      "id": "checkpoint-3-q1",
+      "id": "checkpoint-future-feature-q1",
       "type": "single",
-      "prompt": "Your margin-to-date keeps growing across August, September and October instead of restarting on the first of each month. What is missing?",
+      "prompt": "A training set predicts whether an order is paid late. Its features come from the orders before each order, the customer's segment from today's customer table, and the price valid on the order date. Offline accuracy is far above the pilot's. Where do you look first?",
       "options": [
-        "PARTITION BY month in the window",
-        "ORDER BY month instead of order_date",
-        "A GROUP BY month around the query",
-        "ROWS BETWEEN 30 PRECEDING AND CURRENT ROW"
+        "The price valid on the order date",
+        "The orders before each order",
+        "The segment from today's customer table",
+        "The size of the training sample"
       ],
       "key": {
         "indices": [
-          0
+          2
         ]
       },
       "lo": [
-        "LO1"
+        "LO6"
       ],
       "weight": 1,
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "The partition decides where a window starts again. Without it the whole table is one partition, so the total runs from the first day to the last.",
+      "explanation": "The current row was written after the outcomes it would predict: a segment can be set from late payments. Join its history as of each order, or leave it out.",
       "misconceptions": [
+        "The price joined on its valid date is already as of the moment",
+        "Orders strictly before each order cannot contain its outcome",
         "",
-        "Confuses order with partition; ordering decides 'so far', not where the total restarts",
-        "Moves the problem to GROUP BY, which collapses the days the running total needs",
-        "Treats the frame as the restart; the frame sets how far back, inside a partition"
+        "A gap between offline and pilot points at the data first; more data repeats the leak"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
-      "slide": 28
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
+      "slide": 32
     },
     {
       "id": "checkpoint-4-q1",
@@ -171,9 +171,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
-      "slide": 35
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
+      "slide": 43
     },
     {
       "id": "review-day-1-q1",
@@ -207,8 +207,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 3
     },
     {
@@ -243,14 +243,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 10
     },
     {
       "id": "checkpoint-2-q1",
       "type": "single",
-      "prompt": "The supplier API starts sending incoterm. Qafila's raw layer and its margin mart both read the feed. What should happen in each?",
+      "prompt": "The supplier API starts sending incoterm. The wholesaler's raw layer and its margin mart both read the feed. What should happen in each?",
       "options": [
         "Raw adds the column; the mart waits until a model uses it",
         "Raw drops it; the mart adds it",
@@ -279,8 +279,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 18
     },
     {
@@ -315,50 +315,50 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 26
     },
     {
-      "id": "checkpoint-4-q1",
+      "id": "checkpoint-silent-change-q1",
       "type": "single",
-      "prompt": "A price is 61.99 USD per carton of 6. Your colleague converts to riyals, rounds to two decimals, then divides by 6 and rounds again. The ERP shows a different halala. What do you change?",
+      "prompt": "A courier feed starts sending parcel weight in grams instead of kilograms. Every value is a positive number, no column changed its name, and the row count is normal. Which check catches the change on the first batch?",
       "options": [
-        "Divide by 6 before converting the currency",
-        "Round once, after both steps",
-        "Round the ERP's value the same way",
-        "Store the cost as a 64-bit float"
+        "A not-null test on the weight",
+        "A range test that the weight is positive",
+        "A schema test on names and types",
+        "The median weight against the accepted batches' band"
       ],
       "key": {
         "indices": [
-          1
+          3
         ]
       },
       "lo": [
-        "LO3"
+        "LO4"
       ],
       "weight": 1,
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Currency and unit are both multiplications, so their order does not matter. Rounding in between does: each rounding can move the result by half a unit of the last digit.",
+      "explanation": "A unit change multiplies every value by the same factor. Its shape stays valid; only a statistic compared with history, here a median about 1,000 times higher, shows it.",
       "misconceptions": [
-        "Treats the order of two multiplications as the cause; they commute",
-        "",
-        "Changes the data to hide the rule; the ERP is the reference, not the error",
-        "Moves the problem to a wider type; the double rounding remains"
+        "The values are still present: grams are not null",
+        "A wide positive range accepts both units; nothing was negative",
+        "The column kept its name and type, so the schema is unchanged",
+        ""
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
-      "slide": 33
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
+      "slide": 38
     },
     {
       "id": "review-day-2-q1",
       "type": "single",
-      "prompt": "Jumeirah Canning moved from the UAE to Saudi Arabia on 1 September. Finance asks for August's margin by supplier country. Which supplier table gives the right answer?",
+      "prompt": "Supplier S-07, a canning supplier, moved from the UAE to Saudi Arabia on 1 September. Finance asks for August's margin by supplier country. Which supplier table gives the right answer?",
       "options": [
         "The type 2 history, joined on the order's creation time",
         "The merged copy of the supplier table",
@@ -387,8 +387,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 3
     },
     {
@@ -423,14 +423,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
-      "slide": 11
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
+      "slide": 12
     },
     {
       "id": "checkpoint-2-q1",
       "type": "single",
-      "prompt": "You change the rows stg.orders returns. Qafila's project has eleven models. Which ones does a state-aware plan rebuild?",
+      "prompt": "You change the rows stg.orders returns. The wholesaler's project has eleven models. Which ones does a state-aware plan rebuild?",
       "options": [
         "All eleven",
         "stg.orders and the models downstream of it",
@@ -459,9 +459,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
-      "slide": 18
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
+      "slide": 20
     },
     {
       "id": "checkpoint-3-q1",
@@ -495,9 +495,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
-      "slide": 27
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
+      "slide": 30
     },
     {
       "id": "checkpoint-4-q1",
@@ -531,9 +531,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
-      "slide": 34
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
+      "slide": 38
     },
     {
       "id": "review-day-3-q1",
@@ -567,8 +567,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 3
     },
     {
@@ -603,8 +603,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 11
     },
     {
@@ -639,8 +639,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 18
     },
     {
@@ -675,23 +675,23 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
       "slide": 25
     },
     {
-      "id": "checkpoint-4-q1",
+      "id": "checkpoint-train-serve-q1",
       "type": "single",
-      "prompt": "A customer asked to be erased. The row is gone from today's table, but last month's Iceberg snapshot still holds the contact data. What removes it?",
+      "prompt": "A parity test on 500 replayed requests shows that \"visits in the last 7 days\" differs on every row by exactly 1, while \"days since last visit\" agrees on all rows. What is the most likely cause?",
       "options": [
-        "A masked view on the current table",
-        "Moving the snapshot to cheaper storage",
-        "Expire the snapshots that hold it and delete their files",
-        "Reclassifying the old snapshot as Restricted"
+        "The online store was refreshed late",
+        "The serving code counts the current visit in its own window",
+        "The serving code includes cancelled visits",
+        "Rounding differences between the two engines"
       ],
       "key": {
         "indices": [
-          2
+          1
         ]
       },
       "lo": [
@@ -701,19 +701,19 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Time travel keeps every snapshot readable. Only expiring them, and deleting the files no snapshot references, removes the data.",
+      "explanation": "A difference of exactly 1 on every row is a boundary: one path counts up to and including now. \"Days since\" agrees because its query already used a strict \"before\".",
       "misconceptions": [
-        "Masks the view while the data stays readable through time travel",
-        "Moves the data to a less used place without removing it",
+        "A stale store gives older values on some rows, not exactly 1 more on every row",
         "",
-        "Classifies without acting; a label does not erase anything"
+        "Cancelled or filtered records would shift some rows by varying amounts, not all by 1",
+        "Floating-point sums move decimals, never a count by exactly 1"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000,
-      "slide": 34
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000,
+      "slide": 36
     },
     {
       "id": "de-lo1-cancelled",
@@ -747,53 +747,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
-    },
-    {
-      "id": "de-lo1-running",
-      "type": "single",
-      "prompt": "You need each customer's running total of revenue by order date. Which query shape gives it without collapsing the rows?",
-      "options": [
-        "GROUP BY customer_id, order_date with sum(revenue)",
-        "sum(revenue) OVER (PARTITION BY customer_id ORDER BY order_date)",
-        "sum(revenue) OVER (ORDER BY customer_id, order_date)",
-        "A self-join of orders on customer_id and an earlier order_date"
-      ],
-      "key": {
-        "indices": [
-          1
-        ]
-      },
-      "lo": [
-        "LO1"
-      ],
-      "weight": 1,
-      "scored": true,
-      "timer": 30,
-      "displayMode": "full",
-      "explanation": "A window function partitioned by customer and ordered by date keeps every row and accumulates within each customer.",
-      "misconceptions": [
-        "GROUP BY returns one total per customer and day, not a running total.",
-        "",
-        "Without PARTITION BY the running total carries over from one customer to the next.",
-        "The self-join works but multiplies rows and is far slower; it is what window functions replace."
-      ],
-      "liveContext": false,
-      "basis": "best",
-      "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo1-prune",
       "type": "single",
       "prompt": "The same order lines are written to two Parquet files. A query for one date reads 2 of 15 row groups in the file sorted by date, and 7 of 7 in the unsorted file. Why?",
       "options": [
-        "DuckDB caches the sorted file in memory after the first read",
-        "Sorting compresses the file so that fewer row groups exist",
-        "Min and max statistics per row group only exclude groups when values are clustered",
-        "Unsorted files have no statistics, so DuckDB must read everything"
+        "DuckDB keeps the sorted file in memory after the first query and reads it from there",
+        "Sorting compresses the data so well that the sorted file needs fewer row groups",
+        "Min and max statistics skip a row group only when its dates are clustered",
+        "The unsorted file was written without statistics, so DuckDB reads every group"
       ],
       "key": {
         "indices": [
@@ -817,8 +782,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo1-incremental",
@@ -848,18 +813,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo2-rerun",
       "type": "single",
-      "prompt": "The supplier API pipeline is re-run after a crash halfway through. Which design guarantees the re-run adds no duplicate price versions?",
+      "prompt": "The supplier API pipeline crashes after loading 4 of its 7 pages of price versions, and it is run again. Which design guarantees the second run adds no duplicate price versions?",
       "options": [
-        "Sorting the API pages by price_id before inserting them",
-        "Deleting the table before each run and loading everything again",
-        "Storing the cursor before the rows are inserted",
-        "Inserting with a key of (price_id, updated_at) and ignoring rows that exist"
+        "Sorting the API pages by price_id before inserting them, so each page lands in order",
+        "Deleting the table before each run and loading every price from the API again",
+        "Storing the cursor before the rows of each page are inserted into the table",
+        "Inserting with a key of (price_id, updated_at) and skipping rows that exist"
       ],
       "key": {
         "indices": [
@@ -883,18 +848,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo2-scd",
       "type": "single",
-      "prompt": "A supplier changes its payment terms on 14 September. In a type 2 supplier dimension, what happens?",
+      "prompt": "A supplier changes its payment terms from 30 to 60 days on 14 September. In a type 2 supplier dimension, what happens to the supplier's rows?",
       "options": [
-        "The old row is closed at 14 September and a new row starts then",
-        "The supplier's row is updated in place with the new terms",
-        "A new column holds the previous payment terms",
-        "The supplier is deleted and inserted with a new supplier_id"
+        "The old row is closed on 14 September and a new row starts that day",
+        "The supplier's existing row is updated in place with the new payment terms",
+        "A new column on the supplier's row holds the previous payment terms",
+        "The supplier is deleted and inserted again with a new supplier_id"
       ],
       "key": {
         "indices": [
@@ -918,17 +883,17 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo2-lsn",
       "type": "single",
       "prompt": "Two change events for supplier S-15 arrive out of order: the update at log position 812 arrives before the one at 790. How should the merge decide which is current?",
       "options": [
-        "By the event's source timestamp rounded to the minute",
-        "By the event with more non-null fields",
-        "By arrival order, since the latest arrival is the newest change",
+        "By the event's source timestamp, rounded to the minute to absorb clock drift",
+        "By the event with more non-null fields, since it carries the fuller record",
+        "By arrival order, since the event that arrived last is the newest change",
         "By the larger log position, since the log records the commit order"
       ],
       "key": {
@@ -953,8 +918,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo2-delete",
@@ -984,17 +949,17 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo3-freight",
       "type": "single",
       "prompt": "Freight is recorded per shipment, and a shipment carries several order lines. After joining shipments to order lines, total freight is 3.9 times the shipments table. What went wrong?",
       "options": [
-        "Freight is in a different currency from revenue",
-        "Some shipments have no order lines",
-        "The join should have been a left join",
+        "Freight is recorded in a different currency from revenue and was not converted",
+        "Some shipments have no order lines, so the join could not match them",
+        "The join should have been a left join from shipments to order lines",
         "Freight was repeated on every line of the shipment instead of allocated"
       ],
       "key": {
@@ -1019,8 +984,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo3-grain",
@@ -1054,18 +1019,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo3-asof",
       "type": "single",
       "prompt": "A line ordered on 3 August must be costed at the supplier price valid that day. Which join condition finds it in the price history?",
       "options": [
-        "price.valid_from <= order_date and (price.valid_to > order_date or valid_to is null)",
-        "price.valid_from >= order_date, taking the earliest match",
-        "price.valid_from = order_date",
-        "the price row with the latest valid_from overall"
+        "valid_from <= order_date and (valid_to > order_date or valid_to is null)",
+        "valid_from >= order_date, taking the earliest matching price row",
+        "valid_from = order_date, matching the price that started on that day",
+        "The price row with the latest valid_from, which is the current price today"
       ],
       "key": {
         "indices": [
@@ -1089,8 +1054,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo3-state",
@@ -1120,18 +1085,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo4-block",
       "type": "single",
-      "prompt": "The November supplier batch arrives with a negative cost on one product. The contract check fails. What should the pipeline do?",
+      "prompt": "The November supplier batch has 37 rows, and one product arrives with a cost of -4.20. The contract check on the batch fails. What should the pipeline do?",
       "options": [
-        "Drop the bad row silently and load the rest",
-        "Load the batch and flag the row for finance to review",
-        "Replace the negative cost with the product's average cost",
-        "Stop the refresh so yesterday's mart stays in place, and alert the feed's owner"
+        "Drop the bad row without telling anyone and load the other 36 rows of the batch",
+        "Load the whole batch and flag the bad row for finance to review next week",
+        "Replace the negative cost with the product's average cost over the quarter",
+        "Stop the refresh, keep yesterday's mart in place and alert the feed's owner"
       ],
       "key": {
         "indices": [
@@ -1155,13 +1120,13 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo4-parallel-change",
       "type": "single",
-      "prompt": "Qafila's order system will rename pack_size to pieces_per_carton in the products extract. Three models read pack_size, and each runs on its own schedule. Which plan keeps every model running through the change?",
+      "prompt": "A wholesaler's order system will rename pack_size to pieces_per_carton in the products extract. Three models read pack_size, and each runs on its own schedule. Which plan keeps every model running through the change?",
       "options": [
         "Rename the column and change all three models in one release, deployed together on the same night",
         "Add pieces_per_carton beside pack_size, fill both, move each model in turn, then drop pack_size",
@@ -1190,18 +1155,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo4-retry",
       "type": "single",
-      "prompt": "The supplier API answers 429 Too Many Requests on the third page. What is the right response in the pipeline?",
+      "prompt": "The supplier API answers 429 Too Many Requests on page 3 of 7. What is the right response in the pipeline?",
       "options": [
-        "Restart the load from the first page",
-        "Skip the page and continue with the next cursor",
+        "Restart the whole load from the first page so that no page is missed",
+        "Skip the page and continue with the next cursor, logging the gap",
         "Wait for the Retry-After interval, then request the same page again",
-        "Fail the run and alert the team immediately"
+        "Fail the run at once and alert the team that the supplier's API is down"
       ],
       "key": {
         "indices": [
@@ -1225,17 +1190,17 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo4-backfill",
       "type": "single",
       "prompt": "October's supplier batch was blocked for three days and is now fixed. The mart is partitioned by month. What should be re-run?",
       "options": [
-        "Nothing: tomorrow's scheduled run will pick it up",
-        "Only the ingestion step for October",
-        "The whole pipeline for all months since August",
+        "Nothing: tomorrow's scheduled run will pick up the fixed batch",
+        "Only the ingestion step for October, which loads the fixed batch",
+        "The whole pipeline for every month since August, to be safe",
         "Only the October partition and the models downstream of it"
       ],
       "key": {
@@ -1260,8 +1225,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo4-owner",
@@ -1291,18 +1256,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo5-hidden",
       "type": "single",
       "prompt": "The Iceberg mart is partitioned by month(order_date). An analyst filters on order_date between 1 and 15 September. What must the analyst add to the query to skip other months?",
       "options": [
-        "A filter on the order_month partition column",
-        "A hint naming the September data files",
+        "A filter on the order_month partition column as well as order_date",
+        "A hint that names the September data files the engine should read",
         "Nothing: the engine derives the partition from the order_date filter",
-        "A cast of order_date to a month string"
+        "A cast of order_date to a month string, compared with the value '2026-09'"
       ],
       "key": {
         "indices": [
@@ -1326,18 +1291,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo5-snapshot",
       "type": "single",
-      "prompt": "Finance asks why the September margin changed since last week's report. The mart is an Iceberg table. What answers it fastest?",
+      "prompt": "Finance asks why the September margin in the mart fell from 24.1% to 23.6% since last week's report. The mart is an Iceberg table. What answers it fastest?",
       "options": [
-        "Restore last week's backup into a second database",
+        "Restore last week's backup into a second database and compare",
         "Query the table as of last week's snapshot and compare",
-        "Re-run the pipeline on last week's raw files",
-        "Read the transformation code's commit history"
+        "Re-run the pipeline on last week's raw files and compare the totals",
+        "Read the commit history of the transformation code since last week"
       ],
       "key": {
         "indices": [
@@ -1361,8 +1326,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo5-evolve",
@@ -1392,18 +1357,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
       "id": "de-lo5-engines",
       "type": "single",
-      "prompt": "PyIceberg writes the mart and DuckDB reads it. DuckDB returns fewer rows than PyIceberg reports. What is the most likely cause?",
+      "prompt": "PyIceberg appends 6,075 lines to a mart of 11,590 lines and reports 17,665 rows. DuckDB, reading the same table, still returns 11,590. What is the most likely cause?",
       "options": [
         "DuckDB reads an older metadata file than the latest snapshot",
-        "DuckDB cannot read Parquet written by PyIceberg",
-        "DuckDB applies a default row limit to Iceberg scans",
-        "Iceberg tables lose rows when read by a second engine"
+        "DuckDB cannot read some of the Parquet files that PyIceberg wrote",
+        "DuckDB applies a default row limit when it scans an Iceberg table",
+        "Iceberg tables lose rows when a second engine reads them"
       ],
       "key": {
         "indices": [
@@ -1427,18 +1392,649 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
-      "id": "de-lo6-contact",
+      "id": "de-lo1-copy-for-finance",
       "type": "single",
-      "prompt": "Under the national classification levels, how is the mobile number of a customer's contact person classified?",
+      "prompt": "A food distributor's sales app reads and writes its order database all day, and its 95th percentile response time is 8 ms. The sales manager has a target that the app stays under 50 ms during working hours. In the month-end week, finance runs a margin query on the same database 30 times during working hours. Each run scans every order line for 14 minutes, and the app's 95th percentile rises to 140 ms while it runs. The finance controller needs the query on demand, because each run answers a different question from the auditors. A columnar copy, refreshed every night, would answer the same query in 40 seconds. Finance accepts figures that are one day old, and the infrastructure budget allows one more database. What should the data team do?",
       "options": [
-        "Public, because the customer is a business",
-        "Restricted, because it is personally identifiable",
-        "Top Secret, because it is personal data",
-        "It needs no classification, because it is not a government record"
+        "Add an index on the order date and keep running finance's query on the order database",
+        "Run finance's query only at night on the order database, so the two never meet",
+        "Copy the orders nightly to a column store and run finance's query on that copy",
+        "Move the sales app onto the column store, so both workloads share one faster engine"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Thirty runs of 14 minutes keep the app above its 50 ms target for 420 minutes, or 7 hours, of the busiest week. On a nightly columnar copy the 30 runs take 30 × 40 s = 20 minutes and never touch the app. Finance accepts one-day-old figures, so the copy meets the need.",
+      "misconceptions": [
+        "An index helps find a few rows; an aggregate over every line still scans the table and competes with the app.",
+        "Finance runs the query on demand during working hours; night-only runs do not meet that need.",
+        "",
+        "A column store is slow at single-order lookups and writes, which is the app's whole workload."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo1-fanout-shipments",
+      "type": "single",
+      "prompt": "An analyst reproduces the quarter's revenue before trusting a new report. The query log shows these facts:\norders table: 1,000 rows, one row per order_id;\nshipments table: 1,150 rows; 150 orders have two shipments each;\nrevenue summed from orders alone: SAR 2,400,000;\nrevenue after joining orders to shipments on order_id: SAR 2,760,000.\nWhat explains the difference, and what should the analyst do?",
+      "options": [
+        "Cancelled orders entered through the shipments table, so filter shipments by status before the join",
+        "The join repeats 150 orders, so sum revenue per order before bringing in the shipments",
+        "Some shipments have no matching order, so switch the join to an inner join on order_id",
+        "Shipment amounts use another currency, so convert them to riyals before adding them up"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The difference is SAR 360,000. The average order is 2,400,000 ÷ 1,000 = SAR 2,400, and 150 repeated orders × 2,400 = SAR 360,000. A one-to-many join multiplied rows; aggregate at the order grain first, or keep shipments in their own table.",
+      "misconceptions": [
+        "Status does not explain an excess that equals exactly the repeated orders' revenue.",
+        "",
+        "Unmatched rows would lower the joined total, not raise it, and an inner join drops rows.",
+        "The revenue column comes from orders in both queries; shipments add rows, not amounts."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo6-status-from-today",
+      "type": "single",
+      "prompt": "A pharmacy wholesaler trains a model to predict late payment of invoices. Its training set has these facts:\nrows: 12,000 invoices from January to June;\nfeature credit_status: read from today's customer table;\ncredit_status is set to 'on hold' after a customer's second late payment;\nlate payment rate: 'on hold' rows 71%, 'normal' rows 14%;\noffline accuracy 0.91; accuracy in a four-week pilot 0.74.\nWhich change is best supported by these facts?",
+      "options": [
+        "Join each invoice to the credit status valid on its invoice date, or drop the feature",
+        "Remove the 'on hold' customers from training, because their late payments are already known",
+        "Add six more months of invoices, so the model sees more customers with each status",
+        "Raise the decision threshold in the pilot, so fewer invoices are flagged as late"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Today's status was written after the late payments it would predict, so it leaks the label. The gap between 0.91 offline and 0.74 in the pilot is 17 points, the sign of a feature that is not available at prediction time. An as-of join to the status history removes the leak.",
+      "misconceptions": [
+        "",
+        "Dropping a segment biases the model and leaves the leaking feature in place for everyone else.",
+        "More rows built the same way repeat the same leak; the offline score stays inflated.",
+        "A threshold changes how many are flagged, not what the model learned from a future value."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo6-closed-window",
+      "type": "single",
+      "prompt": "A label asks whether a customer orders again within 14 days of each order. The data ends at the end of 30 June. The training set holds 6,300 confirmed orders from 3 April. About 75 orders a day were created from 17 to 30 June, 1,050 in all. Which orders can be labelled now, and how many are they?",
+      "options": [
+        "5,250 orders: only those created before 17 June, whose 14 days end inside the data",
+        "6,300 orders: every order, with an open window labelled as no reorder until one arrives",
+        "5,775 orders: those whose window is at least half over, about seven days of data",
+        "1,050 orders: only the most recent fortnight, since they best match today's customers"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "An order on 17 June has its window end on 1 July, after the data. Orders from 17 to 30 June have open windows: 6,300 − 1,050 = 5,250 can be labelled. Half a window would add 7 × 75 = 525 orders whose labels are still unknown.",
+      "misconceptions": [
+        "",
+        "An open window is counted as no reorder only because time has not passed yet: the label is wrong, not negative.",
+        "A reorder can still come in the second week, so a half-closed window still changes the label.",
+        "Recent orders are exactly the ones whose outcome is still unknown."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo5-log-to-layout",
+      "type": "single",
+      "prompt": "A sales table holds 36 months of lines in 1.2 GB of Parquet. A week of its query log shows:\nQ1: filters on month; 50 runs;\nQ2: filters on month and branch_id (60 branches); 30 runs;\nQ3: filters on product_id (4,000 products); 15 runs;\nQ4: no filter; 2 runs.\nWhich layout is best supported by the log?",
+      "options": [
+        "Partition by product_id, so the most selective filter skips the most data on each run",
+        "Partition by month and product_id, so both Q1 and Q3 open only a few small files",
+        "Partition by branch_id, so the branch managers' reports read one folder each",
+        "Partition by month, and sort rows by branch_id inside each month's files"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Month is in Q1 and Q2: 80 of 97 runs, or 82%, and it has only 36 values. Sorting by branch_id lets row-group statistics serve Q2 inside a month. Month × product would make 36 × 4,000 = 144,000 folders of about 8 KB each.",
+      "misconceptions": [
+        "Product filters only 15 of 97 runs, and 4,000 folders of 0.3 MB each make many small files.",
+        "Two partition columns with 144,000 combinations create tiny files that slow every scan, including Q4.",
+        "Branch filters only 30 runs, and only together with month.",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo2-cursor-timeout",
+      "type": "single",
+      "prompt": "A nightly job pulls changed records from a supplier API. The API returns at most 500 records per page and allows 60 requests a minute. Tonight 42,000 records changed since the stored cursor. The platform stops any job after 60 seconds, then starts it again. Records are keyed on record id and updated time. Which design finishes the load with no duplicates?",
+      "options": [
+        "Restart from the first page on each attempt and remove duplicate records once the last page loads",
+        "Ask for 5,000 records per page, so the whole load fits inside a single attempt",
+        "Commit each page with its cursor, so the next attempt resumes where the last one stopped",
+        "Retry every rate-limited request at once until it succeeds, to finish before the time limit"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "42,000 ÷ 500 = 84 pages. At 60 requests a minute that takes at least 84 seconds, so one attempt cannot finish. Storing the cursor with each committed page lets the second attempt start at page 61; the key makes any repeated page harmless.",
+      "misconceptions": [
+        "Every attempt stops after about 60 pages, so starting from page 1 never reaches page 84.",
+        "The API returns at most 500 records per page; a larger request does not change that.",
+        "",
+        "Retrying at once breaks the rate limit again and earns more refusals, not more pages."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo2-append-versions",
+      "type": "single",
+      "prompt": "A declarative pipeline loads supplier prices. A price can be corrected later with a new updated time. After a timeout, the supplier often re-sends records that were already loaded. Finance must see every past version once. Which write setting fits?",
+      "options": [
+        "Append rows, with a unique key on price id and updated time",
+        "Merge on the price id, so each new version replaces the one before",
+        "Replace the whole table on each run with the supplier's latest export",
+        "Append rows without a key, so every record is kept as it was sent"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Appending keeps old versions; a unique key on (price id, updated time) makes a re-sent record harmless. Some tools enforce it with a merge on both columns; the effect is the same.",
+      "misconceptions": [
+        "",
+        "A merge on the price id keeps only the latest version, so past versions are lost.",
+        "Replacing the table keeps only what the latest export holds.",
+        "Without a key, every re-sent record becomes a second copy of the same version and inflates every count."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo2-lsn-versions",
+      "type": "single",
+      "prompt": "Before tonight's change feed, supplier S-04 has one current version in a type 2 table, with its city set to City C3. The feed delivers:\nevent at log position 410: update S-04's city to City C1, at 09:00;\nevent at log position 405: update S-04's city to City C2, at 08:55, arriving after position 410;\nevent at log position 418: delete S-04, at 10:00.\nApplied in log order, what should the table hold for S-04?",
+      "options": [
+        "Two versions, with City C2 current, because its event arrived last in the feed",
+        "Three versions with City C1 still current, because a type 2 table ignores deletes",
+        "Three versions in all, none of them current, with City C1's range closed at 10:00",
+        "No rows for S-04, because a delete removes the supplier and its history together"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "In log order: City C3 closes at 08:55, City C2 runs 08:55 to 09:00, City C1 runs 09:00 to 10:00, and the delete closes City C1. That is 1 + 2 = 3 versions with none current; the late arrival changes nothing because order comes from the log position.",
+      "misconceptions": [
+        "Arrival order is not log order; applying position 405 last makes an old value current.",
+        "A delete must close the current version, or the supplier looks active forever.",
+        "",
+        "Removing history breaks every past order that points to the supplier's versions."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo4-grams-profile",
+      "type": "single",
+      "prompt": "A courier feed sends one row per parcel each week. Every schema test passes on week 5. The batch profile shows:\nweeks 1 to 4: share of parcels above 100 kg 0.8%, 1.1%, 0.9%, 1.0%;\nweeks 1 to 4: 95th percentile weight 9.6 to 10.4 kg;\nweek 5: share above 100 kg 52%; 95th percentile 9,900;\nrelease note for week 5: a new scale app on about half of the branches.\nWhat should the pipeline do with week 5?",
+      "options": [
+        "Drop the parcels above 100 kg as outliers and load the remaining 48% of rows",
+        "Divide every weight in week 5 by 1,000 in staging, then load the batch",
+        "Hold week 5 and ask the producer to resend it with every weight in kilograms",
+        "Widen the band to include 52%, since the batch passed every schema test"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The 95th percentile rose from about 10 to 9,900, about 1,000 times: grams. Only about half the branches changed, so 52% of rows are above 100. Dividing all rows by 1,000 would shrink the half still in kilograms; only the producer knows which rows changed.",
+      "misconceptions": [
+        "Dropping 52% of a week's parcels hides the change and loses half the data.",
+        "The release note says only half the branches changed; dividing every row breaks the other half.",
+        "",
+        "A band widened to fit a broken batch stops catching the change it was built for."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo4-default-cash",
+      "type": "single",
+      "prompt": "A point-of-sale feed has a payment_method column. Over the last eight weeks, 4% of rows were empty (method unknown) and 31% were 'cash'. After the app's new release, 0% of rows are empty and 35% are 'cash'. Total sales and row counts are normal, and every schema test passes. What should the data team conclude and do?",
+      "options": [
+        "Cash sales grew by four points this week; load the batch and note the trend",
+        "The app now fills unknown methods with 'cash'; hold the batch and require empty for unknown",
+        "The not-null rate improved, so tighten the not-null test to 0% from now on",
+        "Card terminals failed this week; ask finance to recount the card sales by branch"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The empty share fell by 4 points and cash rose by exactly 4 points: 31% + 4% = 35%. A default fill turned 'unknown' into a plausible value. A contract clause that unknown is sent as empty lets the pipeline hold such a batch.",
+      "misconceptions": [
+        "A real shift in customer behaviour would not match the vanished empty share point for point.",
+        "",
+        "The rows are not better: unknown values now pretend to be cash.",
+        "Terminal failures would lower card sales and total sales, which are normal."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo3-trip-cost-grain",
+      "type": "single",
+      "prompt": "A building-supplies distributor wants margin after delivery cost by product category and by region, every month. Delivery cost is billed per truck trip by an outside carrier. A trip serves six orders on average, and an order has four lines on average. The carrier billed SAR 1.8 million for the quarter, across 9,000 trips. The finance controller requires that delivery cost in the mart adds up to the carrier's invoices, to the riyal. The data engineer already has a fact table at order-line grain, with product, region and date dimensions. A first draft joined trips to order lines and showed delivery cost of SAR 43.2 million for the quarter. The controller also wants the allocation rule written down where finance can review and change it. Which design should the engineer adopt?",
+      "options": [
+        "Keep the trip join, divide by the average of 24 lines, and check the total against SAR 1.8 million",
+        "Allocate each trip's cost to its order lines by a stated rule, and test the total against SAR 1.8 million",
+        "Keep delivery cost in a trip-grain fact only, and report margin after delivery by region",
+        "Store each region's delivery cost as an attribute of the region dimension, updated every month"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Each trip reaches 6 × 4 = 24 lines on average, so the join counts cost about 24 times: 1.8 × 24 = SAR 43.2 million. Allocating each trip to its lines brings cost to the line grain, so category and region both work, and a test that the sum equals SAR 1.8 million proves it is counted once.",
+      "misconceptions": [
+        "The quarter total matches, but trips do not all serve 24 lines, so every category and region gets the wrong share.",
+        "",
+        "A trip-grain fact cannot be grouped by product category, which finance asked for.",
+        "A measure stored as a dimension attribute cannot be summed by category or month."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo3-breaking-rebuild",
+      "type": "single",
+      "prompt": "A transformation project has 14 models. You change the rows that stg_payments returns, which is a breaking change. Three models read stg_payments, directly or through another model: fct_invoice, mart_ar_aging and mart_cash_monthly. The raw.payments table feeds stg_payments. How many models should a state-aware plan rebuild?",
+      "options": [
+        "Fourteen models, because any breaking change can affect every model in the project",
+        "One model, stg_payments, because the models that read it keep their own SQL",
+        "Four models: stg_payments and the three models that read it, directly or not",
+        "Five models: stg_payments, the three that read it and the raw table that feeds it"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A breaking change can change every model downstream of it, and nothing else: 1 + 3 = 4 of 14 models rebuild; 10 are skipped.",
+      "misconceptions": [
+        "Rebuilding all 14 is correct but wasteful; models upstream or beside it cannot change.",
+        "The downstream models read the changed rows, so their results change too.",
+        "",
+        "A raw table is an input, not a model, and it sits upstream of the change."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo4-amount-doubled",
+      "type": "multi",
+      "prompt": "An invoice feed has a data contract. Tonight's batch report shows:\nrequired columns: 9 of 9 present;\nnull customer ids: 0; invalid currencies: 0; duplicate invoice ids: 0;\nrows: 21,400; the last eight batches had 20,800 to 22,100;\ntotal amount: SAR 4.1 million; the last eight batches had SAR 1.9 to 2.3 million.\nWhich TWO actions are best supported? (Choose TWO.)",
+      "options": [
+        "Load the batch tonight, because every rule in the contract has passed",
+        "Hold the batch and ask the producer what changed, sending them this profile",
+        "Divide every amount by two before loading, so the total matches recent batches",
+        "Add a contract rule on amount per row, with a band from accepted batches"
+      ],
+      "key": {
+        "indices": [
+          1,
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Rows are normal but the amount per row doubled: 4.1 million ÷ 21,400 ≈ SAR 192, against about 2.1 million ÷ 21,450 ≈ SAR 98 before. Every schema rule passed, so the change is silent: hold it, ask the producer, and add a profile rule so the contract catches it next time.",
+      "misconceptions": [
+        "Passing schema rules shows the shape is right, not that the meaning is unchanged.",
+        "",
+        "Halving guesses the producer's change; it may be tax, a currency or halalas, and may not affect every row.",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo4-retry-per-call",
+      "type": "single",
+      "prompt": "A nightly job calls a partner API 500 times. Each call times out with a 2% chance, independently of the others. Today the whole job fails if any single call fails. The job then fails almost every night. Which retry policy makes the job reliable without hiding real failures?",
+      "options": [
+        "Retry the whole job up to three times when any call in it fails",
+        "Retry each timed-out call up to three times, waiting longer before each try",
+        "Treat a timeout like a broken contract and block the job until someone checks",
+        "Raise every call's timeout to ten minutes, so slow answers can still arrive"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "One run succeeds only if all 500 calls do: 0.98^500 ≈ 0.00004, so whole-job retries almost never help. A call fails four tries with a chance of 0.02^4 = 0.00000016, so 500 calls expect about 0.00008 failures a night.",
+      "misconceptions": [
+        "Each whole-job retry fails again with a chance near 100%, so three retries change nothing.",
+        "",
+        "A timeout is a transport failure a second try can fix; blocking is for bad data.",
+        "Ten-minute timeouts can make 500 calls take hours and hide an API that has stopped answering."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo5-snapshot-diff",
+      "type": "single",
+      "prompt": "Finance asks why September's margin in the Iceberg mart changed between the report run at 08:00 on 10 November and today's. Snapshot 101, on 3 November, corrected 40 September rows. Snapshot 102, at 02:00 on 10 November, appended October's lines. Snapshot 103, at 09:30 on 11 November, overwrote September: 3,880 rows replaced by 3,910. No snapshot came after it. Which comparison answers finance's question?",
+      "options": [
+        "September at snapshot 102 against September at snapshot 103",
+        "September at snapshot 100 against September at snapshot 103",
+        "September in today's table against September rebuilt from the raw extracts",
+        "October at snapshot 102 against October at snapshot 103"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The 10 November report read snapshot 102; today's reads 103. Only 103 changed September, adding 3,910 − 3,880 = 30 rows. Comparing those two snapshots isolates exactly that change.",
+      "misconceptions": [
+        "",
+        "Snapshot 100 predates the 3 November correction, which the report already included, so it mixes in an older change.",
+        "A rebuild from raw shows what the data should be now, not what changed since the report.",
+        "October was appended in snapshot 102 and not touched by 103."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo4-single-node-growth",
+      "type": "single",
+      "prompt": "A retailer's daily job aggregates 40 million rows held in 6 GB of Parquet files. It runs in 3 minutes on one 16-core server with 64 GB of memory, which costs SAR 1,400 a month. The job starts at 02:00 and must finish by 06:00, when the branch reports are sent. A vendor proposes a 10-node cluster for SAR 9,000 a month that would run the same job in 1 minute. The data grows about 5% a month, and no new data sources are planned this year. The operations lead must choose a platform for the next twelve months and justify the cost to the finance committee. Which recommendation is best supported?",
+      "options": [
+        "Move to the cluster now, because a distributed engine is faster at 40 million rows",
+        "Move to the cluster now, so the job finishes in one minute instead of three",
+        "Split the job into ten scripts on the server, so it imitates the cluster's speed",
+        "Stay on the single server and measure again when the data nears its memory"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "In a year the data reaches about 6 × 1.05^12 ≈ 10.8 GB, still far below 64 GB of memory. Three minutes fits a four-hour window, and the cluster would cost 12 × (9,000 − 1,400) = SAR 91,200 more a year for a saving nobody needs.",
+      "misconceptions": [
+        "Distributed engines pay for coordination; at this size one node is usually faster, as the course measured.",
+        "Two minutes saved inside a four-hour window has no value to anyone.",
+        "Splitting adds coordination work on the same machine and solves no stated problem.",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo4-two-watermarks",
+      "type": "single",
+      "prompt": "Delivery events arrive late. Over a month, their delays were:\nunder 1 hour: 96.0% of events;\n1 to 6 hours: 3.2%;\n6 to 24 hours: 0.7%;\nover 24 hours: 0.1%.\nThe hourly dashboard must be final within 8 hours. Finance's daily count must include at least 99.9% of events. Which setup meets both needs?",
+      "options": [
+        "One 24-hour watermark for both the dashboard and finance's daily count",
+        "One 1-hour watermark for both outputs, with duplicate events removed by their ids",
+        "A 6-hour watermark for the dashboard, and a daily recount after 24 hours for finance",
+        "A 6-hour watermark for both outputs, since it keeps nearly every event"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A 6-hour watermark keeps 96.0 + 3.2 = 99.2% of events and is final within 8 hours. Finance needs 99.9%, which only a 24-hour wait gives: 96.0 + 3.2 + 0.7 = 99.9%. Two outputs with two deadlines need two cut-offs.",
+      "misconceptions": [
+        "A 24-hour watermark makes the dashboard final after 24 hours, three times too late.",
+        "A 1-hour watermark keeps only 96.0% of events; removing duplicates does not bring late ones back.",
+        "",
+        "99.2% is below finance's 99.9%, so finance's count would miss events."
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo6-parity-signature",
+      "type": "single",
+      "prompt": "A parity test replays 400 past requests through the training path and the serving path. It reports:\norders_7d: differs on 400 rows; serving minus training is +1 on 352 rows and +2 on 48 rows;\ndays_since_last: equal on all 400 rows;\nrequests with a cancelled order in their 7 days: 48.\nWhich explanation fits every line of the report?",
+      "options": [
+        "The online store is refreshed late, so serving reads values that are a day old",
+        "The training path drops each customer's first order, so it counts one order too few",
+        "Serving counts only cancelled orders twice, and rounding adds the other single order",
+        "Serving counts the order being scored, and it also counts cancelled orders"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Counting the scored order adds 1 on every row; cancelled orders add 1 more on the 48 rows that have one: 352 + 48 = 400. days_since_last agrees, so both paths find the same previous order.",
+      "misconceptions": [
+        "Stale values would differ by varying amounts, in both directions, not by exactly +1 everywhere.",
+        "Dropping a first order would change days_since_last too, which agrees on every row.",
+        "Counts are integers; rounding cannot add exactly one order to 352 rows.",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
+    },
+    {
+      "id": "de-lo6-fresh-fraud-feature",
+      "type": "single",
+      "prompt": "A delivery platform scores about 2 million orders a day for fraud. A batch at midnight writes each customer's features to an online store. The model was trained with features computed at each order's exact time, including orders_last_24h. Fraud bursts usually last less than three hours, and the risk lead requires that orders from the last hour count. In the pilot, precision fell from 0.62 offline to 0.41, and most missed cases were placed in the afternoon. The team's budget is SAR 40,000 a month. Updating orders_last_24h from the order event stream would cost SAR 25,000 a month. A managed feature store with nightly loading would cost SAR 55,000 a month. Which plan is best supported?",
+      "options": [
+        "Keep the nightly store and retrain the model on features as of the last nightly load",
+        "Update the feature from the order event stream, and keep training on event-time values",
+        "Buy the managed feature store, so features are defined once for training and serving",
+        "Lower the decision threshold in production, so more fraud is caught despite the gap"
       ],
       "key": {
         "indices": [
@@ -1452,32 +2048,33 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "The policy's examples of Restricted data include personally identifiable information such as names and phone numbers.",
+      "explanation": "At 14:00 the nightly value misses about 14 hours of orders, so bursts under three hours are invisible: that explains 0.62 against 0.41. Streaming updates show the last hour, match how the model was trained and cost SAR 25,000, within the 40,000 budget.",
       "misconceptions": [
-        "The business is not the person: the number identifies an individual.",
+        "Training on nightly cut-offs removes the skew but still cannot see the last hour, which the risk lead requires.",
         "",
-        "Top Secret is for damage to national interests; personal data alone does not reach it.",
-        "The policy applies to all data the entity holds, whatever its origin."
+        "SAR 55,000 is over budget, and nightly loading keeps the values stale.",
+        "A lower threshold trades precision for recall; it does not make the stale feature fresh."
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     },
     {
-      "id": "de-lo6-minimise",
-      "type": "single",
-      "prompt": "The margin mart needs customer city and type. The raw customer table also has contact name, mobile and e-mail. What does minimisation require?",
+      "id": "de-lo6-training-checks",
+      "type": "multi",
+      "prompt": "A reviewer checks a training set of 8,000 invoices before anyone trains on it. Which TWO checks find leakage or duplicate rows? (Choose TWO.)",
       "options": [
-        "Leaving the three contact fields out of the mart altogether",
-        "Encrypting the whole mart at rest",
-        "Masking the three contact fields in the mart",
-        "Restricting the mart to the finance team"
+        "Count rows whose feature sources have a timestamp at or after the invoice time",
+        "Compare the count of rows with the count of distinct invoice ids",
+        "Check that no feature column has any empty values",
+        "Check accuracy on a random 20% of rows held out from training"
       ],
       "key": {
         "indices": [
-          0
+          0,
+          1
         ]
       },
       "lo": [
@@ -1487,84 +2084,18 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "The PDPL limits personal data to the minimum necessary for the purpose; fields the margin does not need should not be there at all.",
+      "explanation": "A source read at or after the moment is leakage; 8,000 rows must equal 8,000 distinct invoices. Empty values and a random hold-out do not reveal either problem.",
       "misconceptions": [
         "",
-        "Encryption protects data at rest but keeps fields the purpose does not need.",
-        "Masking is for fields a role needs in some form; these are not needed.",
-        "Access rules limit who sees the data, not how much of it is collected."
+        "",
+        "An empty value can be honest, such as a first invoice with no history.",
+        "A random hold-out built from the same leaking rows shows the same inflated score."
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
-    },
-    {
-      "id": "de-lo6-access",
-      "type": "single",
-      "prompt": "The analyst's database has a masked customers view. Which test shows the analyst cannot reach the raw mobile numbers?",
-      "options": [
-        "Checking that the view's mobile column contains asterisks",
-        "Reviewing the SQL that defines the masked view",
-        "Attempting to read the raw customers table from the analyst's connection and expecting it to fail",
-        "Counting the rows of the masked view"
-      ],
-      "key": {
-        "indices": [
-          2
-        ]
-      },
-      "lo": [
-        "LO6"
-      ],
-      "weight": 1,
-      "scored": true,
-      "timer": 30,
-      "displayMode": "full",
-      "explanation": "A masked view proves nothing if the raw table is still readable; the access test must try the raw table and fail.",
-      "misconceptions": [
-        "The view can be masked while the raw table beside it is open.",
-        "Reading the code is a review, not a test of what the role can actually reach.",
-        "",
-        "Row counts say nothing about which columns are exposed."
-      ],
-      "liveContext": false,
-      "basis": "best",
-      "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
-    },
-    {
-      "id": "de-lo6-erasure",
-      "type": "tf",
-      "prompt": "After a customer is deleted from the source table, its data can still be read from type 2 history rows and from earlier table snapshots.",
-      "options": [
-        "True",
-        "False"
-      ],
-      "key": {
-        "indices": [
-          0
-        ]
-      },
-      "lo": [
-        "LO6"
-      ],
-      "weight": 1,
-      "scored": true,
-      "timer": 30,
-      "displayMode": "full",
-      "explanation": "History tables and snapshots keep old versions by design, so erasure must also close history and expire snapshots.",
-      "misconceptions": [
-        "",
-        "Deleting the current row leaves every earlier version in history and in each snapshot until they are expired."
-      ],
-      "liveContext": false,
-      "basis": "best",
-      "confidence": true,
-      "createdAt": 1797268562000,
-      "updatedAt": 1797268562000
+      "createdAt": 1797325197000,
+      "updatedAt": 1797325197000
     }
   ]
 }

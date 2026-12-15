@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.2.0"
+version: "2027.3.1"
 deck: "day2"
 day: 2
 language: "en"
@@ -11,9 +11,9 @@ source: "https://sdaiaacademy.github.io/ae-306/slides/day2.html"
 
 # Modern Data Engineering
 
-## Day 2: Ingest and clean
+## Day 2: Ingest and guard
 
-#### [day2#title] Ingest and clean
+#### [day2#title] Ingest and guard
 
 *SDAIA Academy · Modern Data Engineering*
 
@@ -21,14 +21,14 @@ Day 2
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-306
 
-#### [day2#agenda] Ingest and clean
+#### [day2#agenda] Ingest and guard
 
 *Today*
 
 - **Session 1 · Ingesting from APIs**: Pages, cursors, rate limits and loads that can run twice
 - **Session 2 · Declarative ingestion pipelines**: The same load as a declared resource: cursor, merge, schema evolution and load state
 - **Session 3 · Change data capture, merge and history**: Change events, ordering by log position, MERGE, and supplier history as a type 2 dimension
-- **Session 4 · Cleaning with dataframes**: Expressions, lazy plans and cleaning rules kept as data, with a log of what each rule changed
+- **Session 4 · Silent upstream changes**: A renamed column, a default fill or a changed meaning passes every schema test: profile each batch against accepted ones and write the meaning into the contract
 
 #### [day2#review-day-1] The re-sent batch, one day later
 
@@ -53,12 +53,12 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 #### [day2#supplier-api-shape] Twenty records a page, a cursor to the next, and a 429 every few calls
 
-*Qafila's supplier price API*
+*The wholesaler's supplier price API*
 
 ```json
 // file: GET /prices?updated_since=…
 {"data": [{"price_id": "PR-00009", "product_id": "P-1006",
-           "supplier_name": "مؤسسة حبوب الحجاز", "cost": "81.22",
+           "supplier_name": "مؤسسة مورد الحبوب S-02", "cost": "81.22",
            "currency": "SAR", "unit": "carton",
            "valid_from": "2026-07-01", "updated_at": "2026-06-24T20:17:00+03:00"}, …],
  "next_cursor": "WyIiLCAyMF0="}
@@ -217,7 +217,7 @@ The reference is computed from the source file: the latest version of each price
 
 *Checkpoint*
 
-**Question:** The supplier API starts sending `incoterm`. Qafila's raw layer and its margin mart both read the feed. What should happen in each?
+**Question:** The supplier API starts sending `incoterm`. The wholesaler's raw layer and its margin mart both read the feed. What should happen in each?
 
 - A. Raw adds the column; the mart waits until a model uses it
 - B. Raw drops it; the mart adds it
@@ -339,97 +339,150 @@ Apply the supplier change feed of updates and deletes, reconcile with the source
 - [ ] Type 2 history with valid ranges (9 min)
 - [ ] ✱ Stretch: As-of join: margin by supplier country at order time
 
-### Session 4: Cleaning with dataframes
+### Session 4: Silent upstream changes
 
-#### [day2#s4] Cleaning with dataframes
+#### [day2#s4] Silent upstream changes
 
 *Session 4*
 
-- Write cleaning steps as Polars expressions
-- Convert currencies and units to one cost per piece in SAR
-- Normalise Arabic names and log every rule with the rows it changed
+- Tell a loud schema break from a silent change of meaning
+- Profile a batch against bands built from accepted batches
+- Write contract clauses for meaning and hold a batch that breaks them
 
-#### [day2#polars-expressions] A Polars expression is a rule you can name, run and log
-
-*Cleaning with dataframes*
-
-```python
-# file: Lab 2.4 · step 2
-RULES = [
-  ("digits", "cost_text", pl.col("cost").str.strip_chars()
-      .str.replace_many(list("٠١٢٣٤٥٦٧٨٩٫"), list("0123456789."))
-      .str.replace(",", ".", literal=True)),
-  ("to_sar", "cost_sar", pl.col("cost_text").cast(pl.Float64)
-      * pl.col("currency").replace_strict(RATES, return_dtype=pl.Float64)),
-]
-```
-
-#### [day2#raw-prices-profile] 102 prices, three currencies, two units, 56 spellings of 18 suppliers
+#### [day2#batch-passed-margin-jumped] The November batch passed every test, and the week's margin more than doubled
 
 *Lab 2.4 · step 1*
 
-| Cost as sent | Means |
+| First week of November | Revenue (SAR) | Margin |
+| --- | --- | --- |
+| As loaded | 6,092,150 | 49.6% |
+| As the producer corrected it | 5,237,566 | 22.4% |
+
+- The order app shipped a new release on 1 November. Nobody told the data team.
+- Not null, accepted values, unique key, every product exists, positive amounts: all pass.
+
+#### [day2#loud-and-silent-changes] A loud change breaks the load; a silent change breaks the meaning
+
+*Two kinds of upstream change*
+
+|  | Loud | Silent |
+| --- | --- | --- |
+| Example | a required column disappears; a type no longer parses | a renamed column arrives empty; a default fills a blank; a unit or tax changes |
+| What fails | the load, or a schema test | nothing: every value is present and valid |
+| Who notices | the pipeline, at night | a reader of the report, weeks later |
+| What catches it | the schema in the contract (Day 3) | the profile of each batch against accepted ones |
+
+#### [day2#rename-arrives-empty] A renamed column arrives as an empty one, and staging turns empty into zero
+
+*Silent change 1*
+
+```sql
+-- file: the loader and staging, as they ran
+-- loader: declared columns by name; missing ones become NULL, extra ones are dropped
+CAST(NULL AS INTEGER) AS discount_pct      -- the file now says discount_percent
+-- staging, written months ago for a different reason:
+qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue
+```
+
+- The share of lines with no discount value went from 0% to 100% in one batch.
+- Every discount disappeared from revenue: 68,961 riyals in one week.
+
+#### [day2#default-fill] A default fill turns "not entered" into a plausible value
+
+*Silent change 2*
+
+- The old app refused a line without a unit. The new one saves a blank unit as its default, `piece`.
+- One carton line in four is now booked as pieces, at the carton's price.
+- Cost is counted per piece, so cost fell and the margin rose by about a million riyals.
+
+| Week | Share of lines in pieces |
 | --- | --- |
-| `81.22` | 81.22 |
-| `٣٫٣٣` | 3.33, Arabic-Indic digits |
-| `36,09` | 36.09, decimal comma |
+| 4 to 25 October (four weeks) | 14.1% to 16.1% |
+| 1 to 7 November | **37.2%** |
 
-- 21 costs are not plain decimals.
-- USD at 3.75 and AED at 1.0211 riyals: the course's fixed rates.
-- Most prices are per carton; cost per piece needs the product's units per carton.
+#### [day2#changed-meaning-vat] Same column, new meaning: prices now include value added tax
 
-#### [day2#arabic-normalisation] Five rules turn 56 spellings into 18 supplier ids
+*Silent change 3*
+
+**1.00 → 1.15** median of price sent ÷ list price
+
+- `unit_price_sar` is still a positive number in riyals.
+- From 1 November it includes 15% VAT, which the wholesaler collects for the state and does not keep.
+- Revenue rose by 785,623 riyals that were never the wholesaler's.
+
+#### [day2#batch-profile] Profile each batch with a few numbers that move when the meaning moves
+
+*Lab 2.4 · step 2*
+
+| Metric | Four accepted weeks | November | Catches |
+| --- | --- | --- | --- |
+| Lines with no discount | 0.000 | 1.000 | the rename |
+| Share of lines in pieces | 0.141 to 0.161 | 0.372 | the default fill |
+| Median price ÷ list price | 1.00 | 1.15 | the tax |
+| 95th percentile, piece lines | 1.0 | 27.6 | the default fill |
+
+Plus one check on the file itself: a column the contract does not declare, `discount_percent`.
+
+#### [day2#bands-from-history] Set each band from accepted batches and a written margin, not from a guess
+
+*Lab 2.4 · step 3*
+
+| Metric | Band |
+| --- | --- |
+| Lines with no discount | up to 0.02 |
+| Share of lines in pieces | 0.091 to 0.211 |
+| Median price ÷ list price | 0.97 to 1.03 |
+
+- Band = lowest to highest of the accepted weeks, widened by a margin you write down.
+- Too narrow, and a normal week alerts. Too wide, and a real change passes.
+- The producer's corrected file falls inside every band.
+
+#### [day2#meaning-in-the-contract] Write the meaning into the contract, so the producer can see it too
 
 *Lab 2.4 · step 4*
 
-| Rule | Example |
+| Clause | Meaning, in the producer's words |
 | --- | --- |
-| Trim spaces | " أرز كيرلا " to "أرز كيرلا" |
-| Drop a company prefix | "شركة", "مؤسسة" |
-| Remove tatweel | "كيرلـا" to "كيرلا" |
-| One alef | أ إ آ to ا |
-| One final taa | ة to ه |
+| `no_undeclared_column` | A new or renamed column is announced before it is sent. |
+| `discount_present` | discount_pct is sent on every line, 0 for no discount; empty is not 0. |
+| `unit_as_entered` | A blank unit is rejected, never filled with a default. |
+| `prices_before_vat` | unit_price_sar is the price before tax, as on the price list. |
 
-Normalise both sides the same way, then join. Every record must map, and to its product's supplier.
+#### [day2#hold-and-ask] Hold the batch, tell the producer which clause failed, keep last week's mart
 
-#### [day2#rule-log-reconcile] The rule log says what changed; the reconciliation says it was right
+*What the pipeline does*
 
-*Lab 2.4 · step 5*
+1. **Land** the file in raw, unchanged
+2. **Profile** compare with the bands
+3. **Hold** quarantine with the failed clauses
+4. **Release** the corrected file passes; load it
 
-| Rule | Rows changed |
-| --- | --- |
-| digits | 21 |
-| to_sar | 102 |
-| per_piece | 102 |
-| supplier_id | 102 mapped |
+Four clauses failed on 7 November. The corrected file passed all four and loaded the next morning.
 
-- **Against the ERP price list.** All 102 prices match procurement's cost per piece; one differs by one halala of rounding.
-
-#### [day2#checkpoint-4] Where rounding goes
+#### [day2#checkpoint-silent-change] Which check would have caught it?
 
 *Checkpoint*
 
-**Question:** A price is 61.99 USD per carton of 6. Your colleague converts to riyals, rounds to two decimals, then divides by 6 and rounds again. The ERP shows a different halala. What do you change?
+**Question:** A courier feed starts sending parcel weight in grams instead of kilograms. Every value is a positive number, no column changed its name, and the row count is normal. Which check catches the change on the first batch?
 
-- A. Divide by 6 before converting the currency
-- B. Round once, after both steps
-- C. Round the ERP's value the same way
-- D. Store the cost as a 64-bit float
+- A. A not-null test on the weight
+- B. A range test that the weight is positive
+- C. A schema test on names and types
+- D. The median weight against the accepted batches' band
 
-#### [day2#lab-2-4] Currencies, units and Arabic names
+#### [day2#lab-2-4] The batch that passed every test
 
 Lab 2.4 · 25 min
 
-Clean the supplier prices with Polars: currencies, units, Arabic supplier names and Arabic-Indic digits, logging every rule applied, then reconcile with the ERP price list.
+Run the schema tests on the first November week of order lines, profile it against four accepted weeks, find three silent changes and write the contract clauses that hold it.
 
-[D2_4_cleaning.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_cleaning.ipynb)
+[D2_4_silent_changes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_silent_changes.ipynb)
 
-- [ ] Profile the raw prices (4 min)
-- [ ] Digits and currencies (6 min)
-- [ ] Units: cartons to pieces (5 min)
-- [ ] Arabic supplier names to one id (6 min)
-- [ ] The rule log and the reconciliation (4 min)
-- [ ] ✱ Stretch: The same rules as a lazy plan: read the optimised plan
+- [ ] The batch passes the schema tests (4 min)
+- [ ] Profile the last four accepted weeks and the new batch (7 min)
+- [ ] Bands from history, and the three changes (6 min)
+- [ ] Contract clauses and the quarantine (8 min)
+- [ ] ✱ Stretch: What each change did to the margin
 
 #### [day2#day-2-recap] Three things to keep from today
 
@@ -437,9 +490,9 @@ Clean the supplier prices with Polars: currencies, units, Arabic supplier names 
 
 - **Loads that can run twice.** A key on the version and a cursor stored with the data, in one transaction.
 - **The log decides the order.** Deduplicate and order change events by log position; keep history as versions with ranges.
-- **Rules you can count.** Each cleaning rule named, logged and reconciled with a reference.
+- **Valid is not the same as right.** Profile each batch against accepted ones; hold what changed its meaning and ask the producer.
 
-#### [day2#tomorrow-model-test] Tomorrow the cleaned data becomes finance's star schema, tested and scheduled
+#### [day2#tomorrow-model-test] Tomorrow the loaded data becomes finance's star schema, tested and scheduled
 
 *Day 3 · Model and test*
 

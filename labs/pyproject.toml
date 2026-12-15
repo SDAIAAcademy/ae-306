@@ -1,7 +1,7 @@
 [project]
 name = "modern-data-engineering-labs"
 version = "2027.1.0"
-description = "Lab notebooks for the SDAIA Academy course AE-306 Modern Data Engineering (case: Qafila Trading)"
+description = "Lab notebooks for the SDAIA Academy course AE-306 Modern Data Engineering (case: a food and household goods wholesaler)"
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "duckdb>=1.4",

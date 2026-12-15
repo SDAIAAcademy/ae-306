@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.2.0"
+version: "2027.3.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -10,22 +10,22 @@ source: "https://sdaiaacademy.github.io/ae-306/"
 
 # Modern Data Engineering
 
-Build one batch pipeline from raw extracts to a tested, governed open table that two engines read
+Build one tested batch pipeline from raw extracts to an open table, and the point-in-time features a model trains and serves on
 
-Participants build one batch pipeline end to end for Qafila, the fictional trading company of the Academy's data engineering course, whose margin report nobody trusts. They query raw extracts with analytical SQL, ingest an API and a database change feed incrementally, clean with dataframes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. Day four adds distributed processing, streaming and governance.
+Participants build one batch pipeline end to end for a private importer and wholesaler of food and household goods (the case organisation, fictional), whose margin report nobody trusts. They query raw extracts with analytical SQL, lay files out for the queries that run, ingest an API and a database change feed incrementally, guard the feeds against loud and silent upstream changes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. The same data feeds a model: participants build its training set with point-in-time joins and a feature pipeline that gives training and serving the same values. Day four adds distributed processing and streaming.
 
-- **Audience:** Practitioners: engineers and analysts who already write SQL and work with Python dataframes, and who now need a batch pipeline that is incremental, tested, held by a contract and governed.
-- **Prerequisites:** FN-102 Command Line, Git and Reproducible Projects; FN-104 SQL and Data Wrangling; Writes SQL joins, grouping and simple window functions; Filters and joins tables with a Python dataframe library; Commits with Git from a shell; Setup: a laptop CPU with uv, or Google Colab. No model, no key, no Docker, no cloud account. Run 00_setup_check before Day 1; see labs/README.md.
-- **Case study:** Qafila Trading: Qafila Trading is a fictional importer and wholesaler of food and household goods in Jeddah, Riyadh and Dammam, selling to 240 shops, restaurants and hotels and buying from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report. Participants rebuild it as one pipeline: order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream, all synthetic, generated with a fixed seed and planted with the problems the labs find.
+- **Audience:** Practitioners: engineers and analysts who already write SQL and work with Python dataframes, and who now need a batch pipeline that is incremental, tested, held by a contract and able to feed both reports and models.
+- **Prerequisites:** FN-102 Command Line, Git and Reproducible Projects; FN-104 SQL and Data Wrangling; AE-201 Machine Learning Foundations and Model Evaluation; Writes SQL joins, grouping and simple window functions; Filters and joins tables with a Python dataframe library; Commits with Git from a shell; Setup: a laptop CPU with uv, or Google Colab. No model, no key, no Docker, no cloud account. Run 00_setup_check before Day 1; see labs/README.md.
+- **Case study:** A food and household goods wholesaler: A fictional private importer and wholesaler of food and household goods (the case organisation) in three cities, City C1 to City C3, selling to 240 shops, restaurants and hotels and buying from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report. Participants rebuild it as one pipeline: order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream, all synthetic, generated with a fixed seed and planted with the problems the labs find.
 
 ## Outcomes
 
-- LO1 (Applied): Analyse raw transactional extracts with analytical SQL, including window functions and incremental predicates, given three months of synthetic orders, shipments and prices in columnar files
+- LO1 (Applied): Analyse raw transactional extracts with analytical SQL, including joins to the value valid on a date and incremental predicates, given three months of synthetic orders, shipments and prices in columnar files
 - LO2 (Applied): Implement incremental ingestion from an API and a change feed, keeping supplier history as a slowly changing dimension, given a paginated API and a feed with updates and deletes
 - LO3 (Performance): Design a dimensional model at a stated grain and build it as tested, version-controlled transformations, given the finance team's five margin questions
-- LO4 (Performance): Build an orchestrated pipeline with a data contract, quality gates, retries and backfills that fails safely when an upstream feed breaks, given a supplier feed that changes its schema without notice
-- LO5 (Applied): Configure an open table format with partitioning, schema evolution and time travel, and read it from a second engine, given the margin mart and one schema change
-- LO6 (Applied): Classify every field under the national classification levels and apply minimisation, masking and access rules, given the customer and supplier tables
+- LO4 (Performance): Build an orchestrated pipeline with a data contract, profile checks, quality gates, retries and backfills that fails safely when an upstream feed breaks or changes its meaning, given a supplier feed that changes its schema without notice and an order feed that changes silently
+- LO5 (Applied): Design file layouts and an open table format for the queries that run, with partitioning, schema evolution and time travel, and read the table from a second engine, given a week of the query log, the margin mart and one schema change
+- LO6 (Applied): Build point-in-time training sets and a feature pipeline whose training and serving values come from one definition, given the customer reorder model and the sales app's own feature code
 
 ## Day 1: Store and query
 
@@ -41,10 +41,10 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Today*
 
-- **Session 1 · Platform shapes**: Transactional and analytical systems, ELT, and the layers of a lakehouse, placed on Qafila's workloads
+- **Session 1 · Platform shapes**: Transactional and analytical systems, ELT, and the layers of a lakehouse, placed on the wholesaler's workloads
 - **Session 2 · Analytical SQL on a single node**: Query extracts in place with an in-process engine and reproduce a number before trusting it
-- **Session 3 · Window functions**: Running totals, changes from the previous row and first and last per group, without collapsing rows
-- **Session 4 · Columnar files and partitioning**: Parquet, row-group statistics and partitions, measured in time and bytes
+- **Session 3 · Point-in-time joins**: Training rows as of each order: closed label windows, as-of joins and history from the past only
+- **Session 4 · Partition design for the queries that run**: Read the query log, then partition and sort for the filters most runs use, and measure what each query reads
 
 ### Session 1: Platform shapes
 
@@ -56,18 +56,18 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Measure a point lookup and an aggregate on a row store and a column store
 - Place a workload in a layer and justify it in one sentence
 
-#### [day1#qafila-margin-problem] Qafila's margin report is wrong, and nobody can say by how much
+#### [day1#margin-problem] A wholesaler's margin report is wrong, and nobody can say by how much
 
 *The case for the week*
 
-- **Qafila Trading**: a fictional importer and wholesaler in Jeddah, Riyadh and Dammam
+- **The case organisation**: a fictional private importer and wholesaler of food and household goods in three cities, City C1 to City C3
 - 240 business customers, 18 suppliers in five countries, three currencies
 - An order database, nightly extracts, a supplier price API, a change feed, shipment events
 - All synthetic, written with a fixed seed: every number in this course can be reproduced
 
 - **The finance controller.** Signs the monthly margin. Does not trust it.
 - **The procurement data owner.** Owns the supplier price feed.
-- **The margin analyst.** Reads the mart; must not read customer contacts.
+- **The sales lead.** Wants a model that flags customers about to stop ordering.
 
 #### [day1#two-access-patterns] The sales app and finance ask the same database opposite questions
 
@@ -131,7 +131,7 @@ Some teams call them bronze, silver and gold. The names matter less than the rul
 
 *Checkpoint*
 
-**Question:** Finance points a dashboard at Qafila's order database and refreshes the monthly margin every five minutes. What breaks first?
+**Question:** Finance points a dashboard at the wholesaler's order database and refreshes the monthly margin every five minutes. What breaks first?
 
 - A. Nothing: the dashboard only reads
 - B. The sales app slows down while the scans run
@@ -142,7 +142,7 @@ Some teams call them bronze, silver and gold. The names matter less than the rul
 
 Lab 1.1 · 25 min
 
-Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten Qafila workloads in transactional, warehouse or lakehouse layers and justify each.
+Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten of the wholesaler's workloads in transactional, warehouse or lakehouse layers and justify each.
 
 [D1_1_platform_shapes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_1_platform_shapes.ipynb)
 
@@ -261,136 +261,206 @@ Query the raw extracts in place and reproduce finance's monthly margin without A
 - [ ] Find the two defects and write the note (6 min)
 - [ ] ✱ Stretch: An incremental predicate: recompute only the month that changed
 
-### Session 3: Window functions
+### Session 3: Point-in-time joins
 
-#### [day1#s3] Window functions
+#### [day1#s3] Point-in-time joins
 
 *Session 3*
 
-- Write a running total with a window frame
-- Detect changes with LAG over an ordered partition
-- Keep one row per group with ROW_NUMBER and QUALIFY
+- Build a label from a window that has closed
+- Join a changing value as of each row's moment with an as-of join
+- Test that no feature reads data from at or after the moment
 
-#### [day1#over-keeps-rows] GROUP BY collapses rows; a window keeps them and adds a value
+#### [day1#training-row-moment] A training row is a customer at a moment
 
-*GROUP BY and OVER*
+*The same data feeds a model*
 
-```sql
--- file: one row per day
-SELECT order_date, sum(revenue)
-FROM mart.fct_order_line
-GROUP BY order_date
-```
+1. **Before t** the features: only what was known
+2. **t** the order is placed; the model scores it
+3. **After t** the label: did the customer order again within 7 days?
 
-```sql
--- file: every line, with its day
-SELECT order_id, revenue,
-  sum(revenue) OVER (
-    PARTITION BY order_date)
-FROM mart.fct_order_line
-```
+- Sales wants a weekly list of customers who are about to go quiet.
+- Each confirmed order is one training row. Its moment `t` is when it was created.
+- A value from after `t` in a feature is the answer, copied into the question.
 
-One September week: 7 rows on the left, 1,228 on the right, each with its day's total beside it.
+#### [day1#label-window-closed] A label needs a window that has closed
 
-#### [day1#partition-order-frame] Partition says where it restarts, order says what "so far" means
+*Lab 1.3 · step 1*
 
-*Three parts of OVER*
+- **4,682** orders with a closed 7-day window
+- **19.2%** of them: no reorder within 7 days
+- **368** orders after 24 October: left out
 
-```sql
--- file: Lab 1.3 · step 2
-sum(margin) OVER (
-  PARTITION BY month              -- restart each month
-  ORDER BY order_date             -- "so far" in date order
-  ROWS BETWEEN UNBOUNDED PRECEDING
-           AND CURRENT ROW)        -- the frame
-```
+The data ends on 31 October. An order placed on 28 October has had three days to be followed by another. Labelled now, it would count as "no reorder" by mistake.
 
-The last day of each month equals finance's monthly margin: 5,413,128 riyals for August.
+#### [day1#todays-table-leaks] Today's customer table already knows how the story ended
 
-#### [day1#lag-price-changes] LAG compares each price with the one before it
+*Lab 1.3 · step 2*
 
-*The previous row*
+| Status in the CRM today | Training orders | No reorder in 7 days |
+| --- | --- | --- |
+| active | 4,540 | 18.2% |
+| dormant | 129 | 51.9% |
+
+- **When was "dormant" written?** On 28 October, by a credit review of customers with no order for 21 days. It was decided from the very orders the label counts.
+
+The model looks strong offline and learns nothing it can use when it scores a new order.
+
+#### [day1#as-of-join] An as-of join takes the latest value at or before each row's moment
+
+*The value at the time*
 
 ```sql
 -- file: Lab 1.3 · step 3
-lag(cost_piece_sar) OVER (
-  PARTITION BY product_id ORDER BY valid_from) AS previous_cost
+SELECT l.*, h.credit_limit_sar
+FROM labels l
+ASOF LEFT JOIN credit_hist h
+  ON l.customer_id = h.customer_id   -- the same customer
+ AND l.t >= h.valid_ts              -- the latest limit not after t
 ```
 
-| Product | From | Previous | New | Change |
-| --- | --- | --- | --- | --- |
-| P-1004 | 13 Sep | 2.73 | 3.06 | +12.1% |
-| P-1019 | 15 Aug | 14.51 | 16.24 | +11.9% |
-| P-1016 | 22 Aug | 28.08 | 31.27 | +11.4% |
+- Each label row gets at most one history row: no fan-out, by construction.
+- LEFT keeps a row with no history and gives it NULL.
+- Session 2's price join, for a history with start dates only.
 
-#### [day1#qualify-one-per-group] ROW_NUMBER and QUALIFY keep the first or last row of each group
+#### [day1#as-of-measured] 330 training rows had a different credit limit at the time
 
-*One row per group*
+*Lab 1.3 · step 3*
+
+- **330** rows where the limit then differs from the limit today
+- **13** rows with no history: the erased customer, kept with NULL
+
+Rows before and after the join: 4,682 and 4,682.
+
+#### [day1#past-only-history] History features read the past only: strictly before the moment
+
+*Lab 1.3 · step 4*
 
 ```sql
--- file: deduplicate or pick the latest
-SELECT * FROM stg.orders
-QUALIFY row_number() OVER (
-  PARTITION BY customer_id ORDER BY created_at DESC) = 1
+-- file: three features per training row
+LEFT JOIN past p
+  ON p.customer_id = w.customer_id
+ AND p.created_at < w.t                       -- before t, never at t
+...
+count(p.created_at) FILTER (WHERE p.created_at >= w.t - INTERVAL 30 DAY) AS orders_30d,
+round(epoch(w.t - max(p.created_at)) / 86400, 2)                     AS days_since_prev
 ```
 
-- The same pattern deduplicates the re-sent lines of Lab 1.2 and picks the latest change event on Day 2.
-- Windows run after WHERE, so WHERE cannot filter them; QUALIFY can.
+You wrote windows over rows in FN-104. Here the window is over time before each row: the last 30 days, and the latest earlier order.
 
-#### [day1#incremental-predicates] Recompute only the month that changed
+#### [day1#boundary-off-by-one] One character changes 4,646 of 4,682 rows: < against <=
 
-*Incremental predicates*
+*The boundary*
 
-- **17,665** lines read by a full recompute
-- **6,075** lines read for October alone
+| Join condition | The previous order of the order at t | days_since_prev |
+| --- | --- | --- |
+| `p.created_at < w.t` | the last order before it | the real gap: 3.7 days on average, NULL for a first order |
+| `p.created_at <= w.t` | the order itself | 0, on every row that changes |
 
-A predicate on the partition you know changed (`order_date >= DATE '2026-10-01'`) turns a rebuild into an update. The result must equal the full recompute: test that.
+> **A model learns the boundary.** Trained on zeros, it meets real gaps at scoring time and every customer looks unusual.
 
-#### [day1#checkpoint-3] A running total that never resets
+#### [day1#known-at-time] A fact can be used once it has arrived, not when it happened
+
+*Event time and arrival time*
+
+- The extracts land once a night, at 03:00.
+- At 14:00 the warehouse holds nothing from today: today's earlier orders are invisible to a model that reads it.
+- Training on what happened, when serving sees what arrived, is a quieter leak.
+
+**1,221** training rows whose orders_30d changes when only last night's load is visible
+
+#### [day1#training-set-tests] Two tests on every training set: one row per label, nothing from the future
+
+*Tests on a training set*
+
+| Test | Query | Lab 1.3 |
+| --- | --- | --- |
+| One row per labelled order | `count(*) = count(DISTINCT order_id) = rows of labels` | 4,682 = 4,682 |
+| No source at or after t | `count(*) WHERE newest_source >= t` is 0 | 0 |
+| Each as-of value is the latest before t | compare with `arg_max(value, valid_ts)` over rows before t | 0 differ |
+
+Keep each row's newest source timestamp until the file is written.
+
+#### [day1#checkpoint-future-feature] Which feature reads the future?
 
 *Checkpoint*
 
-**Question:** Your margin-to-date keeps growing across August, September and October instead of restarting on the first of each month. What is missing?
+**Question:** A training set predicts whether an order is paid late. Its features come from the orders before each order, the customer's segment from today's customer table, and the price valid on the order date. Offline accuracy is far above the pilot's. Where do you look first?
 
-- A. PARTITION BY month in the window
-- B. ORDER BY month instead of order_date
-- C. A GROUP BY month around the query
-- D. ROWS BETWEEN 30 PRECEDING AND CURRENT ROW
+- A. The price valid on the order date
+- B. The orders before each order
+- C. The segment from today's customer table
+- D. The size of the training sample
 
-#### [day1#lab-1-3] Running margin, price changes, first and last orders
+#### [day1#lab-1-3] A training set as of each order
 
 Lab 1.3 · 25 min
 
-Compute the running margin by month, each supplier price change with its size, and every customer's first and last order.
+Label each confirmed order by whether the customer orders again within seven days, see what a join to today's customer table leaks, and build the credit limit and order-history features as of each order.
 
-[D1_3_windows.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_windows.ipynb)
+[D1_3_point_in_time.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_3_point_in_time.ipynb)
 
-- [ ] GROUP BY against OVER on one week (4 min)
-- [ ] Running margin that restarts each month (6 min)
-- [ ] Supplier price changes with LAG (7 min)
-- [ ] First and last order per customer (8 min)
-- [ ] ✱ Stretch: ROW_NUMBER, RANK and DENSE_RANK on a tie
+- [ ] The label and its closed window (5 min)
+- [ ] The join to today's table, and what it predicts (5 min)
+- [ ] The credit limit as of each order, with an as-of join (7 min)
+- [ ] Order history from the past only (8 min)
+- [ ] ✱ Stretch: Features as of the last nightly load
 
-### Session 4: Columnar files and partitioning
+### Session 4: Partition design for the queries that run
 
-#### [day1#s4] Columnar files and partitioning
+#### [day1#s4] Partition design for the queries that run
 
 *Session 4*
 
-- Convert row files to Parquet and compare size and scan time
-- Read row-group statistics and see which groups a filter skips
-- Partition by month and measure what a one-month query reads
+- Choose a partition column from a query log by its share of runs and its number of values
+- Sort rows inside files so that row-group statistics can skip
+- Measure the files and bytes each layout makes a query read
 
-#### [day1#parquet-vs-csv] The same lines as Parquet are seven times smaller and scan 25 times faster
+#### [day1#layout-after-format] You chose Parquet in FN-104; today you choose how its rows are laid out
 
-*Lab 1.4 · full run, 745,200 lines*
+*From FN-104*
+
+- **Format (FN-104).** Typed, compressed columns. A scan reads only the columns it names.
+- **Order inside a file.** Which rows sit together, so a reader can skip the rest.
+- **Folders and files.** Which files a query opens at all, and how many of them.
+
+The format makes a scan cheaper. The layout decides how much is scanned. Both are chosen for the queries that run.
+
+#### [day1#query-log-first] Start from the query log, not from the table
+
+*Lab 1.4 · step 1*
+
+| Query | Who | Filters on | Runs a week |
+| --- | --- | --- | --- |
+| Q1, Q2: margin by category or city, one month | finance | month | 65 |
+| Q3: one customer's lines, last 90 days | sales | customer_id, order_date | 60 |
+| Q4: one product's quantities, one month | procurement | month, product_id | 30 |
+| Q5: revenue of the last seven days | dashboard | order_date | 70 |
+| Q6: every line of the quarter | audit | nothing | 1 |
+
+#### [day1#filter-shares] Nearly every run filters on the order date, at one grain or another
+
+*Lab 1.4 · step 1*
 
 | Item | Value |
 | --- | --- |
-| CSV size | 71.1 MB |
-| Parquet size | 9.6 MB |
-| CSV scan | 545 ms |
-| Parquet scan | 21 ms |
+| order_date | 57.5% |
+| month | 42.0% |
+| customer_id | 26.5% |
+| product_id | 13.3% |
+
+Share of the week's 226 runs that filter on each column. Month and date together: 225 of 226 runs.
+
+#### [day1#partition-key-rules] Partition on a column most runs filter on and that has few values
+
+*Choosing the partition column*
+
+- **Filtered often.** Month: 99% of runs through the date.
+- **Few values.** 3 months, against 92 days and 240 customers.
+- **Never updated.** An order's month does not change, so rows never move folder.
+- **Big files.** Each partition large enough that its footer is a small part of the read.
+
+Customer fails two tests: one run in four filters on it, and it has 240 values.
 
 #### [day1#row-group-statistics] Each row group keeps the minimum and maximum of every column
 
@@ -404,6 +474,16 @@ Compute the running margin by month, each supplier price change with its size, a
 | --- | --- |
 | shuffled | 7 of 7 |
 | sorted by date | 2 of 15 |
+
+#### [day1#sort-inside-partitions] Sort inside each partition by the next most common filter
+
+*The second filter*
+
+- Inside the month folder, write the rows ordered by `customer_id`, then `order_date`.
+- Sales' query for one customer then finds that customer in one or two row groups of each month.
+- The partition serves 99% of runs when a date filter also names the month; the sort order serves the next 27% at no extra file.
+
+- **In a table format.** The same idea is a sort order or clustering key that the table records, so every writer and every compaction keeps it.
 
 #### [day1#hive-partitions] A folder per month lets the reader skip whole files
 
@@ -439,41 +519,41 @@ Every file has a footer to open and a request to make. Partition on a column tha
 - C. Three folders are too few to prune
 - D. The filter is on order_date, not on the partition column month
 
-#### [day1#lab-1-4] Partitioned columnar files, measured
+#### [day1#lab-1-4] A layout chosen from the query log
 
 Lab 1.4 · 25 min
 
-Convert the order-line extracts to Parquet partitioned by month, and measure query time and bytes read against the CSV.
+Read a week of queries against the order lines, then lay them out sorted and partitioned by month, and measure the row groups, files and bytes each query reads, including the cost of too many small files.
 
 [D1_4_columnar.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D1_4_columnar.ipynb)
 
-- [ ] CSV against Parquet: size and scan time (6 min)
+- [ ] Read the query log (5 min)
 - [ ] Row groups and their statistics (6 min)
 - [ ] Partition by month and query one month (8 min)
-- [ ] Too many small files, measured (5 min)
+- [ ] Too many small files, measured (6 min)
 - [ ] ✱ Stretch: Prove the pruning in the query plan
 
 #### [day1#day-1-recap] Three things to keep from today
 
 *Day 1*
 
-- **Match the store to the question.** Rows for lookups by key, columns for scans. Analytics runs on a copy.
-- **Reproduce before you trust.** Count against keys, join on the valid price, and match a reference to the riyal.
-- **Lay files out for the reads.** Parquet, sorted, partitioned by what queries filter on, not too small.
+- **Reproduce before you trust.** Analytics runs on a copy. Count against keys, join on the valid price, match a reference to the riyal.
+- **Train on what was known.** Labels from closed windows; features as of each moment, from the past only.
+- **Lay files out for the reads.** Partition by what most runs filter on, sort by the next filter, avoid small files.
 
 #### [day1#tomorrow-ingest] Tomorrow the data stops arriving as tidy extracts
 
-*Day 2 · Ingest and clean*
+*Day 2 · Ingest and guard*
 
 - A paginated supplier price API that throttles you and re-sends corrections
 - A change feed with duplicates, events out of order and a deleted supplier
-- Prices in three currencies, per carton or per piece, with Arabic names spelt four ways
+- A new release of the order app that changes what the data means without changing its shape
 
-Before tomorrow: make sure `uv run python -c "import dlt, polars"` works, or open Lab 2.1 in Colab once.
+Before tomorrow: make sure `uv run python -c "import dlt"` works, or open Lab 2.1 in Colab once.
 
-## Day 2: Ingest and clean
+## Day 2: Ingest and guard
 
-#### [day2#title] Ingest and clean
+#### [day2#title] Ingest and guard
 
 *SDAIA Academy · Modern Data Engineering*
 
@@ -481,14 +561,14 @@ Day 2
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-306
 
-#### [day2#agenda] Ingest and clean
+#### [day2#agenda] Ingest and guard
 
 *Today*
 
 - **Session 1 · Ingesting from APIs**: Pages, cursors, rate limits and loads that can run twice
 - **Session 2 · Declarative ingestion pipelines**: The same load as a declared resource: cursor, merge, schema evolution and load state
 - **Session 3 · Change data capture, merge and history**: Change events, ordering by log position, MERGE, and supplier history as a type 2 dimension
-- **Session 4 · Cleaning with dataframes**: Expressions, lazy plans and cleaning rules kept as data, with a log of what each rule changed
+- **Session 4 · Silent upstream changes**: A renamed column, a default fill or a changed meaning passes every schema test: profile each batch against accepted ones and write the meaning into the contract
 
 #### [day2#review-day-1] The re-sent batch, one day later
 
@@ -513,12 +593,12 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 #### [day2#supplier-api-shape] Twenty records a page, a cursor to the next, and a 429 every few calls
 
-*Qafila's supplier price API*
+*The wholesaler's supplier price API*
 
 ```json
 // file: GET /prices?updated_since=…
 {"data": [{"price_id": "PR-00009", "product_id": "P-1006",
-           "supplier_name": "مؤسسة حبوب الحجاز", "cost": "81.22",
+           "supplier_name": "مؤسسة مورد الحبوب S-02", "cost": "81.22",
            "currency": "SAR", "unit": "carton",
            "valid_from": "2026-07-01", "updated_at": "2026-06-24T20:17:00+03:00"}, …],
  "next_cursor": "WyIiLCAyMF0="}
@@ -677,7 +757,7 @@ The reference is computed from the source file: the latest version of each price
 
 *Checkpoint*
 
-**Question:** The supplier API starts sending `incoterm`. Qafila's raw layer and its margin mart both read the feed. What should happen in each?
+**Question:** The supplier API starts sending `incoterm`. The wholesaler's raw layer and its margin mart both read the feed. What should happen in each?
 
 - A. Raw adds the column; the mart waits until a model uses it
 - B. Raw drops it; the mart adds it
@@ -799,97 +879,150 @@ Apply the supplier change feed of updates and deletes, reconcile with the source
 - [ ] Type 2 history with valid ranges (9 min)
 - [ ] ✱ Stretch: As-of join: margin by supplier country at order time
 
-### Session 4: Cleaning with dataframes
+### Session 4: Silent upstream changes
 
-#### [day2#s4] Cleaning with dataframes
+#### [day2#s4] Silent upstream changes
 
 *Session 4*
 
-- Write cleaning steps as Polars expressions
-- Convert currencies and units to one cost per piece in SAR
-- Normalise Arabic names and log every rule with the rows it changed
+- Tell a loud schema break from a silent change of meaning
+- Profile a batch against bands built from accepted batches
+- Write contract clauses for meaning and hold a batch that breaks them
 
-#### [day2#polars-expressions] A Polars expression is a rule you can name, run and log
-
-*Cleaning with dataframes*
-
-```python
-# file: Lab 2.4 · step 2
-RULES = [
-  ("digits", "cost_text", pl.col("cost").str.strip_chars()
-      .str.replace_many(list("٠١٢٣٤٥٦٧٨٩٫"), list("0123456789."))
-      .str.replace(",", ".", literal=True)),
-  ("to_sar", "cost_sar", pl.col("cost_text").cast(pl.Float64)
-      * pl.col("currency").replace_strict(RATES, return_dtype=pl.Float64)),
-]
-```
-
-#### [day2#raw-prices-profile] 102 prices, three currencies, two units, 56 spellings of 18 suppliers
+#### [day2#batch-passed-margin-jumped] The November batch passed every test, and the week's margin more than doubled
 
 *Lab 2.4 · step 1*
 
-| Cost as sent | Means |
+| First week of November | Revenue (SAR) | Margin |
+| --- | --- | --- |
+| As loaded | 6,092,150 | 49.6% |
+| As the producer corrected it | 5,237,566 | 22.4% |
+
+- The order app shipped a new release on 1 November. Nobody told the data team.
+- Not null, accepted values, unique key, every product exists, positive amounts: all pass.
+
+#### [day2#loud-and-silent-changes] A loud change breaks the load; a silent change breaks the meaning
+
+*Two kinds of upstream change*
+
+|  | Loud | Silent |
+| --- | --- | --- |
+| Example | a required column disappears; a type no longer parses | a renamed column arrives empty; a default fills a blank; a unit or tax changes |
+| What fails | the load, or a schema test | nothing: every value is present and valid |
+| Who notices | the pipeline, at night | a reader of the report, weeks later |
+| What catches it | the schema in the contract (Day 3) | the profile of each batch against accepted ones |
+
+#### [day2#rename-arrives-empty] A renamed column arrives as an empty one, and staging turns empty into zero
+
+*Silent change 1*
+
+```sql
+-- file: the loader and staging, as they ran
+-- loader: declared columns by name; missing ones become NULL, extra ones are dropped
+CAST(NULL AS INTEGER) AS discount_pct      -- the file now says discount_percent
+-- staging, written months ago for a different reason:
+qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue
+```
+
+- The share of lines with no discount value went from 0% to 100% in one batch.
+- Every discount disappeared from revenue: 68,961 riyals in one week.
+
+#### [day2#default-fill] A default fill turns "not entered" into a plausible value
+
+*Silent change 2*
+
+- The old app refused a line without a unit. The new one saves a blank unit as its default, `piece`.
+- One carton line in four is now booked as pieces, at the carton's price.
+- Cost is counted per piece, so cost fell and the margin rose by about a million riyals.
+
+| Week | Share of lines in pieces |
 | --- | --- |
-| `81.22` | 81.22 |
-| `٣٫٣٣` | 3.33, Arabic-Indic digits |
-| `36,09` | 36.09, decimal comma |
+| 4 to 25 October (four weeks) | 14.1% to 16.1% |
+| 1 to 7 November | **37.2%** |
 
-- 21 costs are not plain decimals.
-- USD at 3.75 and AED at 1.0211 riyals: the course's fixed rates.
-- Most prices are per carton; cost per piece needs the product's units per carton.
+#### [day2#changed-meaning-vat] Same column, new meaning: prices now include value added tax
 
-#### [day2#arabic-normalisation] Five rules turn 56 spellings into 18 supplier ids
+*Silent change 3*
+
+**1.00 → 1.15** median of price sent ÷ list price
+
+- `unit_price_sar` is still a positive number in riyals.
+- From 1 November it includes 15% VAT, which the wholesaler collects for the state and does not keep.
+- Revenue rose by 785,623 riyals that were never the wholesaler's.
+
+#### [day2#batch-profile] Profile each batch with a few numbers that move when the meaning moves
+
+*Lab 2.4 · step 2*
+
+| Metric | Four accepted weeks | November | Catches |
+| --- | --- | --- | --- |
+| Lines with no discount | 0.000 | 1.000 | the rename |
+| Share of lines in pieces | 0.141 to 0.161 | 0.372 | the default fill |
+| Median price ÷ list price | 1.00 | 1.15 | the tax |
+| 95th percentile, piece lines | 1.0 | 27.6 | the default fill |
+
+Plus one check on the file itself: a column the contract does not declare, `discount_percent`.
+
+#### [day2#bands-from-history] Set each band from accepted batches and a written margin, not from a guess
+
+*Lab 2.4 · step 3*
+
+| Metric | Band |
+| --- | --- |
+| Lines with no discount | up to 0.02 |
+| Share of lines in pieces | 0.091 to 0.211 |
+| Median price ÷ list price | 0.97 to 1.03 |
+
+- Band = lowest to highest of the accepted weeks, widened by a margin you write down.
+- Too narrow, and a normal week alerts. Too wide, and a real change passes.
+- The producer's corrected file falls inside every band.
+
+#### [day2#meaning-in-the-contract] Write the meaning into the contract, so the producer can see it too
 
 *Lab 2.4 · step 4*
 
-| Rule | Example |
+| Clause | Meaning, in the producer's words |
 | --- | --- |
-| Trim spaces | " أرز كيرلا " to "أرز كيرلا" |
-| Drop a company prefix | "شركة", "مؤسسة" |
-| Remove tatweel | "كيرلـا" to "كيرلا" |
-| One alef | أ إ آ to ا |
-| One final taa | ة to ه |
+| `no_undeclared_column` | A new or renamed column is announced before it is sent. |
+| `discount_present` | discount_pct is sent on every line, 0 for no discount; empty is not 0. |
+| `unit_as_entered` | A blank unit is rejected, never filled with a default. |
+| `prices_before_vat` | unit_price_sar is the price before tax, as on the price list. |
 
-Normalise both sides the same way, then join. Every record must map, and to its product's supplier.
+#### [day2#hold-and-ask] Hold the batch, tell the producer which clause failed, keep last week's mart
 
-#### [day2#rule-log-reconcile] The rule log says what changed; the reconciliation says it was right
+*What the pipeline does*
 
-*Lab 2.4 · step 5*
+1. **Land** the file in raw, unchanged
+2. **Profile** compare with the bands
+3. **Hold** quarantine with the failed clauses
+4. **Release** the corrected file passes; load it
 
-| Rule | Rows changed |
-| --- | --- |
-| digits | 21 |
-| to_sar | 102 |
-| per_piece | 102 |
-| supplier_id | 102 mapped |
+Four clauses failed on 7 November. The corrected file passed all four and loaded the next morning.
 
-- **Against the ERP price list.** All 102 prices match procurement's cost per piece; one differs by one halala of rounding.
-
-#### [day2#checkpoint-4] Where rounding goes
+#### [day2#checkpoint-silent-change] Which check would have caught it?
 
 *Checkpoint*
 
-**Question:** A price is 61.99 USD per carton of 6. Your colleague converts to riyals, rounds to two decimals, then divides by 6 and rounds again. The ERP shows a different halala. What do you change?
+**Question:** A courier feed starts sending parcel weight in grams instead of kilograms. Every value is a positive number, no column changed its name, and the row count is normal. Which check catches the change on the first batch?
 
-- A. Divide by 6 before converting the currency
-- B. Round once, after both steps
-- C. Round the ERP's value the same way
-- D. Store the cost as a 64-bit float
+- A. A not-null test on the weight
+- B. A range test that the weight is positive
+- C. A schema test on names and types
+- D. The median weight against the accepted batches' band
 
-#### [day2#lab-2-4] Currencies, units and Arabic names
+#### [day2#lab-2-4] The batch that passed every test
 
 Lab 2.4 · 25 min
 
-Clean the supplier prices with Polars: currencies, units, Arabic supplier names and Arabic-Indic digits, logging every rule applied, then reconcile with the ERP price list.
+Run the schema tests on the first November week of order lines, profile it against four accepted weeks, find three silent changes and write the contract clauses that hold it.
 
-[D2_4_cleaning.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_cleaning.ipynb)
+[D2_4_silent_changes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D2_4_silent_changes.ipynb)
 
-- [ ] Profile the raw prices (4 min)
-- [ ] Digits and currencies (6 min)
-- [ ] Units: cartons to pieces (5 min)
-- [ ] Arabic supplier names to one id (6 min)
-- [ ] The rule log and the reconciliation (4 min)
-- [ ] ✱ Stretch: The same rules as a lazy plan: read the optimised plan
+- [ ] The batch passes the schema tests (4 min)
+- [ ] Profile the last four accepted weeks and the new batch (7 min)
+- [ ] Bands from history, and the three changes (6 min)
+- [ ] Contract clauses and the quarantine (8 min)
+- [ ] ✱ Stretch: What each change did to the margin
 
 #### [day2#day-2-recap] Three things to keep from today
 
@@ -897,9 +1030,9 @@ Clean the supplier prices with Polars: currencies, units, Arabic supplier names 
 
 - **Loads that can run twice.** A key on the version and a cursor stored with the data, in one transaction.
 - **The log decides the order.** Deduplicate and order change events by log position; keep history as versions with ranges.
-- **Rules you can count.** Each cleaning rule named, logged and reconciled with a reference.
+- **Valid is not the same as right.** Profile each batch against accepted ones; hold what changed its meaning and ask the producer.
 
-#### [day2#tomorrow-model-test] Tomorrow the cleaned data becomes finance's star schema, tested and scheduled
+#### [day2#tomorrow-model-test] Tomorrow the loaded data becomes finance's star schema, tested and scheduled
 
 *Day 3 · Model and test*
 
@@ -932,7 +1065,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Review of Day 2*
 
-**Question:** Jumeirah Canning moved from the UAE to Saudi Arabia on 1 September. Finance asks for August's margin by supplier country. Which supplier table gives the right answer?
+**Question:** Supplier S-07, a canning supplier, moved from the UAE to Saudi Arabia on 1 September. Finance asks for August's margin by supplier country. Which supplier table gives the right answer?
 
 - A. The type 2 history, joined on the order's creation time
 - B. The merged copy of the supplier table
@@ -965,7 +1098,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Dimensional modelling*
 
-- **Qafila's grain.** One row per line of a confirmed order.
+- **The wholesaler's grain.** One row per line of a confirmed order.
 
 - Facts are the numbers that add up at that grain: pieces, revenue, cost, freight.
 - Dimensions are what you group and filter by: date, customer, product, supplier.
@@ -981,6 +1114,21 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 - **dim_supplier (type 2).** one row per version: country valid from, valid to
 - **date.** order_date, and the month derived from it
+
+#### [day3#type-2-join-as-of] The fact points to the supplier version that was valid when the order was created
+
+*Lab 3.1 · step 3*
+
+```sql
+-- file: building fct_order_line
+LEFT JOIN mart.dim_supplier s
+  ON s.supplier_id = lines.supplier_id
+ AND lines.created_at >= s.valid_from      -- the version had started
+ AND lines.created_at <  s.valid_to        -- and had not yet ended
+```
+
+- It is the same question as Day 1's as-of join: which value held at this row's moment?
+- The fact keeps `supplier_key`, so a later change of country never rewrites past margin.
 
 #### [day3#unknown-member] An unknown member keeps revenue that has lost its customer
 
@@ -1005,9 +1153,9 @@ Fix: share each shipment's freight among its lines by a stated rule (here, reven
 
 | City | Margin | Freight | After freight |
 | --- | --- | --- | --- |
-| Jeddah | 5,795,845 | 220,754 | 5,575,091 |
-| Dammam | 5,547,067 | 338,597 | 5,208,470 |
-| Riyadh | 3,830,144 | 211,589 | 3,618,555 |
+| City C2 | 5,795,845 | 220,754 | 5,575,091 |
+| City C1 | 5,547,067 | 338,597 | 5,208,470 |
+| City C3 | 3,830,144 | 211,589 | 3,618,555 |
 
 Largest difference from the key on any of the five questions: 0.10 riyal, from rounding.
 
@@ -1079,6 +1227,18 @@ Production's views were pointed at the tables dev had built: same model versions
 | New column in stg_products | non-breaking | 1 | 10 |
 | Filter rows in stg_orders | breaking | 3: stg.orders, fct_order_line, margin_monthly | 8 |
 
+#### [day3#full-or-incremental] Rebuild a model in full, or only the time range that is new
+
+*Model kinds*
+
+| Kind | Each run | Use when |
+| --- | --- | --- |
+| `FULL` | rebuilds every row | the table is small, as all of the wholesaler's are |
+| `INCREMENTAL_BY_TIME_RANGE` | rebuilds the days it is given | a fact grows by date and old days do not change |
+| `INCREMENTAL_BY_UNIQUE_KEY` | merges changed rows by key | rows change after they arrive |
+
+An incremental model filters its source with the run's range, for example `WHERE order_date BETWEEN @start_ds AND @end_ds`.
+
 #### [day3#verify-agent-sql] A model an assistant wrote runs, has the right grain, and is wrong by 51 million
 
 *Verifying agent-written SQL*
@@ -1092,7 +1252,7 @@ Three defects: prices joined without dates, cancelled orders kept, the discount 
 
 *Checkpoint*
 
-**Question:** You change the rows `stg.orders` returns. Qafila's project has eleven models. Which ones does a state-aware plan rebuild?
+**Question:** You change the rows `stg.orders` returns. The wholesaler's project has eleven models. Which ones does a state-aware plan rebuild?
 
 - A. All eleven
 - B. stg.orders and the models downstream of it
@@ -1103,7 +1263,7 @@ Three defects: prices joined without dates, cancelled orders kept, the discount 
 
 Lab 3.2 · 25 min
 
-Build Qafila's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.
+Build the wholesaler's staging and mart models as version-controlled SQL with SQLMesh, plan them in dev and prod, and show that a change rebuilds only what depends on it.
 
 [D3_2_transformations.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D3_2_transformations.ipynb)
 
@@ -1142,7 +1302,7 @@ A test returns the rows that break a rule: zero rows passes.
 # file: contracts/supplier_prices.odcs.yaml
 apiVersion: v3.1.0
 kind: DataContract
-id: qafila-supplier-prices
+id: supplier-prices
 schema:
   - name: supplier_prices
     properties:
@@ -1179,6 +1339,25 @@ Seven quality rules and nine required columns: sixteen checks, all passing on th
 - The fixed batch passes and the refresh runs
 
 - **What the margin reads.** 102 prices before, 102 after the broken batch, unchanged to the halala. October's prices stay until the fix.
+
+#### [day3#meaning-rules-in-contract] Day 2's meaning clauses belong in the same contract file
+
+*From Day 2*
+
+```yaml
+# file: contracts/order_lines.odcs.yaml (part)
+      - name: discount_pct
+        required: true
+        quality:
+          - id: discount_present
+            description: Sent on every line; 0 for no discount. Empty is not 0.
+            type: sql
+            query: SELECT avg(CASE WHEN {property} IS NULL THEN 1 ELSE 0 END) FROM {object}
+            mustBeLessThan: 0.02
+```
+
+- A schema rule fails on a broken feed. A profile rule fails on a feed that changed its meaning.
+- The description is the sentence the producer agreed to; the threshold is the band from history.
 
 #### [day3#expand-migrate-contract] Expand, migrate, then contract: both fields live until the last consumer moves
 
@@ -1279,12 +1458,24 @@ The backfill rebuilt October only; August and September keep the runs that built
 // file: one OpenLineage-style event
 {"eventType": "COMPLETE",
  "run": {"runId": "6e655101-…"},
- "job": {"namespace": "qafila", "name": "fct_order_line"},
- "inputs": [{"namespace": "qafila", "name": "current_prices"}],
- "outputs": [{"namespace": "qafila", "name": "fct_order_line"}]}
+ "job": {"namespace": "wholesale", "name": "fct_order_line"},
+ "inputs": [{"namespace": "wholesale", "name": "current_prices"}],
+ "outputs": [{"namespace": "wholesale", "name": "fct_order_line"}]}
 ```
 
 Lineage answers the auditor's question: which run, from which inputs, produced the number on the report.
+
+#### [day3#alert-owner-can-act] An alert the owner can act on says what failed, what was held and what stayed
+
+*After the block*
+
+| Field | The November supplier batch |
+| --- | --- |
+| Contract and rule | supplier-prices, cost_present |
+| Batch | batch_2026-11-01, 37 rows, kept in raw |
+| Not refreshed | current_prices and fct_order_line: "Not executing" |
+| In place | October's prices, from the last run that passed |
+| Who acts | the supplier feed's owner, named in the contract |
 
 #### [day3#checkpoint-4] Retry or block?
 
@@ -1325,7 +1516,7 @@ Declare the pipeline as Dagster assets on a nightly schedule, watch a retry abso
 
 - An Iceberg table that a second engine reads, at today's snapshot and at last week's
 - When a distributed engine pays, measured on a laptop
-- Shipment events that arrive late, and the classification of every field Qafila holds
+- Shipment events that arrive late, and the reorder model's features computed one way for training and serving
 
 Before tomorrow: run `uv run python -c "import pyiceberg, dask"`, or open Lab 4.1 in Colab once.
 
@@ -1346,7 +1537,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Session 1 · Open table formats**: Snapshots, schema evolution, partition specs and time travel, read by more than one engine
 - **Session 2 · Distributed processing when measured**: Partitions, shuffles and stages, and the measurement that decides whether you need them
 - **Session 3 · Streaming fundamentals**: Logs, offsets, delivery guarantees, event time, windows and watermarks, reconciled with batch
-- **Session 4 · Governance with PDPL and NDMO**: Classification levels, minimisation, masking and access rules, and erasure against history
+- **Session 4 · Feature pipelines for training and serving**: One feature definition for the backfill and the request: parity tests on replayed requests, backfills that do not read the future, and freshness
 
 #### [day4#review-day-3] The run that half failed
 
@@ -1523,7 +1714,7 @@ The cluster never caught up on a 32 GB laptop. Same answer from both, to the riy
 - A deadline that one machine cannot meet, shown by a measurement.
 - Many independent jobs at once, where the cluster is shared.
 
-> **Qafila:** three months of lines are a few megabytes. Ten years would be under a gigabyte. One node.
+> **The wholesaler:** three months of lines are a few megabytes. Ten years would be under a gigabyte. One node.
 
 #### [day4#checkpoint-2] Which engine?
 
@@ -1625,105 +1816,133 @@ Consume shipment events from a local single-broker log, survive a crash without 
 - [ ] Reconcile with the batch result (5 min)
 - [ ] ✱ Stretch: Two watermarks: what each one drops and how late it answers
 
-### Session 4: Governance with PDPL and NDMO
+### Session 4: Feature pipelines for training and serving
 
-#### [day4#s4] Governance with PDPL and NDMO
+#### [day4#s4] Feature pipelines for training and serving
 
 *Session 4*
 
-- Classify every field under the national classification levels
-- Drop what the report does not need and mask the rest per role
-- Test that a role cannot read what it must not
+- Find the causes of train-serve skew by replaying requests through both paths
+- Compute training and serving features from one definition
+- Backfill a new feature without reading the future
 
-#### [day4#national-classification-levels] Four levels, by the impact of unauthorised disclosure
+#### [day4#model-sees-two-numbers] The model learnt from one number and is scored on another
 
-*National Data Classification Policy*
+*Back to the reorder model*
 
-| Level | Impact | Examples the policy gives |
+- Lab 1.3 built the training set in the warehouse: orders in the last 30 days, their revenue, days since the previous order.
+- The sales app scores each order the moment it is saved. Its team wrote the same three features in the app's own code.
+- Two pieces of code, one name per feature. AE-201 called the result train-serve skew.
+
+- **What sales saw in the pilot.** Almost no customer was flagged as about to go quiet, though about one order in five is followed by a quiet week.
+
+#### [day4#batch-path-request-path] A batch path computes features for training; a request path computes them for serving
+
+*Where features are computed*
+
+|  | Batch path | Request path |
 | --- | --- | --- |
-| Top Secret | high | national security, critical infrastructure keys |
-| Secret | medium | vital installations, major financial loss |
-| Restricted (older texts: Confidential) | low | personally identifiable information, bank accounts, supplier contracts and quotations |
-| Public | none | public announcements, contact persons at organisations |
+| When | once, over every past moment (a backfill) | for one customer, now, in milliseconds |
+| Reads | the warehouse, loaded nightly | the order database, or a store of precomputed values |
+| Written by | the data team, in SQL | often the application team, in the app's language |
+| Fails how | a value from the future (Lab 1.3) | a different definition, or a stale value |
 
-#### [day4#classification-register] Twenty fields: twelve Restricted, eight Public, four personal
+#### [day4#parity-replayed-requests] Replay past requests through both paths and count the disagreements
 
-*Lab 4.4 · step 1*
+*Lab 4.4 · step 2*
 
-| Field | Level | Personal |
+| Item | Value |
+| --- | --- |
+| orders_30d | 100% of 300 |
+| revenue_30d | 100% of 300 |
+| days_since_prev | 4.7% of 300 |
+
+A parity test: the same customer at the same moment, through each path; equal when they differ by at most 0.05.
+
+#### [day4#three-causes-counted] Three causes, and each one is counted, not guessed
+
+*Lab 4.4 · step 3*
+
+| The app's code | The batch definition | Effect |
 | --- | --- | --- |
-| customers.mobile, email, contact_name | Restricted | yes |
-| suppliers.contact_name | Restricted | yes |
-| suppliers.iban, contract_ref, payment_terms_days | Restricted | no |
-| suppliers.contact_email (sales@…) | Public | no |
-| customers.city, customer_type | Public | no |
+| `created_at <= at` | strictly before t | the scored order counts itself: +1 on every row |
+| any status | confirmed orders only | +1 per cancelled order; 14 rows with a cancelled "previous order" |
+| `qty * unit_price_sar` | after the discount | revenue higher by the discount, 1.29% of gross on average |
 
-#### [day4#minimise-then-mask] Drop what the report does not need; mask what a role needs in part
+The check: app minus batch equals 1 plus the cancelled orders in the window, on all 300 rows.
 
-*Lab 4.4 · steps 2 and 3*
-
-- **Minimise.** The mart keeps customer_id, type and city. Seven customer fields never reach it.
-- **Mask for the analyst.** `C. C.` · `+966*******86` · `***@riyadh-shop.example`
-
-The Personal Data Protection Law asks for personal data to be limited to what the purpose needs. A field that is not there needs no mask and no test.
-
-#### [day4#access-tests] Test the rules as code, on every build
+#### [day4#one-definition-two-callers] One definition, called by the backfill and by the request
 
 *Lab 4.4 · step 4*
 
-| Test on the analyst's connection | Result |
-| --- | --- |
-| The raw customer table cannot be read | pass |
-| No value looks like a full Saudi mobile number | pass |
-| No value is a full e-mail address | pass |
-| Margin by city still matches finance's question 5 | pass |
+```python
+# file: the feature definition, in one place
+def features_sql(requests: str) -> str:   # any table of (order_id, customer_id, t)
+    return f"""... FROM {requests} q LEFT JOIN past p
+               ON p.customer_id = q.customer_id AND p.created_at < q.t ..."""
 
-The same tests fail on the finance controller's connection, as they should.
+backfill = con.sql(features_sql("training"))       # 4,682 past moments
+one = serve("C-1044", 51877, now)                    # a one-row table, the same SQL
+```
 
-#### [day4#erasure-reaches-history] Erasure must reach every copy, not only the current table
+The backfill reproduces all 4,682 training rows; 50 single requests equal the backfill: 0 mismatches.
 
-*The erased customer*
+#### [day4#backfill-new-feature] A backfill computes a new feature as of every past moment, not as of today
 
-- C-1187's row is gone from the customer table; 13 orders stay with the unknown member.
-- Last quarter's customer snapshot still holds the contact name, mobile and e-mail.
-- Table formats keep old snapshots: expire them, and delete the files they leave.
+*A new feature for an old model*
 
-#### [day4#ndmo-quality-architecture] The pipeline already writes the evidence a quality and architecture audit asks for
+- Sales asks for `cancelled_30d`. The model needs it for all 4,682 training rows.
+- Each value reads only orders created before its own `t`.
+- Test: no source timestamp at or after `t`; one value per training row.
 
-*NDMO Data Management and Personal Data Protection Standards*
+- **Backfill or wait?** Backfill when the sources keep their history. When they overwrite it, start logging the feature now and train on it later.
 
-| Area of control | What an auditor asks | Evidence from this week |
-| --- | --- | --- |
-| Data quality | Which rules, and who owns them? | the contract and its owner (Lab 3.3) |
-| What happened when a rule failed? | the run log of the blocked batch (Lab 3.4) |  |
-| Architecture and modelling | Where is the model, and who changed it? | the star and the models in git (Labs 3.1, 3.2) |
-| Where did this number come from? | lineage events per run (Lab 3.4) |  |
-| Personal data | Who may read each field? | the register and access tests (Lab 4.4) |
+#### [day4#online-freshness] A precomputed value is as old as its last refresh
 
-#### [day4#checkpoint-4] Still in last month's snapshot
+*Serving from precomputed values*
+
+1. **Nightly batch** computes every customer's features
+2. **Online store** one row per customer, keyed for fast reads
+3. **Request** reads the row in a millisecond
+
+- At 14:00 the row still holds last night's values: today's orders are missing.
+- Train with the same cut-off (Lab 1.3's stretch: 1,221 rows change), or refresh the row from the event stream of Session 3.
+
+#### [day4#feature-store-pattern] A feature store packages definitions, an offline store, an online store and point-in-time joins
+
+*The pattern, packaged*
+
+- **Definitions.** Each feature written once, with its entity, source and freshness.
+- **Offline store.** History for training sets, joined as of each row's timestamp.
+- **Online store.** The latest value per entity, for requests.
+- **Materialisation.** The job that copies fresh values from offline to online.
+
+Open source (Feast) and cloud platforms offer it. The tests of this course still apply: parity, no future, freshness.
+
+#### [day4#checkpoint-train-serve] Where is the skew?
 
 *Checkpoint*
 
-**Question:** A customer asked to be erased. The row is gone from today's table, but last month's Iceberg snapshot still holds the contact data. What removes it?
+**Question:** A parity test on 500 replayed requests shows that "visits in the last 7 days" differs on every row by exactly 1, while "days since last visit" agrees on all rows. What is the most likely cause?
 
-- A. A masked view on the current table
-- B. Moving the snapshot to cheaper storage
-- C. Expire the snapshots that hold it and delete their files
-- D. Reclassifying the old snapshot as Restricted
+- A. The online store was refreshed late
+- B. The serving code counts the current visit in its own window
+- C. The serving code includes cancelled visits
+- D. Rounding differences between the two engines
 
-#### [day4#lab-4-4] Classification, masking and access tests
+#### [day4#lab-4-4] One feature, two paths
 
 Lab 4.4 · 25 min
 
-Classify every customer and supplier field, drop what the margin report does not need, mask customer contact data for the analyst role, and test that the role cannot read it.
+Replay 300 past orders through the batch path and the sales app's own feature code, count the mismatches and their causes, and replace both with one definition that serves the backfill and a single request.
 
-[D4_4_governance.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_governance.ipynb)
+[D4_4_feature_parity.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-306/blob/main/labs/D4_4_feature_parity.ipynb)
 
-- [ ] The classification register (7 min)
-- [ ] Minimise: drop what the report does not need (4 min)
-- [ ] Masked views per role (7 min)
-- [ ] Access tests for the analyst role (7 min)
-- [ ] ✱ Stretch: Trace an erased customer through history and snapshots
+- [ ] Read both definitions and predict where they differ (4 min)
+- [ ] A parity test on 300 replayed orders (7 min)
+- [ ] Three causes, each counted (6 min)
+- [ ] One definition for the backfill and the request (8 min)
+- [ ] ✱ Stretch: Backfill a new feature without reading the future
 
 #### [day4#day-4-recap] Three things to keep from today
 
@@ -1731,9 +1950,9 @@ Classify every customer and supplier field, drop what the margin report does not
 
 - **Open tables.** Snapshots, ids, hidden partitions: two engines, one answer, any point in time.
 - **Measure before you scale.** One node until a measurement says otherwise; know your shuffles.
-- **People in the data.** Classify every field, minimise, mask per role, test access, erase every copy.
+- **One definition, two paths.** Training and serving call the same feature code; a parity test proves they agree.
 
-#### [day4#tomorrow-capstone] Tomorrow you build Qafila's margin mart from raw sources to an Iceberg table
+#### [day4#tomorrow-capstone] Tomorrow you build the wholesaler's margin mart from raw sources to an Iceberg table
 
 *Day 5 · Capstone*
 
@@ -1761,7 +1980,7 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 - **Defences**: eight minutes each, with questions after
 - **Review and closing**: the trainer's review, the follow-up task
 
-#### [day5#the-brief] Qafila's margin mart, from the raw extracts to an Iceberg table
+#### [day5#the-brief] The wholesaler's margin mart, from the raw extracts to an Iceberg table
 
 *What you build*
 
@@ -1771,7 +1990,7 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 
 - **Gate** each batch with the contract: a broken one changes nothing.
 - **Store** the mart as Iceberg, read by a second engine.
-- **Govern** the fields: register, masking, access tests.
+- **Feed** the reorder model: features as of each order, one definition, a parity test.
 
 > **Starter:** `labs/capstone/pipeline.py` has the nine steps, each naming the lab it reuses. The first is done.
 
@@ -1790,8 +2009,8 @@ uv run python capstone/pipeline.py --backfill 2026-10
 
 | Run | Must show |
 | --- | --- |
-| Fixed batch | row counts and test results equal to your README |
-| Broken batch | the contract's failed checks, and the mart not refreshed |
+| Fixed batch | row counts and test results equal to your README; exit status 0 |
+| Broken batch | the contract's failed checks, the mart not refreshed, and exit status 1 |
 | Second run | no new rows from the API |
 | Backfill | one month rebuilt, the others untouched |
 
@@ -1807,7 +2026,7 @@ uv run python capstone/pipeline.py --backfill 2026-10
 | Ingestion and history | 20% |
 | Tests and contract | 20% |
 | Orchestration and recovery | 15% |
-| Table format and governance | 10% |
+| Table format and features | 10% |
 | Reproducibility | 10% |
 
 > **The repository is 60% of your result** and needs at least 60% on this rubric. The defence is 20%, the supervised checks 20%. The pass mark is 70% overall.

@@ -2,7 +2,7 @@
 
 > One sentence: which question the mart answers, for whom, and from which sources.
 
-[Modern Data Engineering - SDAIA Academy](https://github.com/sdaiaacademy/data-engineering/)
+[Modern Data Engineering - SDAIA Academy](https://github.com/SDAIAAcademy/ae-306/)
 
 **Author:** <name>
 **Engine and tools:** <for example DuckDB, dlt, SQLMesh, Dagster, PyIceberg>, chosen because <your reason>
@@ -11,8 +11,8 @@
 
 ```bash
 uv sync
-uv run python <your pipeline>.py                  # fixed batch: the mart is refreshed
-uv run python <your pipeline>.py --batch broken   # broken batch: the refresh is blocked
+uv run python <your pipeline>.py                  # fixed batch: the mart is refreshed, exit status 0
+uv run python <your pipeline>.py --batch broken   # broken batch: the refresh is blocked, exit status 1
 ```
 
 It runs from a clean clone with no keys and no downloads beyond the packages.
@@ -58,13 +58,14 @@ The run log of the broken batch: what was caught, what was not refreshed, and th
 
 The partitioning, the schema change you made, the second engine, and a query against an earlier snapshot.
 
-## Governance
+## Reorder features
 
-| Field | Level | Personal? | Why | Analyst sees |
-|---|---|---|---|---|
-| | | | | |
+| Feature | Read from | As of | Test that it reads no future |
+|---|---|---|---|
+| | | | |
 
-The minimisation rule, the masking and the access tests.
+The label and its window, the rows left out because their window had not closed, the one feature definition the
+backfill and a single request both call, and the parity test with its result.
 
 ## Evidence
 
