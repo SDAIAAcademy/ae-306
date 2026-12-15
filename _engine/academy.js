@@ -11,7 +11,7 @@
   if (window.Academy && window.Academy.version) return; // the bundle was loaded twice
 
   var html = document.documentElement;
-  var A = (window.Academy = { version: '1.0.3' });
+  var A = (window.Academy = { version: '1.0.4' });
 
   /* ---------- page facts ---------- */
 
@@ -577,7 +577,7 @@
     notes: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
     comment: '<path d="M4 5h16v11H9l-5 4z"/>',
     flag: '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
-    sparkle: '<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+    chat: '<path stroke-width="1.9" d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8A2.5 2.5 0 0117.5 16H11l-4.5 4v-4A2.5 2.5 0 014 13.5z"/><g fill="currentColor" stroke="none"><circle cx="8.5" cy="9.5" r="1.25"/><circle cx="12" cy="9.5" r="1.25"/><circle cx="15.5" cy="9.5" r="1.25"/></g>',
     presenter: '<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>',
     grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
@@ -4482,13 +4482,13 @@ function hash8(text) {
 
     function usable() { return A.view !== 'print'; }
     A.commands.add({
-      id: 'ai.open', title: 'ai.cmd', keys: ['a'], group: 'study', icon: 'sparkle', menu: true, order: 30, when: usable,
+      id: 'ai.open', title: 'ai.cmd', keys: ['a'], group: 'study', icon: 'chat', menu: true, order: 30, when: usable,
       run: function () { panel.toggle(); }
     });
 
     /* pages have no menu: a button in the corner */
     if (!deck) {
-      var launch = ui.button({ label: A.t('ai.launch'), icon: 'sparkle', onclick: function () { panel.toggle(); } });
+      var launch = ui.button({ label: A.t('ai.launch'), icon: 'chat', onclick: function () { panel.toggle(); } });
       launch.classList.add('ax-ai-launch');
       ui.layer.appendChild(launch);
     }
