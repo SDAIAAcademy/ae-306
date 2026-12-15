@@ -18,12 +18,14 @@ DST = LABS / "capstone" / "pipeline.py"
 HEADER = '''"""The wholesaler's margin mart, end to end: your capstone pipeline.
 
     cd labs
-    uv run python capstone/pipeline.py                  # the whole pipeline, November batch fixed
-    uv run python capstone/pipeline.py --batch broken   # the contract must block: the mart is not refreshed
+    uv run python capstone/pipeline.py                  # the whole pipeline, November batch fixed: exit status 0
+    uv run python capstone/pipeline.py --batch broken   # the contract must block: the mart is not refreshed, exit status 1
     uv run python capstone/pipeline.py --backfill 2026-10   # after the fix: rebuild one month only
 
 Each step below names the lab whose code it reuses. Replace each NotImplementedError with your own code; the
-steps you have not built yet are reported, not fatal, so you can run the file at any point. The run writes
+steps you have not built yet are reported, not fatal, so you can run the file at any point. The exit status is 0
+only when the contract let the batch through, every step is built and every test ran and passed; otherwise it is
+1, with the reasons on stderr, so that a scheduler or a CI job marks the run as failed. The run writes
 labs/artifacts/capstone/run_report.json (row counts, test results and run time per step): commit a copy of it as
 evidence. The brief and the rubric are in capstone/README.md.
 """'''

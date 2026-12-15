@@ -9,6 +9,7 @@ Independent review of the track alignment.
 - Tightened: `sort-inside-partitions` says the month partition serves 99% of runs only when a date filter also names the month, as checkpoint 4 shows.
 - Added: the notes of `past-only-history` and `parity-replayed-requests` say what AE-201 already taught, so Day 1 Session 3 and Day 4 Session 4 read as its next step.
 - Fixed: `labs/README.md` now says `cd ae-306/labs` after cloning, and the capstone template links to this repository.
+- Changed: the capstone pipeline (reference and starter) exits with status 1 when the contract blocks the batch, a test fails, a step is not built or no test ran, with the reasons on stderr, so that a scheduler or a CI gate fails loudly; status 0 only for a complete, passing run. The capstone README, the template README, the answer key, `course.json` and the Day 5 slide `rerun` say so, and the Day 5 notes give the reference's current figures (14 tests, 15 with the backfill, under two minutes).
 
 ## 2027.3.0 (2026-12-14)
 

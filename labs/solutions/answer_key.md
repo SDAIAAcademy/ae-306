@@ -49,8 +49,10 @@ ratios, not the seconds.
 ## Capstone reference
 
 `solutions/capstone_pipeline.py` runs the whole mart in under two minutes on a laptop and passes 14 tests with the
-fixed batch. With `--batch broken` it stops at the contract (`cost_present`, `cost_positive_number`) and does not
-refresh the mart. With `--backfill 2026-10` after the fix it rebuilds October of the monthly mart only and adds a
+fixed batch and exits with status 0. With `--batch broken` it stops at the contract (`cost_present`,
+`cost_positive_number`), does not refresh the mart and exits with status 1, the reasons on stderr (`RUN FAILED: ...`);
+any failed test, a step not built or a run with no test also exits with status 1. The starter, before any step is
+built, therefore exits with status 1. With `--backfill 2026-10` after the fix it rebuilds October of the monthly mart only and adds a
 fifteenth test, that the other months did not change. `_tools/make_capstone_starter.py` writes `capstone/pipeline.py` from it.
 
 ## Choices that a trainer may be asked about

@@ -72,7 +72,7 @@ Every lab starts from a supplied reference state (`Q.reference(...)` and `labs/d
 
 ## Capstone
 
-The margin mart from raw sources to an Apache Iceberg table, built on the capstone starter in [`labs/capstone/`](labs/capstone/README.md): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed and backfills after the fix, and the reorder model's point-in-time features computed from one definition with a parity test.
+The margin mart from raw sources to an Apache Iceberg table, built on the capstone starter in [`labs/capstone/`](labs/capstone/README.md): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed, exits with a failure status and backfills after the fix, and the reorder model's point-in-time features computed from one definition with a parity test.
 
 **Submission:** a public GitHub repository link. The assessor re-runs the pipeline from a clean checkout. The README reports row counts, test results and run times, and the commit history and run logs are in the repository. An eight-minute defence follows: one modelling decision, and one transformation the assessor selects.
 

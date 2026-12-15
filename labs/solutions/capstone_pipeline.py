@@ -1,9 +1,12 @@
 """The wholesaler's margin mart, end to end: the trainer's reference solution of the capstone.
 
     cd labs
-    uv run python solutions/capstone_pipeline.py                  # the whole pipeline, November batch fixed
-    uv run python solutions/capstone_pipeline.py --batch broken   # the contract blocks: the mart is not refreshed
+    uv run python solutions/capstone_pipeline.py                  # the whole pipeline, November batch fixed: exit status 0
+    uv run python solutions/capstone_pipeline.py --batch broken   # the contract blocks: the mart is not refreshed, exit status 1
     uv run python solutions/capstone_pipeline.py --backfill 2026-10   # after the fix: rebuild October only
+
+The exit status is 0 only when the contract let the batch through, every step is built and every test ran and
+passed; otherwise it is 1 and the reasons go to stderr, so that a scheduler or a CI job marks the run as failed.
 
 Writes into labs/artifacts/capstone/ (git ignores it): wholesale.duckdb (with mart.reorder_training), the Iceberg
 warehouse and run_report.json (row counts, test results and run time per step). labs/capstone/pipeline.py is the participants'
@@ -291,9 +294,28 @@ def main(batch: str = "fixed", backfill_month: str | None = None) -> dict:
     return report()
 
 
+def exit_status(report: dict) -> int:
+    """0 only when the contract let the batch through, every step is built and every test ran and passed; 1
+    otherwise. A blocked or failing run must fail loudly: a scheduler or a CI job reads the exit status, not the log."""
+    reasons = []
+    if report.get("mart_refreshed") is False:
+        reasons.append("the contract blocked the batch: " + ", ".join(report.get("contract_failed_checks") or []))
+    unbuilt = [s["step"] for s in report["steps"] if s["status"] != "done"]
+    if unbuilt:
+        reasons.append("steps not built yet: " + ", ".join(unbuilt))
+    failed = [k for k, v in report["tests"].items() if not v]
+    if failed:
+        reasons.append("tests failed: " + ", ".join(failed))
+    if not report["tests"]:
+        reasons.append("no test ran")
+    for r in reasons:
+        print("RUN FAILED:", r, file=sys.stderr)
+    return 1 if reasons else 0
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--batch", choices=["fixed", "broken"], default="fixed")
     p.add_argument("--backfill", metavar="YYYY-MM", help="after a fix: rebuild this month of the monthly mart only")
     args = p.parse_args()
-    main(args.batch, args.backfill)
+    sys.exit(exit_status(main(args.batch, args.backfill)))

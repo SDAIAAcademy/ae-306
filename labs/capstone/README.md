@@ -22,7 +22,8 @@ Your mart must:
 3. **Test** the grain, the keys, the relationships and the reconciliation with finance's answers, and gate every
    supplier batch with the data contract (`contracts/supplier_prices.odcs.yaml`, or your own version of it).
 4. **Orchestrate** the steps so that a batch that breaks the contract blocks the refresh and leaves yesterday's mart
-   in place, with retries on the API and a backfill of the affected month after the fix.
+   in place, with retries on the API and a backfill of the affected month after the fix. A blocked or failing run
+   must fail loudly: it exits with a non-zero status, so that a scheduler or a CI job marks it as failed.
 5. **Store** the mart as an Iceberg table partitioned by month, read it from a second engine, and query an earlier
    snapshot.
 6. **Feed the reorder model**: a training set with one row per confirmed order whose seven-day window has closed,
@@ -66,12 +67,14 @@ Either way, state the exact commands of a run in your README, and try them yours
 ```bash
 cd labs
 uv run python capstone/pipeline.py                  # runs the steps you have built; the others are reported
-uv run python capstone/pipeline.py --batch broken   # the November batch that breaks the contract
+uv run python capstone/pipeline.py --batch broken   # the November batch that breaks the contract: exit status 1
 uv run python capstone/pipeline.py --backfill 2026-10   # after the fix: rebuild one month of the mart only
 ```
 
 `pipeline.py` has the nine steps of the mart, each with a docstring and a `NotImplementedError` to replace. The first
-step, landing the raw extracts, is done for you. Each run writes `artifacts/capstone/run_report.json` with row counts,
+step, landing the raw extracts, is done for you. The run exits with status 0 only when the contract let the batch
+through, every step is built and every test ran and passed; otherwise it exits with status 1 and prints the reasons
+(`RUN FAILED: ...`), so until your pipeline is complete it fails on purpose. Each run writes `artifacts/capstone/run_report.json` with row counts,
 test results and the run time of each step. Commit a copy of the last report of each kind (fixed and broken batch) as
 evidence.
 

@@ -28,7 +28,7 @@
     </ul>
   </div>
   <div class="callout note small mt"><b>Starter:</b> <code>labs/capstone/pipeline.py</code> has the nine steps, each naming the lab it reuses. The first is done.</div>
-  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). Each bullet is one lab they have already done: 2.1 and 2.3 for ingestion, 3.1 and 3.2 for the model, 3.3 for the gate, 3.4 for orchestration, 4.1 for Iceberg, 1.3 and 4.4 for the features. The capstone is the first time the pieces run in one pipeline, in order, on one database. The trainer's reference solution is labs/solutions/capstone_pipeline.py: it runs end to end in about 25 seconds on a laptop and passes 13 tests, 14 with the backfill; do not share it before the defences.</p></aside>
+  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). Each bullet is one lab they have already done: 2.1 and 2.3 for ingestion, 3.1 and 3.2 for the model, 3.3 for the gate, 3.4 for orchestration, 4.1 for Iceberg, 1.3 and 4.4 for the features. The capstone is the first time the pieces run in one pipeline, in order, on one database. The trainer's reference solution is labs/solutions/capstone_pipeline.py: it runs end to end in under two minutes on a laptop and passes 14 tests, 15 with the backfill; do not share it before the defences.</p></aside>
 </section>
 
 <section class="slide" data-label="What the assessor re-runs" id="rerun" data-lo="LO3 LO4">
@@ -43,14 +43,14 @@ uv run python capstone/pipeline.py --batch broken
 uv run python capstone/pipeline.py --backfill 2026-10</code></pre></div>
     <table class="t small">
       <tr><th>Run</th><th>Must show</th></tr>
-      <tr><td>Fixed batch</td><td>row counts and test results equal to your README</td></tr>
-      <tr><td>Broken batch</td><td>the contract's failed checks, and the mart not refreshed</td></tr>
+      <tr><td>Fixed batch</td><td>row counts and test results equal to your README; exit status 0</td></tr>
+      <tr><td>Broken batch</td><td>the contract's failed checks, the mart not refreshed, and exit status 1</td></tr>
       <tr><td>Second run</td><td>no new rows from the API</td></tr>
       <tr><td>Backfill</td><td>one month rebuilt, the others untouched</td></tr>
     </table>
   </div>
   <div class="callout warn small mt"><b>Clone it yourself first,</b> into a new folder. A file only on your laptop fails the run.</div>
-  <aside class="notes"><p>The two most common failures in a clean clone are a path that only exists on the author's laptop and a generated file that was never committed or that should have been generated. Ask them to test the clone before lunch, not after. Compare the row counts the run prints with the table in their README: a mismatch costs reproducibility points even if the mart is right.</p></aside>
+  <aside class="notes"><p>The two most common failures in a clean clone are a path that only exists on the author's laptop and a generated file that was never committed or that should have been generated. Ask them to test the clone before lunch, not after. Compare the row counts the run prints with the table in their README: a mismatch costs reproducibility points even if the mart is right. Check the exit status too (echo $? after each run): a blocked or failing run that exits with 0 would pass a scheduler or a CI gate unnoticed, so it costs orchestration points.</p></aside>
 </section>
 
 <section class="slide" data-label="Rubric" id="rubric" data-lo="LO1 LO2 LO3 LO4 LO5 LO6">
@@ -65,7 +65,7 @@ uv run python capstone/pipeline.py --backfill 2026-10</code></pre></div>
     <div class="row"><span>Reproducibility</span><div class="bar c-teal" style="--w:40%"></div><span class="val">10%</span></div>
   </div>
   <div class="callout tip mt"><b>The repository is 60% of your result</b> and needs at least 60% on this rubric. The defence is 20%, the supervised checks 20%. The pass mark is 70% overall.</div>
-  <aside class="notes"><p>Every number in a README must come from a committed run report: a claim without one is a plan, not a result. Full marks on correctness means the five finance answers reconcile within one riyal and the fact has exactly one row per order line. On ingestion, a second run adds nothing and no supplier has overlapping validity ranges. On orchestration, the run log of the broken batch shows the failed checks and that the mart was not rebuilt, and a backfill of the month after the fix. The repository is 60% of the course result and needs at least 60% on this rubric; the defence is 20% and the supervised checks the other 20%; the pass mark is 70%.</p></aside>
+  <aside class="notes"><p>Every number in a README must come from a committed run report: a claim without one is a plan, not a result. Full marks on correctness means the five finance answers reconcile within one riyal and the fact has exactly one row per order line. On ingestion, a second run adds nothing and no supplier has overlapping validity ranges. On orchestration, the run log of the broken batch shows the failed checks, that the mart was not rebuilt and that the run exited with status 1, and a backfill of the month after the fix. The repository is 60% of the course result and needs at least 60% on this rubric; the defence is 20% and the supervised checks the other 20%; the pass mark is 70%.</p></aside>
 </section>
 
 <section class="slide" data-label="Defence" id="defence-format">

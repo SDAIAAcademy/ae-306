@@ -11,8 +11,8 @@
 
 ```bash
 uv sync
-uv run python <your pipeline>.py                  # fixed batch: the mart is refreshed
-uv run python <your pipeline>.py --batch broken   # broken batch: the refresh is blocked
+uv run python <your pipeline>.py                  # fixed batch: the mart is refreshed, exit status 0
+uv run python <your pipeline>.py --batch broken   # broken batch: the refresh is blocked, exit status 1
 ```
 
 It runs from a clean clone with no keys and no downloads beyond the packages.
