@@ -1,5 +1,15 @@
 # Changes
 
+## 2027.3.1 (2026-12-15)
+
+Independent review of the track alignment.
+
+- Fixed: twelve older practice items (de-lo1-prune, de-lo2-rerun, de-lo2-scd, de-lo2-lsn, de-lo3-freight, de-lo3-asof, de-lo4-block, de-lo4-retry, de-lo4-backfill, de-lo5-hidden, de-lo5-snapshot, de-lo5-engines) no longer give the key away as the longest option; six of their stems now carry figures, most from the labs. Keys, key positions and outcomes are unchanged.
+- Fixed: stale references after the alignment: the Day 2 kicker of `tomorrow-ingest` ("Ingest and guard"), Polars on Day 2 (it is used only by the setup check), "Day 4 explains the levels" in the notes of `data-contract-odcs` (the levels are FN-106's, applied in AE-207), and "governance" in the Day 3 recap.
+- Tightened: `sort-inside-partitions` says the month partition serves 99% of runs only when a date filter also names the month, as checkpoint 4 shows.
+- Added: the notes of `past-only-history` and `parity-replayed-requests` say what AE-201 already taught, so Day 1 Session 3 and Day 4 Session 4 read as its next step.
+- Fixed: `labs/README.md` now says `cd ae-306/labs` after cloning, and the capstone template links to this repository.
+
 ## 2027.3.0 (2026-12-14)
 
 Track alignment: three sessions that repeated FN-104 and FN-106 are replaced by topics the AE path did not teach, Day 1 Session 4 is re-aimed, and the practice bank gains exam-style items.
