@@ -36,10 +36,10 @@
       "type": "single",
       "prompt": "The same order lines are written to two Parquet files. A query for one date reads 2 of 15 row groups in the file sorted by date, and 7 of 7 in the unsorted file. Why?",
       "options": [
-        "DuckDB caches the sorted file in memory after the first read",
-        "Sorting compresses the file so that fewer row groups exist",
-        "Min and max statistics per row group only exclude groups when values are clustered",
-        "Unsorted files have no statistics, so DuckDB must read everything"
+        "DuckDB keeps the sorted file in memory after the first query and reads it from there",
+        "Sorting compresses the data so well that the sorted file needs fewer row groups",
+        "Min and max statistics skip a row group only when its dates are clustered",
+        "The unsorted file was written without statistics, so DuckDB reads every group"
       ],
       "correct": [
         2
@@ -88,12 +88,12 @@
     {
       "id": "de-lo2-rerun",
       "type": "single",
-      "prompt": "The supplier API pipeline is re-run after a crash halfway through. Which design guarantees the re-run adds no duplicate price versions?",
+      "prompt": "The supplier API pipeline crashes after loading 4 of its 7 pages of price versions, and it is run again. Which design guarantees the second run adds no duplicate price versions?",
       "options": [
-        "Sorting the API pages by price_id before inserting them",
-        "Deleting the table before each run and loading everything again",
-        "Storing the cursor before the rows are inserted",
-        "Inserting with a key of (price_id, updated_at) and ignoring rows that exist"
+        "Sorting the API pages by price_id before inserting them, so each page lands in order",
+        "Deleting the table before each run and loading every price from the API again",
+        "Storing the cursor before the rows of each page are inserted into the table",
+        "Inserting with a key of (price_id, updated_at) and skipping rows that exist"
       ],
       "correct": [
         3
@@ -117,12 +117,12 @@
     {
       "id": "de-lo2-scd",
       "type": "single",
-      "prompt": "A supplier changes its payment terms on 14 September. In a type 2 supplier dimension, what happens?",
+      "prompt": "A supplier changes its payment terms from 30 to 60 days on 14 September. In a type 2 supplier dimension, what happens to the supplier's rows?",
       "options": [
-        "The old row is closed at 14 September and a new row starts then",
-        "The supplier's row is updated in place with the new terms",
-        "A new column holds the previous payment terms",
-        "The supplier is deleted and inserted with a new supplier_id"
+        "The old row is closed on 14 September and a new row starts that day",
+        "The supplier's existing row is updated in place with the new payment terms",
+        "A new column on the supplier's row holds the previous payment terms",
+        "The supplier is deleted and inserted again with a new supplier_id"
       ],
       "correct": [
         0
@@ -148,9 +148,9 @@
       "type": "single",
       "prompt": "Two change events for supplier S-15 arrive out of order: the update at log position 812 arrives before the one at 790. How should the merge decide which is current?",
       "options": [
-        "By the event's source timestamp rounded to the minute",
-        "By the event with more non-null fields",
-        "By arrival order, since the latest arrival is the newest change",
+        "By the event's source timestamp, rounded to the minute to absorb clock drift",
+        "By the event with more non-null fields, since it carries the fuller record",
+        "By arrival order, since the event that arrived last is the newest change",
         "By the larger log position, since the log records the commit order"
       ],
       "correct": [
@@ -202,9 +202,9 @@
       "type": "single",
       "prompt": "Freight is recorded per shipment, and a shipment carries several order lines. After joining shipments to order lines, total freight is 3.9 times the shipments table. What went wrong?",
       "options": [
-        "Freight is in a different currency from revenue",
-        "Some shipments have no order lines",
-        "The join should have been a left join",
+        "Freight is recorded in a different currency from revenue and was not converted",
+        "Some shipments have no order lines, so the join could not match them",
+        "The join should have been a left join from shipments to order lines",
         "Freight was repeated on every line of the shipment instead of allocated"
       ],
       "correct": [
@@ -260,10 +260,10 @@
       "type": "single",
       "prompt": "A line ordered on 3 August must be costed at the supplier price valid that day. Which join condition finds it in the price history?",
       "options": [
-        "price.valid_from <= order_date and (price.valid_to > order_date or valid_to is null)",
-        "price.valid_from >= order_date, taking the earliest match",
-        "price.valid_from = order_date",
-        "the price row with the latest valid_from overall"
+        "valid_from <= order_date and (valid_to > order_date or valid_to is null)",
+        "valid_from >= order_date, taking the earliest matching price row",
+        "valid_from = order_date, matching the price that started on that day",
+        "The price row with the latest valid_from, which is the current price today"
       ],
       "correct": [
         0
@@ -312,12 +312,12 @@
     {
       "id": "de-lo4-block",
       "type": "single",
-      "prompt": "The November supplier batch arrives with a negative cost on one product. The contract check fails. What should the pipeline do?",
+      "prompt": "The November supplier batch has 37 rows, and one product arrives with a cost of -4.20. The contract check on the batch fails. What should the pipeline do?",
       "options": [
-        "Drop the bad row silently and load the rest",
-        "Load the batch and flag the row for finance to review",
-        "Replace the negative cost with the product's average cost",
-        "Stop the refresh so yesterday's mart stays in place, and alert the feed's owner"
+        "Drop the bad row without telling anyone and load the other 36 rows of the batch",
+        "Load the whole batch and flag the bad row for finance to review next week",
+        "Replace the negative cost with the product's average cost over the quarter",
+        "Stop the refresh, keep yesterday's mart in place and alert the feed's owner"
       ],
       "correct": [
         3
@@ -370,12 +370,12 @@
     {
       "id": "de-lo4-retry",
       "type": "single",
-      "prompt": "The supplier API answers 429 Too Many Requests on the third page. What is the right response in the pipeline?",
+      "prompt": "The supplier API answers 429 Too Many Requests on page 3 of 7. What is the right response in the pipeline?",
       "options": [
-        "Restart the load from the first page",
-        "Skip the page and continue with the next cursor",
+        "Restart the whole load from the first page so that no page is missed",
+        "Skip the page and continue with the next cursor, logging the gap",
         "Wait for the Retry-After interval, then request the same page again",
-        "Fail the run and alert the team immediately"
+        "Fail the run at once and alert the team that the supplier's API is down"
       ],
       "correct": [
         2
@@ -401,9 +401,9 @@
       "type": "single",
       "prompt": "October's supplier batch was blocked for three days and is now fixed. The mart is partitioned by month. What should be re-run?",
       "options": [
-        "Nothing: tomorrow's scheduled run will pick it up",
-        "Only the ingestion step for October",
-        "The whole pipeline for all months since August",
+        "Nothing: tomorrow's scheduled run will pick up the fixed batch",
+        "Only the ingestion step for October, which loads the fixed batch",
+        "The whole pipeline for every month since August, to be safe",
         "Only the October partition and the models downstream of it"
       ],
       "correct": [
@@ -455,10 +455,10 @@
       "type": "single",
       "prompt": "The Iceberg mart is partitioned by month(order_date). An analyst filters on order_date between 1 and 15 September. What must the analyst add to the query to skip other months?",
       "options": [
-        "A filter on the order_month partition column",
-        "A hint naming the September data files",
+        "A filter on the order_month partition column as well as order_date",
+        "A hint that names the September data files the engine should read",
         "Nothing: the engine derives the partition from the order_date filter",
-        "A cast of order_date to a month string"
+        "A cast of order_date to a month string, compared with the value '2026-09'"
       ],
       "correct": [
         2
@@ -482,12 +482,12 @@
     {
       "id": "de-lo5-snapshot",
       "type": "single",
-      "prompt": "Finance asks why the September margin changed since last week's report. The mart is an Iceberg table. What answers it fastest?",
+      "prompt": "Finance asks why the September margin in the mart fell from 24.1% to 23.6% since last week's report. The mart is an Iceberg table. What answers it fastest?",
       "options": [
-        "Restore last week's backup into a second database",
+        "Restore last week's backup into a second database and compare",
         "Query the table as of last week's snapshot and compare",
-        "Re-run the pipeline on last week's raw files",
-        "Read the transformation code's commit history"
+        "Re-run the pipeline on last week's raw files and compare the totals",
+        "Read the commit history of the transformation code since last week"
       ],
       "correct": [
         1
@@ -536,12 +536,12 @@
     {
       "id": "de-lo5-engines",
       "type": "single",
-      "prompt": "PyIceberg writes the mart and DuckDB reads it. DuckDB returns fewer rows than PyIceberg reports. What is the most likely cause?",
+      "prompt": "PyIceberg appends 6,075 lines to a mart of 11,590 lines and reports 17,665 rows. DuckDB, reading the same table, still returns 11,590. What is the most likely cause?",
       "options": [
         "DuckDB reads an older metadata file than the latest snapshot",
-        "DuckDB cannot read Parquet written by PyIceberg",
-        "DuckDB applies a default row limit to Iceberg scans",
-        "Iceberg tables lose rows when read by a second engine"
+        "DuckDB cannot read some of the Parquet files that PyIceberg wrote",
+        "DuckDB applies a default row limit when it scans an Iceberg table",
+        "Iceberg tables lose rows when a second engine reads them"
       ],
       "correct": [
         0
