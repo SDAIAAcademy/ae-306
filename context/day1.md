@@ -40,6 +40,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Measure a point lookup and an aggregate on a row store and a column store
 - Place a workload in a layer and justify it in one sentence
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#margin-problem] A wholesaler's margin report is wrong, and nobody can say by how much
 
 *The case for the week*
@@ -145,6 +147,8 @@ Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten
 - Query CSV and JSON files in place with DuckDB
 - Join lines to a price list valid on the order date
 - Reproduce a reference figure and explain each difference
+
+Course map: Day 1 of 4, session 2 of 4
 
 #### [day1#duckdb-in-process] DuckDB runs inside Python and reads files where they are
 
@@ -254,6 +258,8 @@ Query the raw extracts in place and reproduce finance's monthly margin without A
 - Build a label from a window that has closed
 - Join a changing value as of each row's moment with an as-of join
 - Test that no feature reads data from at or after the moment
+
+Course map: Day 1 of 4, session 3 of 4
 
 #### [day1#training-row-moment] A training row is a customer at a moment
 
@@ -399,6 +405,8 @@ Label each confirmed order by whether the customer orders again within seven day
 - Choose a partition column from a query log by its share of runs and its number of values
 - Sort rows inside files so that row-group statistics can skip
 - Measure the files and bytes each layout makes a query read
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#layout-after-format] You chose Parquet in FN-104; today you choose how its rows are laid out
 

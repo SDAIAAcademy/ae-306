@@ -51,6 +51,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Back off on 429 responses
 - Store load state with the data so a re-run adds nothing
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#supplier-api-shape] Twenty records a page, a cursor to the next, and a 429 every few calls
 
 *The wholesaler's supplier price API*
@@ -148,6 +150,8 @@ Load the paginated supplier price API into DuckDB with a stored cursor, survive 
 - Declare a REST resource with an incremental cursor and a primary key
 - Absorb a new source column and find it in the schema
 - Read a pipeline's load state and load history
+
+Course map: Day 2 of 4, session 2 of 4
 
 #### [day2#declare-not-write] Declare the key, the cursor and the merge; the library does the rest
 
@@ -247,6 +251,8 @@ Rebuild the supplier price load with dlt, absorb the new incoterm column, and in
 - Read a change event envelope and order events by log position
 - Apply updates and deletes to a copy with MERGE
 - Keep history as a type 2 dimension with valid ranges
+
+Course map: Day 2 of 4, session 3 of 4
 
 #### [day2#log-based-cdc] Read the database's log, not its tables
 
@@ -348,6 +354,8 @@ Apply the supplier change feed of updates and deletes, reconcile with the source
 - Tell a loud schema break from a silent change of meaning
 - Profile a batch against bands built from accepted batches
 - Write contract clauses for meaning and hold a batch that breaks them
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#batch-passed-margin-jumped] The November batch passed every test, and the week's margin more than doubled
 

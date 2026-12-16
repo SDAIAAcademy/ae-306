@@ -51,6 +51,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Build dimensions with an unknown member and a type 2 supplier
 - Find and fix a fan-out before it reaches a report
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#five-finance-questions] Finance asks five questions of the margin every month
 
 *Start from the questions*
@@ -163,6 +165,8 @@ Draw the margin star schema at order-line grain, build it, and check it against 
 - Plan a change in a development environment before production
 - Show that a rebuild skips unchanged models
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#models-as-files] One SQL file per model, in git; the dependencies come from the SQL
 
 *Transformations as code*
@@ -251,6 +255,8 @@ Build the wholesaler's staging and mart models as version-controlled SQL with SQ
 - Write not-null, unique, accepted-value and relationship tests
 - Write a data contract for a feed and compile it to SQL checks
 - Block a refresh when the contract fails, and say why
+
+Course map: Day 3 of 4, session 3 of 4
 
 #### [day3#four-test-kinds] Four kinds of test cover most of a staging table
 
@@ -387,6 +393,8 @@ Write tests and an ODCS contract for the supplier feed, compile the contract to 
 - Declare the pipeline as assets with dependencies and monthly partitions
 - Retry a flaky source and block on a failed check
 - Backfill one month after a fix
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#assets-graph] Declare the tables and what they depend on; the graph follows
 

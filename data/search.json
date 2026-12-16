@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.5",
+  "engine": "1.1.1",
   "build": {
     "at": "2026-12-15T08:59:57Z",
     "version": "2027.3.1",
@@ -33,7 +33,7 @@
       "n": 3,
       "session": 1,
       "title": "Platform shapes",
-      "text": "Session 1 Platform shapes Tell a transactional workload from an analytical one by its access pattern Measure a point lookup and an aggregate on a row store and a column store Place a workload in a layer and justify it in one sentence 01",
+      "text": "Session 1 Platform shapes Tell a transactional workload from an analytical one by its access pattern Measure a point lookup and an aggregate on a row store and a column store Place a workload in a layer and justify it in one sentence 01 Day 1 Store and query You are here Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production Capstone",
       "href": "../slides/day1.html#s1"
     },
     {
@@ -123,7 +123,7 @@
       "n": 13,
       "session": 2,
       "title": "Analytical SQL on a single node",
-      "text": "Session 2 Analytical SQL on a single node Query CSV and JSON files in place with DuckDB Join lines to a price list valid on the order date Reproduce a reference figure and explain each difference 02",
+      "text": "Session 2 Analytical SQL on a single node Query CSV and JSON files in place with DuckDB Join lines to a price list valid on the order date Reproduce a reference figure and explain each difference 02 Day 1 Store and query You are here Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production Capstone",
       "href": "../slides/day1.html#s2"
     },
     {
@@ -204,7 +204,7 @@
       "n": 22,
       "session": 3,
       "title": "Point-in-time joins",
-      "text": "Session 3 Point-in-time joins Build a label from a window that has closed Join a changing value as of each row's moment with an as-of join Test that no feature reads data from at or after the moment 03",
+      "text": "Session 3 Point-in-time joins Build a label from a window that has closed Join a changing value as of each row's moment with an as-of join Test that no feature reads data from at or after the moment 03 Day 1 Store and query You are here Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production Capstone",
       "href": "../slides/day1.html#s3"
     },
     {
@@ -312,7 +312,7 @@
       "n": 34,
       "session": 4,
       "title": "Partition design for the queries that run",
-      "text": "Session 4 Partition design for the queries that run Choose a partition column from a query log by its share of runs and its number of values Sort rows inside files so that row-group statistics can skip Measure the files and bytes each layout makes a query read 04",
+      "text": "Session 4 Partition design for the queries that run Choose a partition column from a query log by its share of runs and its number of values Sort rows inside files so that row-group statistics can skip Measure the files and bytes each layout makes a query read 04 Day 1 Store and query You are here Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production Capstone",
       "href": "../slides/day1.html#s4"
     },
     {
@@ -456,7 +456,7 @@
       "n": 4,
       "session": 1,
       "title": "Ingesting from APIs",
-      "text": "Session 1 Ingesting from APIs Follow every page of a cursor-paginated API Back off on 429 responses Store load state with the data so a re-run adds nothing 01",
+      "text": "Session 1 Ingesting from APIs Follow every page of a cursor-paginated API Back off on 429 responses Store load state with the data so a re-run adds nothing 01 Day 1 Store and query Day 2 Ingest and guard You are here Day 3 Model and test Day 4 Scale and production Capstone",
       "href": "../slides/day2.html#s1"
     },
     {
@@ -528,7 +528,7 @@
       "n": 12,
       "session": 2,
       "title": "Declarative ingestion pipelines",
-      "text": "Session 2 Declarative ingestion pipelines Declare a REST resource with an incremental cursor and a primary key Absorb a new source column and find it in the schema Read a pipeline's load state and load history 02",
+      "text": "Session 2 Declarative ingestion pipelines Declare a REST resource with an incremental cursor and a primary key Absorb a new source column and find it in the schema Read a pipeline's load state and load history 02 Day 1 Store and query Day 2 Ingest and guard You are here Day 3 Model and test Day 4 Scale and production Capstone",
       "href": "../slides/day2.html#s2"
     },
     {
@@ -600,7 +600,7 @@
       "n": 20,
       "session": 3,
       "title": "Change data capture, merge and history",
-      "text": "Session 3 Change data capture, merge and history Read a change event envelope and order events by log position Apply updates and deletes to a copy with MERGE Keep history as a type 2 dimension with valid ranges 03",
+      "text": "Session 3 Change data capture, merge and history Read a change event envelope and order events by log position Apply updates and deletes to a copy with MERGE Keep history as a type 2 dimension with valid ranges 03 Day 1 Store and query Day 2 Ingest and guard You are here Day 3 Model and test Day 4 Scale and production Capstone",
       "href": "../slides/day2.html#s3"
     },
     {
@@ -672,7 +672,7 @@
       "n": 28,
       "session": 4,
       "title": "Silent upstream changes",
-      "text": "Session 4 Silent upstream changes Tell a loud schema break from a silent change of meaning Profile a batch against bands built from accepted batches Write contract clauses for meaning and hold a batch that breaks them 04",
+      "text": "Session 4 Silent upstream changes Tell a loud schema break from a silent change of meaning Profile a batch against bands built from accepted batches Write contract clauses for meaning and hold a batch that breaks them 04 Day 1 Store and query Day 2 Ingest and guard You are here Day 3 Model and test Day 4 Scale and production Capstone",
       "href": "../slides/day2.html#s4"
     },
     {
@@ -825,7 +825,7 @@
       "n": 4,
       "session": 1,
       "title": "Dimensional modelling",
-      "text": "Session 1 Dimensional modelling State the grain of a fact table in one sentence and test it Build dimensions with an unknown member and a type 2 supplier Find and fix a fan-out before it reaches a report 01",
+      "text": "Session 1 Dimensional modelling State the grain of a fact table in one sentence and test it Build dimensions with an unknown member and a type 2 supplier Find and fix a fan-out before it reaches a report 01 Day 1 Store and query Day 2 Ingest and guard Day 3 Model and test You are here Day 4 Scale and production Capstone",
       "href": "../slides/day3.html#s1"
     },
     {
@@ -915,7 +915,7 @@
       "n": 14,
       "session": 2,
       "title": "Transformations as code",
-      "text": "Session 2 Transformations as code Write staging and mart models as SQL files under version control Plan a change in a development environment before production Show that a rebuild skips unchanged models 02",
+      "text": "Session 2 Transformations as code Write staging and mart models as SQL files under version control Plan a change in a development environment before production Show that a rebuild skips unchanged models 02 Day 1 Store and query Day 2 Ingest and guard Day 3 Model and test You are here Day 4 Scale and production Capstone",
       "href": "../slides/day3.html#s2"
     },
     {
@@ -987,7 +987,7 @@
       "n": 22,
       "session": 3,
       "title": "Data quality tests and contracts",
-      "text": "Session 3 Data quality tests and contracts Write not-null, unique, accepted-value and relationship tests Write a data contract for a feed and compile it to SQL checks Block a refresh when the contract fails, and say why 03",
+      "text": "Session 3 Data quality tests and contracts Write not-null, unique, accepted-value and relationship tests Write a data contract for a feed and compile it to SQL checks Block a refresh when the contract fails, and say why 03 Day 1 Store and query Day 2 Ingest and guard Day 3 Model and test You are here Day 4 Scale and production Capstone",
       "href": "../slides/day3.html#s3"
     },
     {
@@ -1077,7 +1077,7 @@
       "n": 32,
       "session": 4,
       "title": "Orchestration",
-      "text": "Session 4 Orchestration Declare the pipeline as assets with dependencies and monthly partitions Retry a flaky source and block on a failed check Backfill one month after a fix 04",
+      "text": "Session 4 Orchestration Declare the pipeline as assets with dependencies and monthly partitions Retry a flaky source and block on a failed check Backfill one month after a fix 04 Day 1 Store and query Day 2 Ingest and guard Day 3 Model and test You are here Day 4 Scale and production Capstone",
       "href": "../slides/day3.html#s4"
     },
     {
@@ -1194,7 +1194,7 @@
       "n": 4,
       "session": 1,
       "title": "Open table formats",
-      "text": "Session 1 Open table formats Write a table in an open format with a partition spec Evolve its schema without rewriting data Query an earlier snapshot from a second engine 01",
+      "text": "Session 1 Open table formats Write a table in an open format with a partition spec Evolve its schema without rewriting data Query an earlier snapshot from a second engine 01 Day 1 Store and query Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production You are here Capstone",
       "href": "../slides/day4.html#s1"
     },
     {
@@ -1275,7 +1275,7 @@
       "n": 13,
       "session": 2,
       "title": "Distributed processing when measured",
-      "text": "Session 2 Distributed processing when measured Explain partitions, shuffles and stages in a distributed engine Run the same transformation on a local cluster and a single node Decide from measured time and memory, not from habit 02",
+      "text": "Session 2 Distributed processing when measured Explain partitions, shuffles and stages in a distributed engine Run the same transformation on a local cluster and a single node Decide from measured time and memory, not from habit 02 Day 1 Store and query Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production You are here Capstone",
       "href": "../slides/day4.html#s2"
     },
     {
@@ -1338,7 +1338,7 @@
       "n": 20,
       "session": 3,
       "title": "Streaming fundamentals",
-      "text": "Session 3 Streaming fundamentals Consume a log by offset and commit progress Make a consumer idempotent under at-least-once delivery Window by event time with a watermark and reconcile with batch 03",
+      "text": "Session 3 Streaming fundamentals Consume a log by offset and commit progress Make a consumer idempotent under at-least-once delivery Window by event time with a watermark and reconcile with batch 03 Day 1 Store and query Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production You are here Capstone",
       "href": "../slides/day4.html#s3"
     },
     {
@@ -1401,7 +1401,7 @@
       "n": 27,
       "session": 4,
       "title": "Feature pipelines for training and serving",
-      "text": "Session 4 Feature pipelines for training and serving Find the causes of train-serve skew by replaying requests through both paths Compute training and serving features from one definition Backfill a new feature without reading the future 04",
+      "text": "Session 4 Feature pipelines for training and serving Find the causes of train-serve skew by replaying requests through both paths Compute training and serving features from one definition Backfill a new feature without reading the future 04 Day 1 Store and query Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production You are here Capstone",
       "href": "../slides/day4.html#s4"
     },
     {

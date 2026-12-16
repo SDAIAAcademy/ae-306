@@ -56,6 +56,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Measure a point lookup and an aggregate on a row store and a column store
 - Place a workload in a layer and justify it in one sentence
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#margin-problem] A wholesaler's margin report is wrong, and nobody can say by how much
 
 *The case for the week*
@@ -161,6 +163,8 @@ Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten
 - Query CSV and JSON files in place with DuckDB
 - Join lines to a price list valid on the order date
 - Reproduce a reference figure and explain each difference
+
+Course map: Day 1 of 4, session 2 of 4
 
 #### [day1#duckdb-in-process] DuckDB runs inside Python and reads files where they are
 
@@ -270,6 +274,8 @@ Query the raw extracts in place and reproduce finance's monthly margin without A
 - Build a label from a window that has closed
 - Join a changing value as of each row's moment with an as-of join
 - Test that no feature reads data from at or after the moment
+
+Course map: Day 1 of 4, session 3 of 4
 
 #### [day1#training-row-moment] A training row is a customer at a moment
 
@@ -415,6 +421,8 @@ Label each confirmed order by whether the customer orders again within seven day
 - Choose a partition column from a query log by its share of runs and its number of values
 - Sort rows inside files so that row-group statistics can skip
 - Measure the files and bytes each layout makes a query read
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#layout-after-format] You chose Parquet in FN-104; today you choose how its rows are laid out
 
@@ -591,6 +599,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Back off on 429 responses
 - Store load state with the data so a re-run adds nothing
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#supplier-api-shape] Twenty records a page, a cursor to the next, and a 429 every few calls
 
 *The wholesaler's supplier price API*
@@ -688,6 +698,8 @@ Load the paginated supplier price API into DuckDB with a stored cursor, survive 
 - Declare a REST resource with an incremental cursor and a primary key
 - Absorb a new source column and find it in the schema
 - Read a pipeline's load state and load history
+
+Course map: Day 2 of 4, session 2 of 4
 
 #### [day2#declare-not-write] Declare the key, the cursor and the merge; the library does the rest
 
@@ -787,6 +799,8 @@ Rebuild the supplier price load with dlt, absorb the new incoterm column, and in
 - Read a change event envelope and order events by log position
 - Apply updates and deletes to a copy with MERGE
 - Keep history as a type 2 dimension with valid ranges
+
+Course map: Day 2 of 4, session 3 of 4
 
 #### [day2#log-based-cdc] Read the database's log, not its tables
 
@@ -888,6 +902,8 @@ Apply the supplier change feed of updates and deletes, reconcile with the source
 - Tell a loud schema break from a silent change of meaning
 - Profile a batch against bands built from accepted batches
 - Write contract clauses for meaning and hold a batch that breaks them
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#batch-passed-margin-jumped] The November batch passed every test, and the week's margin more than doubled
 
@@ -1082,6 +1098,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Build dimensions with an unknown member and a type 2 supplier
 - Find and fix a fan-out before it reaches a report
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#five-finance-questions] Finance asks five questions of the margin every month
 
 *Start from the questions*
@@ -1194,6 +1212,8 @@ Draw the margin star schema at order-line grain, build it, and check it against 
 - Plan a change in a development environment before production
 - Show that a rebuild skips unchanged models
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#models-as-files] One SQL file per model, in git; the dependencies come from the SQL
 
 *Transformations as code*
@@ -1282,6 +1302,8 @@ Build the wholesaler's staging and mart models as version-controlled SQL with SQ
 - Write not-null, unique, accepted-value and relationship tests
 - Write a data contract for a feed and compile it to SQL checks
 - Block a refresh when the contract fails, and say why
+
+Course map: Day 3 of 4, session 3 of 4
 
 #### [day3#four-test-kinds] Four kinds of test cover most of a staging table
 
@@ -1418,6 +1440,8 @@ Write tests and an ODCS contract for the supplier feed, compile the contract to 
 - Declare the pipeline as assets with dependencies and monthly partitions
 - Retry a flaky source and block on a failed check
 - Backfill one month after a fix
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#assets-graph] Declare the tables and what they depend on; the graph follows
 
@@ -1560,6 +1584,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Evolve its schema without rewriting data
 - Query an earlier snapshot from a second engine
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#why-table-format] A folder of Parquet files is not a table
 
 *Open table formats*
@@ -1670,6 +1696,8 @@ Write the margin mart to an Iceberg table partitioned by month, add a column, ap
 - Run the same transformation on a local cluster and a single node
 - Decide from measured time and memory, not from habit
 
+Course map: Day 4 of 4, session 2 of 4
+
 #### [day4#partitions-shuffles-stages] Partitions, shuffles and stages
 
 *Distributed processing*
@@ -1751,6 +1779,8 @@ Run the heaviest transformation, the as-of margin join, on Dask in local cluster
 - Make a consumer idempotent under at-least-once delivery
 - Window by event time with a watermark and reconcile with batch
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#log-offsets-groups] A log, offsets and consumer groups
 
 *Streaming fundamentals*
@@ -1825,6 +1855,8 @@ Consume shipment events from a local single-broker log, survive a crash without 
 - Find the causes of train-serve skew by replaying requests through both paths
 - Compute training and serving features from one definition
 - Backfill a new feature without reading the future
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#model-sees-two-numbers] The model learnt from one number and is scored on another
 

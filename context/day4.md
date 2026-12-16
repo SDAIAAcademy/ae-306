@@ -51,6 +51,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Evolve its schema without rewriting data
 - Query an earlier snapshot from a second engine
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#why-table-format] A folder of Parquet files is not a table
 
 *Open table formats*
@@ -161,6 +163,8 @@ Write the margin mart to an Iceberg table partitioned by month, add a column, ap
 - Run the same transformation on a local cluster and a single node
 - Decide from measured time and memory, not from habit
 
+Course map: Day 4 of 4, session 2 of 4
+
 #### [day4#partitions-shuffles-stages] Partitions, shuffles and stages
 
 *Distributed processing*
@@ -242,6 +246,8 @@ Run the heaviest transformation, the as-of margin join, on Dask in local cluster
 - Make a consumer idempotent under at-least-once delivery
 - Window by event time with a watermark and reconcile with batch
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#log-offsets-groups] A log, offsets and consumer groups
 
 *Streaming fundamentals*
@@ -316,6 +322,8 @@ Consume shipment events from a local single-broker log, survive a crash without 
 - Find the causes of train-serve skew by replaying requests through both paths
 - Compute training and serving features from one definition
 - Backfill a new feature without reading the future
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#model-sees-two-numbers] The model learnt from one number and is scored on another
 

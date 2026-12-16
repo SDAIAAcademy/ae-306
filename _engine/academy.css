@@ -685,6 +685,28 @@ html:not(.ax-js) .frag, .ax-view-read .frag, .ax-view-print .frag { opacity: 1; 
 .callout.warn { --c: var(--coral); --c-text: var(--coral-text); }
 .callout.tip { --c: var(--teal); --c-text: var(--teal-text); }
 .callout.note { --c: var(--purple); --c-text: var(--purple-text); }
+/* recap: a quiet navy, with a "look back" arrow at its start, for what an earlier session taught
+   and this one builds on */
+.callout.recap { --c: var(--navy); --c-text: var(--navy-text); --ax-recap-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 12a8.5 8.5 0 1 0 2.6-6.1'/%3E%3Cpath d='M3.5 3.8v4.6h4.6'/%3E%3Cpath d='M12 7.6V12l3 2'/%3E%3C/svg%3E"); }
+:where(.deck) .callout.recap { position: relative; padding-inline-start: 82px; }
+:where(.deck) .callout.recap::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 34px;
+  inset-block-start: 24px;
+  width: 32px;
+  height: 32px;
+  background: var(--c-text);
+  -webkit-mask: var(--ax-recap-icon) center / contain no-repeat;
+  mask: var(--ax-recap-icon) center / contain no-repeat;
+}
+:where([dir="rtl"]) :where(.deck) .callout.recap::before { transform: scaleX(-1); }
+
+/* <dfn>: where a term is defined. Upright and bold, underlined in the track's colour, on light
+   slides and dark ones; data-term gives the form the term checks match (docs/authoring.md) */
+:where(.deck) dfn { font-style: normal; font-weight: 700; text-decoration: underline; text-decoration-color: var(--track-text); text-decoration-thickness: .1em; text-underline-offset: .2em; text-decoration-skip-ink: none; }
+:where(.deck) :is(.slide.title, .slide.section, .slide.break, .slide.dark) dfn { text-decoration-color: var(--track-on-dark); }
+:where(.deck) :is(.slide.title, .slide.section, .slide.break, .slide.dark) :is(.card, .callout, .flow .step, table, .opts > .opt, .chat .msg, figure) dfn { text-decoration-color: var(--track-text); }
 
 /* ---------- tables ---------- */
 :where(.deck) table.t { border-collapse: collapse; width: 100%; font-size: 23px; background: var(--white); color: var(--ink); border-radius: var(--r-table); overflow: hidden; }
@@ -696,6 +718,7 @@ html:not(.ax-js) .frag, .ax-view-read .frag, .ax-view-print .frag { opacity: 1; 
 :where(.deck) table.t.small :is(th, td) { padding: 9px 14px; }
 :where(.deck) table.t td.ar { text-align: var(--ax-start); } /* Arabic text in a cell lines up with the page, not with itself */
 :where(.deck) table.t th .muted { color: var(--on-dark-2); font-weight: 400; }
+:where(.deck) table.t th code { background: var(--on-dark-fill); color: var(--on-dark); } /* the header row is navy on every slide: code there is light on a light tint, never navy on navy */
 :where(.deck) table.t tr.hl td { background: color-mix(in srgb, var(--track-color) 18%, var(--white)); font-weight: 600; }
 
 /* ---------- code: highlighted at build time; code always reads left to right ---------- */
@@ -1444,9 +1467,24 @@ textarea.ax-input { resize: vertical; }
 
 :where(html[data-ax="lab"]) .callout { border-radius: var(--r-chip); padding: 12px 18px; margin: 12px 0; background: color-mix(in srgb, var(--c, var(--teal)) 9%, var(--white)); border-inline-start: 6px solid var(--c, var(--teal)); }
 :where(html[data-ax="lab"]) .callout > :last-child { margin-bottom: 0; }
+:where(html[data-ax="lab"]) .callout.recap { position: relative; padding-inline-start: 48px; }
+:where(html[data-ax="lab"]) .callout.recap::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 16px;
+  inset-block-start: 14px;
+  width: 20px;
+  height: 20px;
+  background: var(--c-text);
+  -webkit-mask: var(--ax-recap-icon) center / contain no-repeat;
+  mask: var(--ax-recap-icon) center / contain no-repeat;
+}
+:where([dir="rtl"]) :where(html[data-ax="lab"]) .callout.recap::before { transform: scaleX(-1); }
+:where(html[data-ax="lab"]) dfn { font-style: normal; font-weight: 700; text-decoration: underline; text-decoration-color: var(--track-text); text-decoration-thickness: .1em; text-underline-offset: .2em; text-decoration-skip-ink: none; }
 
 :where(html[data-ax="lab"]) table { width: 100%; border-collapse: collapse; font-size: 15.5px; background: var(--white); border-radius: var(--r-chip); overflow: hidden; margin: 10px 0; }
 :where(html[data-ax="lab"]) th { background: var(--navy); color: var(--white); text-align: start; font-weight: 600; padding: 9px 14px; }
+:where(html[data-ax="lab"]) th code { background: var(--on-dark-fill); color: var(--on-dark); }
 :where(html[data-ax="lab"]) td { padding: 9px 14px; border-top: 1px solid var(--paper-2); vertical-align: top; }
 :where(html[data-ax="lab"]) td.fill { min-width: 140px; color: var(--muted); }
 :where(html[data-ax="lab"]) :is(td, th).num { text-align: end; font-variant-numeric: tabular-nums; }
@@ -1492,6 +1530,277 @@ textarea.ax-input { resize: vertical; }
   :where(html[data-ax="lab"]) .pager { display: none; }
   :where(html[data-ax="lab"]) details { display: block; }
   :where(html[data-ax="lab"]) .step { break-inside: avoid; }
+}
+
+/* ======== theme/map.css ======== */
+/* SDAIA Academy engine · the course map ("you are here")
+   Drawn by the build (src/build/lib/course-map.mjs) on every generated section slide and on a
+   generated map slide (data-auto="map"); docs/components.md, "The course map".
+
+   .ax-map.journey   the units in order, each with its sessions as stops
+   .ax-map.parts     what the course builds, part by part, joined by arrows
+   .ax-map.full      the map slide: one column per unit, or one card per part
+
+   States read without colour: done is a filled shape with a check mark, now is the pill that
+   says "You are here" (aria-current="step"), next is a hollow outline; the line between stops
+   is solid up to here and dashed after; the unit you are in is framed. The map reads on light
+   slides and on dark ones (the section slide is dark), on a phone and in print. */
+
+:where(.deck) .ax-map {
+  --map-fg: var(--ink);
+  --map-strong: var(--navy);
+  --map-dim: var(--muted);
+  --map-line: color-mix(in srgb, var(--navy) 55%, transparent);
+  --map-next: color-mix(in srgb, var(--navy) 45%, transparent);
+  --map-done: var(--navy);
+  --map-check: var(--white);
+  --map-panel: color-mix(in srgb, var(--track-color) 12%, var(--white));
+  --map-box: var(--white);
+  --map-edge: var(--line);
+  color: var(--map-fg);
+  font-size: 19px;
+  line-height: 1.3;
+}
+:where(.deck) :is(.slide.title, .slide.section, .slide.break, .slide.dark) .ax-map {
+  --map-fg: var(--on-dark-2);
+  --map-strong: var(--on-dark);
+  --map-dim: var(--on-dark-3);
+  --map-line: var(--on-dark-2);
+  --map-next: var(--on-dark-line-2);
+  --map-done: var(--on-dark-1);
+  --map-check: var(--navy);
+  --map-panel: var(--on-dark-fill-2);
+  --map-box: var(--on-dark-fill-2);
+  --map-edge: var(--on-dark-line);
+}
+:where(.deck) .ax-map :is(ol, ul) { list-style: none; margin: 0; padding: 0; }
+:where(.deck) .ax-map :is(ol, ul) > li { margin: 0; padding-inline-start: 0; }
+:where(.deck) .ax-map p { margin: 0; }
+
+/* the shapes: a disc for a session, a diamond for a unit without sessions */
+:where(.deck) .ax-map-dot { flex: none; width: 26px; height: 26px; overflow: visible; }
+:where(.deck) .ax-map-dot .shape { fill: none; stroke: var(--map-next); stroke-width: 2.4; }
+:where(.deck) .done > .ax-map-dot .shape, :where(.deck) .done .ax-map-head > .ax-map-dot .shape, :where(.deck) .ax-map-box > .ax-map-dot .shape { fill: var(--map-done); stroke: var(--map-done); }
+:where(.deck) .ax-map-dot .check { fill: none; stroke: var(--map-check); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+:where(.deck) :is(.now, .ax-map-pin) > .ax-map-dot .shape { fill: var(--ink); stroke: var(--ink); }
+
+/* "You are here": a pill in the track colour */
+:where(.deck) .ax-map-here {
+  display: inline-block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--track-color);
+  border-radius: var(--r-pill);
+  padding: 3px 12px;
+}
+
+/* ---------- the journey on a section slide: one row of units, each with its stops ---------- */
+:where(.deck) .slide.section[data-map]:not([data-map="off"]) .ax-map { margin-block-start: auto; padding-block-start: 20px; }
+:where(.deck) .slide.section[data-map]:not([data-map="off"]) > .body > :first-child { margin-block-start: auto; }
+/* the title and outcomes make room for the map: a slightly smaller title, closer outcomes */
+:where(.deck) .slide.section[data-map]:not([data-map="off"]) h1 { font-size: calc(var(--fs-section) * .9); }
+:where(.deck) .slide.section[data-map]:not([data-map="off"]) .outcomes { margin-top: 28px; font-size: 25px; }
+:where(.deck) .slide.section[data-map]:not([data-map="off"]) .outcomes > li { margin-bottom: 10px; }
+/* a crowded one (course-map.mjs estimates it; the map is then "slim") closes up a little more */
+:where(.deck) .slide.section:has(.ax-map.slim) .outcomes { margin-top: 20px; }
+:where(.deck) .slide.section:has(.ax-map.slim) .outcomes > li { margin-bottom: 5px; }
+/* the outlined session number steps up to the top corner, out of the map's way */
+:where(.deck) .slide.section[data-map]:not([data-map="off"]) .sess-no { bottom: auto; top: calc(var(--slide-pad-top) - 6px); font-size: calc(var(--fs-sess-no) * .8); }
+
+:where(.deck) .ax-map.journey:not(.full) .ax-map-units { display: flex; gap: 14px; align-items: stretch; }
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit {
+  display: flex;
+  flex-direction: column;
+  flex: 3 1 0;
+  min-width: 0;
+  padding: 8px 14px 10px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+}
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit.now { border-color: var(--track-color); background: var(--map-panel); }
+/* a crowded section slide (course-map.mjs estimates it) gets heads of one line */
+:where(.deck) .ax-map.slim:not(.full) .ax-map-head { -webkit-line-clamp: 1; }
+/* a unit's share of the row is its weight (course-map.mjs): its stops, at least 3, and 3 more
+   for the unit you are in */
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit[data-w="4"] { flex-grow: 4; }
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit[data-w="5"] { flex-grow: 5; }
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit[data-w="6"] { flex-grow: 6; }
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit[data-w="7"] { flex-grow: 7; }
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit[data-w="8"] { flex-grow: 8; }
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit[data-w="9"] { flex-grow: 9; }
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit[data-w="10"] { flex-grow: 10; }
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit[data-w="11"] { flex-grow: 11; }
+:where(.deck) .ax-map.journey:not(.full) .ax-map-unit[data-w="12"] { flex-grow: 12; }
+:where(.deck) .ax-map.journey:not(.full) .ax-map-head {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-block-end: 8px;
+  overflow-wrap: break-word;
+}
+:where(.deck) .ax-map-head b {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: var(--ls-label);
+  text-transform: var(--case-label);
+  color: var(--map-dim);
+  margin-inline-end: 4px;
+}
+:where(.deck) .ax-map-unit.now .ax-map-head { color: var(--map-strong); }
+:where(.deck) .ax-map-unit.now .ax-map-head b { color: var(--track-text); }
+:where(.deck) :is(.slide.title, .slide.section, .slide.break, .slide.dark) .ax-map-unit.now .ax-map-head b { color: var(--track-on-dark); }
+
+/* the stops, joined by a line: solid into a stop that is done or here, dashed into one to come */
+:where(.deck) .ax-map .ax-map-stops { display: flex; align-items: center; min-height: 34px; margin-block-start: auto; }
+:where(.deck) .ax-map-stop { display: flex; align-items: center; flex: none; }
+:where(.deck) .ax-map-stop + .ax-map-stop { flex: 1 1 0; }
+:where(.deck) .ax-map-stop + .ax-map-stop::before {
+  content: "";
+  flex: 1 1 auto;
+  min-width: 6px;
+  margin-inline: 4px;
+  border-block-start: 3px dashed var(--map-next);
+}
+:where(.deck) .ax-map-stop:is(.done, .now) + .ax-map-stop::before { border-block-start-color: var(--map-next); }
+:where(.deck) .ax-map-stop + .ax-map-stop:is(.done, .now)::before { border-block-start-style: solid; border-block-start-color: var(--map-line); }
+:where(.deck) .ax-map-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  background: var(--track-color);
+  border-radius: var(--r-pill);
+  padding-block: 3px;
+  padding-inline: 4px 12px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--track-color) 30%, transparent);
+}
+:where(.deck) .ax-map-stop + .ax-map-stop.now::before { margin-inline-end: 8px; }
+:where(.deck) .ax-map-stop.now:not(:last-child) { margin-inline-end: 8px; }
+:where(.deck) .ax-map-pin .ax-map-here { padding: 0; background: none; }
+
+/* ---------- what the course builds, on a section slide: a row of parts joined by arrows ---------- */
+:where(.deck) .ax-map.parts:not(.full) .ax-map-parts { display: flex; flex-wrap: wrap; align-items: center; row-gap: 22px; padding-block-start: 10px; }
+:where(.deck) .ax-map-part { display: flex; align-items: center; min-width: 0; }
+:where(.deck) .ax-map-arrow { flex: none; width: 30px; height: 30px; margin-inline: 4px; fill: none; stroke: var(--map-dim); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+:where([dir="rtl"]) :where(.deck) .ax-map-arrow { transform: scaleX(-1); }
+:where(.deck) .ax-map.parts:not(.full) .ax-map-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 360px;
+  padding: 8px 16px;
+  border: 2px dashed var(--map-next);
+  border-radius: 12px;
+  font-size: 21px;
+  color: var(--map-fg);
+}
+:where(.deck) .ax-map.parts:not(.full) .ax-map-box > .ax-map-dot { width: 22px; height: 22px; }
+:where(.deck) .ax-map.parts .ax-map-part.done .ax-map-box { border-style: solid; border-color: var(--map-line); }
+:where(.deck) .ax-map.parts .ax-map-part.now .ax-map-box { border: 3px solid var(--track-color); background: var(--map-panel); color: var(--map-strong); font-weight: 700; }
+/* a crowded section slide: smaller boxes, closer rows */
+:where(.deck) .ax-map.parts.slim:not(.full) .ax-map-parts { row-gap: 16px; padding-block-start: 6px; }
+:where(.deck) .ax-map.parts.slim:not(.full) .ax-map-box { font-size: 19px; padding-block: 5px; }
+:where(.deck) .ax-map.parts.slim:not(.full) .ax-map-part.now .ax-map-box { padding-block-start: 9px; }
+:where(.deck) .ax-map.parts:not(.full) .ax-map-part.now .ax-map-here {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 12px;
+  transform: translateY(50%);
+  font-size: 15px;
+  padding: 1px 10px;
+}
+:where(.deck) .ax-map.parts:not(.full) .ax-map-part.now .ax-map-box { padding-block-start: 12px; }
+
+/* ---------- the map slide: one column per unit, or one card per part ---------- */
+:where(.deck) .ax-map.full.journey .ax-map-units { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; align-items: stretch; }
+:where(.deck) .ax-map.full .ax-map-unit,
+:where(.deck) .ax-map.full .ax-map-box {
+  background: var(--map-box);
+  border: 1px solid var(--map-edge);
+  border-radius: var(--r-card);
+  padding: 16px 18px 18px;
+  min-width: 0;
+}
+:where(.deck) .ax-map.full .ax-map-unit.now,
+:where(.deck) .ax-map.full .ax-map-part.now .ax-map-box { border: 3px solid var(--track-color); background: var(--map-panel); }
+:where(.deck) .ax-map.full .ax-map-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+:where(.deck) .ax-map.full .ax-map-head .ax-map-here { font-size: 16px; padding: 2px 10px; }
+:where(.deck) .ax-map.full .ax-map-title { font-size: 23px; font-weight: 700; line-height: 1.2; color: var(--map-strong); margin-block: 6px 14px; overflow-wrap: break-word; }
+/* a session: its shape, then its title with its lab and "You are here" in the same line */
+:where(.deck) .ax-map.full .ax-map-sessions > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; align-items: start; font-size: 19px; line-height: 1.3; margin-block-end: 12px; overflow-wrap: break-word; }
+:where(.deck) .ax-map.full .ax-map-sessions .ax-map-dot { width: 22px; height: 22px; margin-block-start: 2px; }
+:where(.deck) .ax-map.full .ax-map-sessions .now .ax-map-name { font-weight: 700; color: var(--map-strong); }
+:where(.deck) .ax-map.full .ax-map-sessions .ax-map-here { font-size: 15px; padding: 1px 9px; vertical-align: 1px; }
+:where(.deck) .ax-map-lab {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--map-dim);
+  border: 1px solid var(--map-edge);
+  border-radius: var(--r-tag);
+  padding: 0 8px;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+/* five units or more: the sizes course-map.mjs plans the map slide with */
+:where(.deck) .ax-map.full:is([data-units="5"], [data-units="6"]) .ax-map-title { font-size: 20px; }
+:where(.deck) .ax-map.full:is([data-units="5"], [data-units="6"]) .ax-map-sessions > li { font-size: 17px; }
+:where(.deck) .ax-map.full:is([data-units="7"], [data-units="8"], [data-units="9"], [data-units="10"], [data-units="11"], [data-units="12"]) .ax-map-title { font-size: 18px; }
+:where(.deck) .ax-map.full:is([data-units="7"], [data-units="8"], [data-units="9"], [data-units="10"], [data-units="11"], [data-units="12"]) .ax-map-sessions > li { font-size: 16px; }
+
+:where(.deck) .ax-map.full.parts .ax-map-parts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 0; align-items: stretch; }
+:where(.deck) .ax-map.full.parts .ax-map-parts:has(> li:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:where(.deck) .ax-map.full.parts .ax-map-parts:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:where(.deck) .ax-map.full.parts .ax-map-parts:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:where(.deck) .ax-map.full.parts .ax-map-parts:has(> li:nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:where(.deck) .ax-map.full.parts .ax-map-parts:has(> li:nth-child(7):last-child),
+:where(.deck) .ax-map.full.parts .ax-map-parts:has(> li:nth-child(8):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:where(.deck) .ax-map.full.parts .ax-map-part { align-items: stretch; }
+:where(.deck) .ax-map.full.parts .ax-map-part:first-child { padding-inline-start: 38px; }
+:where(.deck) .ax-map.full.parts .ax-map-arrow { align-self: center; }
+:where(.deck) .ax-map.full.parts .ax-map-box { flex: 1 1 auto; }
+:where(.deck) .ax-map.full.parts .ax-map-head b.ax-map-name { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: normal; text-transform: none; color: var(--map-strong); margin: 0; overflow-wrap: break-word; }
+:where(.deck) .ax-map.full.parts .ax-map-head { align-items: flex-start; }
+:where(.deck) .ax-map.full.parts .ax-map-head > .ax-map-dot { width: 22px; height: 22px; margin-block-start: 3px; }
+:where(.deck) .ax-map.full.parts .ax-map-part.next .ax-map-box { border-style: dashed; border-width: 2px; border-color: var(--map-next); }
+:where(.deck) .ax-map-by { margin-block-start: 10px; font-size: 17px; color: var(--map-dim); }
+:where(.deck) .ax-map-by > li { margin-block-end: 2px; }
+
+/* ---------- the reading view on a phone: the map wraps, never wider than the column ---------- */
+@media screen and (max-width: 899.98px) {
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map { font-size: 14px; padding-block-start: 14px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide.section:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"]))[data-map]:not([data-map="off"]) .sess-no { position: static; font-size: var(--fs-sess-no); }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.journey:not(.full) .ax-map-units { flex-wrap: wrap; gap: 6px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.journey:not(.full) .ax-map-unit { flex: 1 1 40%; padding: 6px 8px 8px; border-radius: 10px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.journey:not(.full) .ax-map-unit.now { flex-basis: 100%; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map-head { margin-block-end: 6px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map-head b { font-size: 12.5px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map-dot { width: 18px; height: 18px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map-stops { min-height: 24px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map-stop + .ax-map-stop::before { border-block-start-width: 2px; min-width: 4px; margin-inline: 2px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map-here { font-size: 13px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.parts:not(.full) .ax-map-box { font-size: 14px; padding: 5px 10px; max-width: 100%; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.parts:not(.full) .ax-map-part.now .ax-map-here { font-size: 12.5px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map-arrow { width: 18px; height: 18px; margin-inline: 2px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.full.journey .ax-map-units { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.full :is(.ax-map-unit, .ax-map-box) { padding: 10px 12px; border-radius: 10px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.full .ax-map-title { font-size: 16px; margin-block: 4px 8px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.full .ax-map-sessions > li { font-size: 14px; grid-template-columns: 18px minmax(0, 1fr); margin-block-end: 6px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.full :is(.ax-map-lab, .ax-map-by) { font-size: 13px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.full.parts .ax-map-parts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.full.parts .ax-map-part:first-child { padding-inline-start: 22px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .ax-map.full.parts .ax-map-name { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.deck) .ax-map * { transition: none; }
 }
 
 /* ======== theme/page.css ======== */
@@ -2946,6 +3255,8 @@ html.ax-overview .ax-ov-bar {
   :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .card ul { padding-inline-start: 18px; }
   :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .pill { padding: 2px 10px; margin-block: 0 6px; margin-inline: 0 4px; }
   :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .callout { padding-block: 12px; padding-inline: 19px 14px; font-size: var(--fs-small); box-shadow: inset calc(5px * var(--ax-dir)) 0 0 var(--c, var(--teal)); }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .callout.recap { padding-inline-start: 44px; }
+  :is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) :where(.deck) > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) .callout.recap::before { inset-inline-start: 15px; inset-block-start: 13px; width: 20px; height: 20px; }
 
   /* tables: a table that does not fit scrolls sideways inside its own box, never the page. With
      one body (the usual case) the body is the table, so a narrow table still fills the width. */

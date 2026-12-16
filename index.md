@@ -214,4 +214,4 @@ The margin mart from raw sources to an Apache Iceberg table, built on the course
 
 SDAIA Academy · AI Engineering Track · Modern Data Engineering
 
-Course version 2027.3.1 · engine 1.0.5 · built 2026-12-15 · commit 672dd7e
+Course version 2027.3.1 · engine 1.1.1 · built 2026-12-15 · commit 672dd7e
