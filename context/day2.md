@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -53,9 +53,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 Course map: Day 2 of 4, session 1 of 4
 
-#### [day2#supplier-api-shape] Twenty records a page, a cursor to the next, and a 429 every few calls
+#### [day2#supplier-api-shape] A program asks for prices and gets one page of twenty
 
-*The wholesaler's supplier price API*
+*Where supplier prices come from*
 
 ```json
 // file: GET /prices?updated_since=…
@@ -66,12 +66,13 @@ Course map: Day 2 of 4, session 1 of 4
  "next_cursor": "WyIiLCAyMF0="}
 ```
 
-- Corrections come back later with the same `price_id` and a newer `updated_at`.
-- The cursor is opaque: send it back, never parse it.
+- A web address that answers programs is an API (application programming interface).
+- Its cursor is a bookmark to the next page: send it back, never parse it.
+- Corrections come later: the same `price_id`, a newer `updated_at`.
 
-#### [day2#paging-and-backoff] Follow every page; on a 429, wait and repeat the same request
+#### [day2#paging-and-backoff] Follow every page, and wait when the API says so
 
-*Lab 2.1 · step 2*
+*Every page, at the API's speed*
 
 ```python
 # file: fetch_since
@@ -79,7 +80,7 @@ while True:
     resp = requests.get(f"{base}/prices", params=params, timeout=10)
     if resp.status_code == 429:
         time.sleep(float(resp.headers.get("Retry-After", "1")))
-        continue                       # same params: same page
+        continue
     resp.raise_for_status()
     page = resp.json(); records += page["data"]
     if not page["next_cursor"]:
@@ -87,34 +88,40 @@ while True:
     params = {"cursor": page["next_cursor"]}
 ```
 
-#### [day2#two-decisions-idempotent] A key and a stored cursor make a load safe to repeat
+- An API that caps how often you may call has a rate limit; its answer is 429, too many requests.
+- Wait, then repeat the same request: no page is lost.
+
+#### [day2#two-decisions-idempotent] Two decisions make a load safe to repeat
 
 *Loads that can run twice*
 
 - **A key for one record version.** `(price_id, updated_at)`, enforced on insert. A version loaded twice is stored once.
-- **The cursor stored with the data.** The highest `updated_at` loaded, in a table of the same database. The next run asks only for what is newer.
+- **A stored cursor.** The highest `updated_at` loaded, kept beside the data. The next run asks only for what is newer: an incremental load.
 
-> **Idempotent** means running it again changes nothing. Retries, restarts and backfills all depend on it.
+> A load that changes nothing when it runs again is idempotent. Every retry and restart depends on it.
 
-#### [day2#rerun-adds-nothing] The second run adds nothing; new data adds exactly the new versions
+#### [day2#rerun-adds-nothing] Run the load three times: how many rows does each run add?
 
-*Lab 2.1 · step 4*
+*The proof is in the counts*
 
 | Run | Rows inserted | Requests |
 | --- | --- | --- |
 | First, API as of 15 October | 99 | 7 |
-| Again, nothing new | 0 | 1 |
+| The same run again | 0 | 1 |
 | After 31 October | 28: 3 new prices, 25 corrections | 2 |
 
 Raw keeps both versions of each corrected price: 102 prices, 127 versions.
 
-#### [day2#rows-and-cursor-together] Store the rows and the cursor in one transaction
+#### [day2#rows-and-cursor-together] A load writes rows and a cursor. What if it crashes between the two?
 
 *The failure in between*
 
+- Cursor first: the rows are lost, silently.
+- Rows first: the next run reads them again, and the key absorbs the repeat.
+
 **BEGIN** → **Insert** new versions → **Update** the cursor → **COMMIT**
 
-Cursor first and a crash loses data silently. Rows first and a crash re-reads, which the key absorbs. Both together and neither can happen.
+Both or neither: steps that succeed or fail together are a transaction.
 
 #### [day2#checkpoint-1] The doubled table
 
@@ -153,12 +160,12 @@ Load the paginated supplier price API into DuckDB with a stored cursor, survive 
 
 Course map: Day 2 of 4, session 2 of 4
 
-#### [day2#declare-not-write] Declare the key, the cursor and the merge; the library does the rest
+#### [day2#declare-not-write] Say what you want stored, not how to store it
 
-*Declarative ingestion*
+*The same load, with a library*
 
 ```python
-# file: Lab 2.2 · step 1
+# file: the supplier prices, with dlt
 @dlt.resource(name="supplier_prices", primary_key="price_id",
               write_disposition="merge")
 def supplier_prices(base_url,
@@ -170,23 +177,26 @@ def supplier_prices(base_url,
 pipeline.run(supplier_prices(api.url))
 ```
 
-#### [day2#dlt-state-and-loads] The library stores what you wrote by hand: state and load history
+- You state the key and the cursor; the library does the steps. That style is declarative.
+- To merge is to update the rows whose key exists and insert the rest.
 
-*Lab 2.2 · step 2*
+#### [day2#dlt-state-and-loads] What does the library keep about each load?
 
-| Table in the destination | Holds | In Lab 2.1 |
+*After the first load*
+
+| Table it creates | Holds | In Lab 2.1 |
 | --- | --- | --- |
 | `supplier_prices` | the data, plus `_dlt_load_id` on each row | raw.supplier_prices |
 | `_dlt_pipeline_state` | the cursor (`last_value`) | raw._load_state |
-| `_dlt_loads` | one row per load package, with its status | nothing |
-| `_dlt_version` | each version of the schema | nothing |
+| `_dlt_loads` | one row per load, with its status | nothing |
+| `_dlt_version` | each version of the schema: the columns and their types | nothing |
 
-#### [day2#schema-evolution] In October the supplier adds a column, and the table grows one
+#### [day2#schema-evolution] In October the supplier starts sending one more field
 
-*Lab 2.2 · step 3*
+*The source changes its shape*
 
-- First run (API as of September): 93 prices, no `incoterm`.
-- Second run: the column appears in the table and in a new schema version.
+- The field is `incoterm`: who pays for the freight.
+- The column appears in the table, and in a new schema version. This is schema evolution.
 - Older rows hold NULL: no value existed when they were sent.
 
 | incoterm | prices |
@@ -194,28 +204,28 @@ pipeline.run(supplier_prices(api.url))
 | CIF | 10 |
 | DAP | 9 |
 | FOB | 15 |
-| NULL | 68 |
+| none sent | 68 |
 
-#### [day2#evolve-or-freeze] Evolve in raw; decide on purpose everywhere after it
+#### [day2#evolve-or-freeze] What should a pipeline do with a new column?
 
-*What should a pipeline do with a new column?*
+*Four possible answers*
 
 - **evolve.** Add the column. Nothing is lost. The default.
 - **freeze.** Fail the load. Someone decides.
 - **discard value.** Load the row, drop the field.
 - **discard row.** Skip the whole record.
 
-The stretch of Lab 2.2 freezes the columns: a record with an unknown field fails the load and the table is unchanged.
+Evolve in raw; after raw, decide on purpose.
 
-#### [day2#merge-proves-itself] Prove the merge against the source, not against the library's word
+#### [day2#merge-proves-itself] The library says the merge worked. How would you prove it?
 
-*Lab 2.2 · step 4*
+*Evidence for a merge*
 
 - **102** prices stored
-- **0** duplicate price ids
+- **0** price ids stored twice
 - **0** prices not at their latest version
 
-The reference is computed from the source file: the latest version of each price id. The 25 corrections are applied.
+The reference comes from the source file: the latest version of each price id. All 25 corrections are applied.
 
 #### [day2#checkpoint-2] The column that appeared
 
@@ -223,7 +233,7 @@ The reference is computed from the source file: the latest version of each price
 
 **Question:** The supplier API starts sending `incoterm`. The wholesaler's raw layer and its margin mart both read the feed. What should happen in each?
 
-- A. Raw adds the column; the mart waits until a model uses it
+- A. Raw adds the column; the mart waits until a reviewed query needs it
 - B. Raw drops it; the mart adds it
 - C. Both fail until someone approves
 - D. Both add it automatically
@@ -254,18 +264,20 @@ Rebuild the supplier price load with dlt, absorb the new incoterm column, and in
 
 Course map: Day 2 of 4, session 3 of 4
 
-#### [day2#log-based-cdc] Read the database's log, not its tables
+#### [day2#log-based-cdc] Procurement edits a table all day. How do you keep a copy current?
 
-*Change data capture*
+*Copying a table that keeps changing*
+
+Asking the table "what changed since?" misses deletions, and every change between two questions.
 
 1. **Supplier table** procurement edits
-2. **Write-ahead log** every committed change
-3. **Change events** c, u, d with before and after
-4. **Your copy** merged, and history
+2. **Database log** every change, in order
+3. **Change events** create, update, delete
+4. **Your copy** merged, with history
 
-Polling the table with "changed since" misses deletes and every change between two polls. The log has all of them, in commit order.
+So read the log, not the table. Copying a table this way is change data capture (CDC).
 
-#### [day2#change-event-envelope] The envelope carries the row before, the row after and the log position
+#### [day2#change-event-envelope] Each event carries the row before and the row after
 
 *One change event*
 
@@ -278,24 +290,26 @@ Polling the table with "changed since" misses deletes and every change between t
  "ts_ms": 1788242880298}
 ```
 
-- `source.lsn`: the order the database committed. `ts_ms` outside: when the event was sent.
-- A delete has `after` null; a create has `before` null.
+- A create has no `before`; a delete has no `after`.
+- `source.lsn` is the log position: the order in which the database saved the changes.
+- The outer `ts_ms` is only when the event was sent.
 
-#### [day2#order-by-log-position] Delivery repeats and reorders; the log position does not
+#### [day2#order-by-log-position] Three events for supplier S-15, in the order they arrived
 
-*Lab 2.3 · step 1*
+*Applying the events*
 
-| Arrival | lsn | Change to supplier S-15 |
+| Arrival | Change | Log position |
 | --- | --- | --- |
-| 11 | 7,005,180 | e-mail becomes accounts6@… |
-| 12 | **7,004,499** | payment terms 30 days (older) |
-| 13 | 7,005,956 | e-mail becomes accounts7@… |
+| 11 | e-mail becomes accounts6@… | 7,005,180 |
+| 12 | payment terms become 30 days | 7,004,499 |
+| 13 | e-mail becomes accounts7@… | 7,005,956 |
 
-38 events: 3 delivered twice, 1 after a newer change. Applied by arrival, event 12 would put the old e-mail back.
+- Event 12 is older than event 11. Applied by arrival, it would put the old e-mail back.
+- Of 38 events, 3 came twice and 1 came late. Keep one per log position, in log order.
 
-#### [day2#merge-latest-state] MERGE applies the latest change per supplier in one statement
+#### [day2#merge-latest-state] MERGE applies the latest change per supplier
 
-*Lab 2.3 · step 2*
+*The copy, in one statement*
 
 ```sql
 -- file: DuckDB
@@ -306,11 +320,12 @@ WHEN MATCHED THEN UPDATE SET name_en = s.name_en, country = s.country, …
 WHEN NOT MATCHED AND s.op <> 'd' THEN INSERT (…) VALUES (…)
 ```
 
-18 suppliers, S-12 deleted, S-19 and S-20 created: 19 rows, and `EXCEPT` both ways against the source finds nothing.
+- 18 suppliers, one deleted, two created: 19 rows.
+- Compare the copy with the source, both ways: no difference. That check is reconciliation.
 
-#### [day2#scd-type-2] A type 2 dimension keeps one row per version, with a validity range
+#### [day2#scd-type-2] An August order of supplier S-07: which country does the copy give?
 
-*History*
+*The copy and an older order*
 
 | supplier | country | valid_from | valid_to |
 | --- | --- | --- | --- |
@@ -318,7 +333,9 @@ WHEN NOT MATCHED AND s.op <> 'd' THEN INSERT (…) VALUES (…)
 | S-07 | SA | 1 Sep | (current) |
 | S-12 | TR | 1 Aug | 10 Oct (deleted) |
 
-52 versions, 19 current, no overlapping ranges. `valid_from` inclusive, `valid_to` exclusive: every moment belongs to one version.
+- The copy says SA, which is wrong for August. `valid_from` is included, `valid_to` is not: every moment belongs to one version.
+- A dimension is a table you group and filter by, such as suppliers.
+- Kept like this, it is a type 2 slowly changing dimension: a change adds a row and never overwrites one.
 
 #### [day2#checkpoint-3] Two events, which one wins?
 
@@ -341,7 +358,7 @@ Apply the supplier change feed of updates and deletes, reconcile with the source
 
 - [ ] Read the feed: duplicates and out-of-order events (5 min)
 - [ ] Latest state per supplier with MERGE (7 min)
-- [ ] Reconcile with the source snapshot (4 min)
+- [ ] Reconcile with the source table (4 min)
 - [ ] Type 2 history with valid ranges (9 min)
 - [ ] ✱ Stretch: As-of join: margin by supplier country at order time
 
@@ -357,115 +374,120 @@ Apply the supplier change feed of updates and deletes, reconcile with the source
 
 Course map: Day 2 of 4, session 4 of 4
 
-#### [day2#batch-passed-margin-jumped] The November batch passed every test, and the week's margin more than doubled
+#### [day2#batch-passed-margin-jumped] A new batch arrives, and every test passes
 
-*Lab 2.4 · step 1*
+*The first week of November*
 
-| First week of November | Revenue (SAR) | Margin |
+No empty values, only accepted values, unique keys, every product exists, positive amounts: all pass.
+
+| 1 to 7 November | Revenue (SAR) | Margin |
 | --- | --- | --- |
 | As loaded | 6,092,150 | 49.6% |
-| As the producer corrected it | 5,237,566 | 22.4% |
+| After the order app's team corrected it | 5,237,566 | 22.4% |
 
-- The order app shipped a new release on 1 November. Nobody told the data team.
-- Not null, accepted values, unique key, every product exists, positive amounts: all pass.
+The order app shipped a new release on 1 November, and nobody told the data team. The week's margin more than doubled.
 
-#### [day2#loud-and-silent-changes] A loud change breaks the load; a silent change breaks the meaning
+#### [day2#loud-and-silent-changes] Two ways a change upstream can hurt you
 
-*Two kinds of upstream change*
+*Upstream: in the system that sends the data*
 
-|  | Loud | Silent |
+A loud change breaks the load. A silent change keeps the shape and breaks the meaning.
+
+|  | Loud change | Silent change |
 | --- | --- | --- |
-| Example | a required column disappears; a type no longer parses | a renamed column arrives empty; a default fills a blank; a unit or tax changes |
+| Example | a required column disappears; a type no longer parses | a renamed column arrives empty; a number changes meaning |
 | What fails | the load, or a schema test | nothing: every value is present and valid |
 | Who notices | the pipeline, at night | a reader of the report, weeks later |
-| What catches it | the schema in the contract (Day 3) | the profile of each batch against accepted ones |
+| What catches it | tests on the columns (Day 3) | the profile of each batch against accepted ones |
 
-#### [day2#rename-arrives-empty] A renamed column arrives as an empty one, and staging turns empty into zero
+#### [day2#rename-arrives-empty] The file renames a column. Follow it into revenue
 
 *Silent change 1*
 
 ```sql
 -- file: the loader and staging, as they ran
--- loader: declared columns by name; missing ones become NULL, extra ones are dropped
+-- loader: reads the declared columns by name
 CAST(NULL AS INTEGER) AS discount_pct      -- the file now says discount_percent
 -- staging, written months ago for a different reason:
 qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue
 ```
 
-- The share of lines with no discount value went from 0% to 100% in one batch.
-- Every discount disappeared from revenue: 68,961 riyals in one week.
+- The column arrives empty: lines with no discount value went from 0% to 100% in one batch.
+- Staging turns empty into zero, so every discount disappeared: 68,961 riyals of extra revenue in one week.
 
-#### [day2#default-fill] A default fill turns "not entered" into a plausible value
+#### [day2#default-fill] The new app saves a blank unit as a piece. Why does the margin rise?
 
 *Silent change 2*
 
-- The old app refused a line without a unit. The new one saves a blank unit as its default, `piece`.
+- The old app refused a line without a unit. The new one fills in `piece`: a default fill.
 - One carton line in four is now booked as pieces, at the carton's price.
 - Cost is counted per piece, so cost fell and the margin rose by about a million riyals.
 
-| Week | Share of lines in pieces |
+| Week | Lines in pieces |
 | --- | --- |
 | 4 to 25 October (four weeks) | 14.1% to 16.1% |
-| 1 to 7 November | **37.2%** |
+| 1 to 7 November | 37.2% |
 
-#### [day2#changed-meaning-vat] Same column, new meaning: prices now include value added tax
+#### [day2#changed-meaning-vat] The price column is still a positive number in riyals. What changed?
 
 *Silent change 3*
 
 **1.00 → 1.15** median of price sent ÷ list price
 
-- `unit_price_sar` is still a positive number in riyals.
-- From 1 November it includes 15% VAT, which the wholesaler collects for the state and does not keep.
+- From 1 November `unit_price_sar` includes 15% value added tax (VAT), which the wholesaler collects for the state and does not keep.
 - Revenue rose by 785,623 riyals that were never the wholesaler's.
 
-#### [day2#batch-profile] Profile each batch with a few numbers that move when the meaning moves
+#### [day2#batch-profile] Profile each batch with numbers that move when the meaning moves
 
-*Lab 2.4 · step 2*
+*A few numbers per batch*
 
 | Metric | Four accepted weeks | November | Catches |
 | --- | --- | --- | --- |
 | Lines with no discount | 0.000 | 1.000 | the rename |
 | Share of lines in pieces | 0.141 to 0.161 | 0.372 | the default fill |
-| Median price ÷ list price | 1.00 | 1.15 | the tax |
-| 95th percentile, piece lines | 1.0 | 27.6 | the default fill |
+| Price ÷ list price, median | 1.00 | 1.15 | the tax |
+| Same ratio, piece lines, 95th percentile (95 lines in 100 are at or under it) | 1.0 | 27.6 | the default fill |
 
-Plus one check on the file itself: a column the contract does not declare, `discount_percent`.
+Plus one check on the file itself: a column nobody announced, `discount_percent`.
 
-#### [day2#bands-from-history] Set each band from accepted batches and a written margin, not from a guess
+#### [day2#bands-from-history] How far may a number move before we stop the batch?
 
-*Lab 2.4 · step 3*
+*When to stop a batch*
 
-| Metric | Band |
+- A band runs from the lowest to the highest accepted week, widened by an allowance you write down.
+- Too narrow, and a normal week alerts. Too wide, and a real change passes.
+
+| Metric | Allowed |
 | --- | --- |
 | Lines with no discount | up to 0.02 |
 | Share of lines in pieces | 0.091 to 0.211 |
-| Median price ÷ list price | 0.97 to 1.03 |
+| Price ÷ list price, median | 0.97 to 1.03 |
 
-- Band = lowest to highest of the accepted weeks, widened by a margin you write down.
-- Too narrow, and a normal week alerts. Too wide, and a real change passes.
-- The producer's corrected file falls inside every band.
+The corrected file falls inside every band.
 
-#### [day2#meaning-in-the-contract] Write the meaning into the contract, so the producer can see it too
+#### [day2#meaning-in-the-contract] Write the meaning down, so the team that sends the data sees it too
 
-*Lab 2.4 · step 4*
+*Tell the sending team what you rely on*
 
-| Clause | Meaning, in the producer's words |
+| Clause | Meaning, in the sending team's words |
 | --- | --- |
 | `no_undeclared_column` | A new or renamed column is announced before it is sent. |
 | `discount_present` | discount_pct is sent on every line, 0 for no discount; empty is not 0. |
 | `unit_as_entered` | A blank unit is rejected, never filled with a default. |
 | `prices_before_vat` | unit_price_sar is the price before tax, as on the price list. |
 
-#### [day2#hold-and-ask] Hold the batch, tell the producer which clause failed, keep last week's mart
+Clauses like these belong in a data contract: a written agreement between a feed's producer, the team that sends it, and its consumers.
+
+#### [day2#hold-and-ask] The batch is outside its bands. What happens to it?
 
 *What the pipeline does*
 
 1. **Land** the file in raw, unchanged
 2. **Profile** compare with the bands
-3. **Hold** quarantine with the failed clauses
-4. **Release** the corrected file passes; load it
+3. **Hold** set aside with the failed clauses: quarantine
+4. **Release** the producer's corrected file passes; load it
 
-Four clauses failed on 7 November. The corrected file passed all four and loaded the next morning.
+Meanwhile finance keeps last week's mart. Four clauses failed on 7 November; the corrected file passed all four and loaded the next morning.
 
 #### [day2#checkpoint-silent-change] Which check would have caught it?
 
@@ -497,15 +519,15 @@ Run the schema tests on the first November week of order lines, profile it again
 *Day 2*
 
 - **Loads that can run twice.** A key on the version and a cursor stored with the data, in one transaction.
-- **The log decides the order.** Deduplicate and order change events by log position; keep history as versions with ranges.
+- **The log decides the order.** Apply change events by log position; keep history as versions with ranges.
 - **Valid is not the same as right.** Profile each batch against accepted ones; hold what changed its meaning and ask the producer.
 
-#### [day2#tomorrow-model-test] Tomorrow the loaded data becomes finance's star schema, tested and scheduled
+#### [day2#tomorrow-model-test] Tomorrow the loaded data becomes the tables finance reads, tested and scheduled
 
 *Day 3 · Model and test*
 
-- Grain first: one row per line of a confirmed order
-- Models as SQL files in git, rebuilt only where they changed
+- Grain first: one sentence that says what a row is
+- Each table built by a SQL file in git, rebuilt only where it changed
 - A contract on the supplier feed that holds when the feed breaks at night
 
 Before tomorrow: read finance's five margin questions in `labs/data/reference/finance_answers.json`.

@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T08:59:57Z",
-    "version": "2027.3.1",
-    "commit": "672dd7e"
+    "at": "2026-12-19T20:57:20Z",
+    "version": "2027.4.0",
+    "commit": "e381539"
   },
   "lang": "en",
   "dir": "ltr",
@@ -29,8 +29,17 @@
     },
     {
       "deck": "day1",
-      "id": "s1",
+      "id": "course-map",
       "n": 3,
+      "session": 0,
+      "title": "The course at a glance",
+      "text": "Modern Data Engineering The course at a glance Day 1 You are here Store and query Platform shapes Lab 1.1 Analytical SQL on a single node Lab 1.2 Point-in-time joins Lab 1.3 Partition design for the queries that run Lab 1.4 Day 2 Ingest and guard Ingesting from APIs Lab 2.1 Declarative ingestion pipelines Lab 2.2 Change data capture, merge and history Lab 2.3 Silent upstream changes Lab 2.4 Day 3 Model and test Dimensional modelling Lab 3.1 Transformations as code Lab 3.2 Data quality tests and contracts Lab 3.3 Orchestration Lab 3.4 Day 4 Scale and production Open table formats Lab 4.1 Distributed processing when measured Lab 4.2 Streaming fundamentals Lab 4.3 Feature pipelines for training and serving Lab 4.4 Capstone The margin mart and its defence",
+      "href": "../slides/day1.html#course-map"
+    },
+    {
+      "deck": "day1",
+      "id": "s1",
+      "n": 4,
       "session": 1,
       "title": "Platform shapes",
       "text": "Session 1 Platform shapes Tell a transactional workload from an analytical one by its access pattern Measure a point lookup and an aggregate on a row store and a column store Place a workload in a layer and justify it in one sentence 01 Day 1 Store and query You are here Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production Capstone",
@@ -39,70 +48,79 @@
     {
       "deck": "day1",
       "id": "margin-problem",
-      "n": 4,
+      "n": 5,
       "session": 1,
       "title": "A wholesaler's margin report is wrong, and nobody can say by how much",
-      "text": "The case for the week A wholesaler's margin report is wrong, and nobody can say by how much The case organisation : a fictional private importer and wholesaler of food and household goods in three cities, City C1 to City C3 240 business customers, 18 suppliers in five countries, three currencies An order database, nightly extracts, a supplier price API, a change feed, shipment events All synthetic, written with a fixed seed: every number in this course can be reproduced The finance controller Signs the monthly margin. Does not trust it. The procurement data owner Owns the supplier price feed. The sales lead Wants a model that flags customers about to stop ordering.",
+      "text": "The case for the week A wholesaler's margin report is wrong, and nobody can say by how much The case organisation : a fictional private importer and wholesaler of food and household goods in three cities 240 business customers, 18 suppliers in five countries Its data: an order database and nightly copies of it, supplier prices, supplier changes, shipment events. All synthetic. The finance controller Signs the monthly margin: revenue minus cost. The procurement data owner Owns the supplier prices. The sales lead Wants a model that flags customers about to stop ordering.",
       "href": "../slides/day1.html#margin-problem"
     },
     {
       "deck": "day1",
+      "id": "course-assumes",
+      "n": 6,
+      "session": 1,
+      "title": "What this course assumes you know",
+      "text": "Refresher What this course assumes you know The grain of a table is what one row stands for; its key is the column, or columns, that identify that row. A join repeats a row that matches several: a fan-out. An inner join drops unmatched rows; a left join keeps them. Parquet is an open file format that stores typed, compressed columns; a scan reads only the columns it names. More depth: FN-104.",
+      "href": "../slides/day1.html#course-assumes"
+    },
+    {
+      "deck": "day1",
       "id": "two-access-patterns",
-      "n": 5,
+      "n": 7,
       "session": 1,
       "title": "The sales app and finance ask the same database opposite questions",
-      "text": "Transactional and analytical The sales app and finance ask the same database opposite questions Sales app (transactional) Finance (analytical) Rows touched a few, found by key millions, scanned Columns all of one row a few of every row Writes many small, concurrent none, or a nightly batch Who waits a person, in milliseconds a report, in seconds",
+      "text": "Two kinds of question The sales app and finance ask the same database opposite questions Sales app Finance Rows touched a few, found by key millions, scanned Columns all of one row a few of every row Writes many small, at once none, or a nightly batch Who waits a person, in milliseconds a report, in seconds Its name transactional workload analytical workload",
       "href": "../slides/day1.html#two-access-patterns"
     },
     {
       "deck": "day1",
       "id": "rows-or-columns",
-      "n": 6,
+      "n": 8,
       "session": 1,
-      "title": "A row store keeps each order together; a column store keeps each field together",
-      "text": "Storage layout A row store keeps each order together; a column store keeps each field together Row store (SQLite, PostgreSQL) One read returns a whole order line. An index on order_id finds it without scanning. Summing one field reads every field. Column store (DuckDB, warehouses) A sum reads only qty, unit_price_sar and discount_pct, compressed and in batches. Fetching one whole row touches every column file.",
+      "title": "Keep each order together, or keep each field together",
+      "text": "Storage layout Keep each order together, or keep each field together Row store (SQLite, PostgreSQL) One read returns a whole order line; an index on order_id finds it. Summing one field reads every field. Column store (DuckDB) A sum reads only qty, unit_price_sar and discount_pct, compressed. Fetching one whole row touches every column.",
       "href": "../slides/day1.html#rows-or-columns"
     },
     {
       "deck": "day1",
       "id": "lookup-vs-aggregate-measured",
-      "n": 7,
+      "n": 9,
       "session": 1,
-      "title": "Each engine wins its own question by more than ten times",
-      "text": "Lab 1.1 · full run, 552,090 lines Each engine wins its own question by more than ten times Point lookup (one order) Monthly aggregate SQLite (rows, indexed) 0.04 ms 662 ms DuckDB (columns) 1.87 ms 56 ms Same lines, same SQL, one laptop. Your numbers will differ; the direction will not.",
+      "title": "One order or one monthly sum: which engine is faster?",
+      "text": "The same two questions, timed One order or one monthly sum: which engine is faster? 552,090 lines, same SQL One order Monthly sum SQLite (rows, indexed) 0.04 ms 662 ms DuckDB (columns) 1.87 ms 56 ms Each engine wins its own question by more than ten times. Your numbers will differ; the direction will not.",
       "href": "../slides/day1.html#lookup-vs-aggregate-measured"
     },
     {
       "deck": "day1",
       "id": "elt-load-then-transform",
-      "n": 8,
+      "n": 10,
       "session": 1,
       "title": "Copy first, transform where the analysis runs",
-      "text": "ELT Copy first, transform where the analysis runs Extract nightly copy of orders → Load unchanged, into raw → Transform SQL in the analytical engine Loading before transforming keeps the evidence: a wrong rule can be fixed and re-run on the raw copy. The transformation runs on the engine built for scans, not on the order database.",
+      "text": "From one store to the other Copy first, transform where the analysis runs Extract nightly copy of orders → Load unchanged, into raw → Transform SQL in the analytical engine This order is called ELT: extract, load, transform. It keeps the evidence: a wrong rule can be fixed and re-run on the raw copy.",
       "href": "../slides/day1.html#elt-load-then-transform"
     },
     {
       "deck": "day1",
       "id": "raw-staging-marts",
-      "n": 9,
+      "n": 11,
       "session": 1,
-      "title": "Raw, staging and marts: each layer has one job",
-      "text": "Layered refinement Raw, staging and marts: each layer has one job Raw Exactly as received, dated, never edited. The extracts, the API pages, the change feed. Staging Typed, deduplicated, one row per key. One model per source table. Marts Facts and dimensions that answer finance's questions. Tested. Some teams call them bronze, silver and gold. The names matter less than the rule: each layer reads only the one before.",
+      "title": "Three layers, and each has one job",
+      "text": "Layered refinement Three layers, and each has one job Raw Exactly as received, dated, never edited. Staging Typed, no repeats, one row per key. One cleaned table per source. Mart Tested tables that answer one team's questions, here finance's. Some teams say bronze, silver and gold. The rule matters more: each layer reads only the one before.",
       "href": "../slides/day1.html#raw-staging-marts"
     },
     {
       "deck": "day1",
       "id": "warehouse-lake-lakehouse",
-      "n": 10,
+      "n": 12,
       "session": 1,
-      "title": "Warehouse, lake, lakehouse: where the tables live and who can read them",
-      "text": "Three platform shapes Warehouse, lake, lakehouse: where the tables live and who can read them Shape Storage Read by Good at Warehouse the engine's own format that engine modelled, tested tables; SQL Lake open files (Parquet, JSON) on object storage any engine cheap raw history; no tables, no transactions Lakehouse open files plus an open table format several engines tables with snapshots and schema changes over open files",
+      "title": "Where do the tables live, and who can read them?",
+      "text": "Three platform shapes Where do the tables live, and who can read them? Storage Read by Good at Shape the engine's own format that engine modelled, tested tables Warehouse open files (Parquet, JSON) in cheap cloud storage (object storage) any engine raw history; files, not tables Lake the same open files, plus a layer that makes them tables several engines real tables over open files Lakehouse",
       "href": "../slides/day1.html#warehouse-lake-lakehouse"
     },
     {
       "deck": "day1",
       "id": "checkpoint-1",
-      "n": 11,
+      "n": 13,
       "session": 1,
       "title": "The dashboard on the order database",
       "text": "Checkpoint The dashboard on the order database Finance points a dashboard at the wholesaler's order database and refreshes the monthly margin every five minutes. What breaks first? Nothing: the dashboard only reads The sales app slows down while the scans run The database runs out of disk The margin becomes correct because it is live",
@@ -111,7 +129,7 @@
     {
       "deck": "day1",
       "id": "lab-1-1",
-      "n": 12,
+      "n": 14,
       "session": 1,
       "title": "Ten workloads, three layers",
       "text": "Lab 1.1 · 25 min Ten workloads, three layers Time a point lookup and a monthly aggregate in SQLite and DuckDB, then place ten of the wholesaler's workloads in transactional, warehouse or lakehouse layers and justify each. Open in Colab Open the order database and the extracts 4 min A point lookup and an aggregate, in both engines 7 min Place ten workloads, with a reason each 10 min Compare with the key and defend one difference 4 min ✱ Stretch: Where would a nightly copy of the order database live, and why?",
@@ -120,7 +138,7 @@
     {
       "deck": "day1",
       "id": "s2",
-      "n": 13,
+      "n": 15,
       "session": 2,
       "title": "Analytical SQL on a single node",
       "text": "Session 2 Analytical SQL on a single node Query CSV and JSON files in place with DuckDB Join lines to a price list valid on the order date Reproduce a reference figure and explain each difference 02 Day 1 Store and query You are here Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production Capstone",
@@ -129,70 +147,70 @@
     {
       "deck": "day1",
       "id": "duckdb-in-process",
-      "n": 14,
+      "n": 16,
       "session": 2,
-      "title": "DuckDB runs inside Python and reads files where they are",
-      "text": "An analytical engine in your notebook DuckDB runs inside Python and reads files where they are import duckdb con = duckdb.connect() con.sql(\"\"\" SELECT status, count(*) AS orders FROM read_csv('data/raw/extracts/orders.csv') GROUP BY ALL\"\"\") No server, no load step: a CSV, Parquet or JSON file is a table. The same SQL later runs on a warehouse.",
+      "title": "Query a CSV file from a notebook",
+      "text": "Raw extracts, first look Query a CSV file from a notebook import duckdb con = duckdb.connect() con.sql(\"\"\" SELECT status, count(*) AS orders FROM read_csv('data/raw/extracts/orders.csv') GROUP BY ALL\"\"\") No server, no login, no load: DuckDB runs inside Python, and a CSV, Parquet or JSON file is a table.",
       "href": "../slides/day1.html#duckdb-in-process"
     },
     {
       "deck": "day1",
       "id": "profile-before-query",
-      "n": 15,
+      "n": 17,
       "session": 2,
-      "title": "Profile the grain before you add anything up",
-      "text": "Before any sum Profile the grain before you add anything up 18,630 lines in the extract 18,403 distinct (order, line) keys Two questions first: what is one row (the grain), and do the keys say so? Here they do not: 227 lines are there twice.",
+      "title": "One row should be one order line. Is it?",
+      "text": "Before any sum One row should be one order line. Is it? 18,630 lines in the extract 18,403 distinct (order, line) keys 227 lines are there twice. To profile a table is to describe it with a few counts like these before you use it.",
       "href": "../slides/day1.html#profile-before-query"
     },
     {
       "deck": "day1",
       "id": "joins-that-multiply",
-      "n": 16,
+      "n": 18,
       "session": 2,
-      "title": "A join can multiply rows as easily as it drops them",
-      "text": "Joins A join can multiply rows as easily as it drops them Join What happens to the order lines lines to orders on order_id same count: each line has one order lines to prices on product_id only one row per price version: the count grows orders to customers, inner orders of an erased customer disappear Count before and after every join. A join that changes the count without a reason you can state is a defect.",
+      "title": "Three joins: what happens to the number of rows?",
+      "text": "Joins Three joins: what happens to the number of rows? Join Rows after it lines to orders on order_id same count: each line has one order lines to prices on product_id only one per price version: a fan-out orders to customers, inner orders of an erased customer disappear Count before and after every join. A change you cannot explain is a defect.",
       "href": "../slides/day1.html#joins-that-multiply"
     },
     {
       "deck": "day1",
       "id": "price-valid-on-date",
-      "n": 17,
+      "n": 19,
       "session": 2,
       "title": "Join each line to the price valid on its order date",
-      "text": "Cost at the right price Join each line to the price valid on its order date JOIN read_csv('prices.csv') AS pr ON pr.product_id = l.product_id AND o.order_date BETWEEN pr.valid_from AND coalesce(pr.valid_to, DATE '9999-12-31') 58 products, 102 price versions: prices changed inside the quarter. Costing with today's price moves last month's margin every time procurement updates a price. Cartons become pieces first: qty * units_per_carton.",
+      "text": "Cost at the right price Join each line to the price valid on its order date JOIN read_csv('prices.csv') AS pr ON pr.product_id = l.product_id AND o.order_date BETWEEN pr.valid_from AND coalesce(pr.valid_to, DATE '9999-12-31') 58 products, 102 price versions: prices changed inside the quarter. Costing with today's price would move last month's margin at every price update.",
       "href": "../slides/day1.html#price-valid-on-date"
     },
     {
       "deck": "day1",
       "id": "reproduce-before-trust",
-      "n": 18,
+      "n": 20,
       "session": 2,
-      "title": "Summing every extract line reproduces the report nobody trusts",
-      "text": "Lab 1.2 · the gap Summing every extract line reproduces the report nobody trusts August Revenue (SAR) Margin % Old report 23,219,590 24.23 Finance's reference 22,305,918 24.27 Revenue is 4.1 percent too high, and the percentage hides it: both revenue and cost are inflated together.",
+      "title": "August in two reports: how far apart are they?",
+      "text": "The gap to explain August in two reports: how far apart are they? August Revenue (SAR) Margin % Old report: every extract line, summed 23,219,590 24.23 Finance's reference 22,305,918 24.27 Revenue is 4.1 percent too high, and the percentage hides it: revenue and cost are inflated together.",
       "href": "../slides/day1.html#reproduce-before-trust"
     },
     {
       "deck": "day1",
       "id": "ai-off-lab",
-      "n": 19,
+      "n": 21,
       "session": 2,
       "title": "Lab 1.2 is done without an AI assistant",
-      "text": "How this lab runs Lab 1.2 is done without an AI assistant The evidence for this outcome is your queries and your note on two defects. Later labs allow an AI tutor for hints. Day 3 adds the skill that matters with assistants: verifying the SQL they write. The supervised entry and exit checks of SQL and modelling are AI-off too. Together they are 20% of your result. Why You can only check a generated query if you can write and reason about one yourself.",
+      "text": "How this lab runs Lab 1.2 is done without an AI assistant The evidence is your own queries and your note on two defects. The supervised entry and exit checks are AI-off too: 20% of your result. Later labs allow hints. Why You can only check a generated query if you can write one yourself.",
       "href": "../slides/day1.html#ai-off-lab"
     },
     {
       "deck": "day1",
       "id": "checkpoint-2",
-      "n": 20,
+      "n": 22,
       "session": 2,
       "title": "Above the reference",
-      "text": "Checkpoint Above the reference Your September revenue is 7 percent above finance's reference and the margin percentage is almost the same. Which check do you run first? Compare every price with the ERP Check the currency conversion Count rows against distinct order-line keys Round each line before summing",
+      "text": "Checkpoint Above the reference Your September revenue is 7 percent above finance's reference and the margin percentage is almost the same. Which check do you run first? Compare every price with the price list Check the currency conversion Count rows against distinct order-line keys Round each line before summing",
       "href": "../slides/day1.html#checkpoint-2"
     },
     {
       "deck": "day1",
       "id": "lab-1-2",
-      "n": 21,
+      "n": 23,
       "session": 2,
       "title": "Reproduce the monthly margin",
       "text": "Lab 1.2 · 25 min Reproduce the monthly margin Query the raw extracts in place and reproduce finance's monthly margin without AI assistance; trace the gap to two defects and write them down. Open in Colab Read the extracts in place and profile them 5 min Revenue and cost per line, with the price valid on the order date 8 min The monthly margin against finance's reference 6 min Find the two defects and write the note 6 min ✱ Stretch: An incremental predicate: recompute only the month that changed",
@@ -201,7 +219,7 @@
     {
       "deck": "day1",
       "id": "s3",
-      "n": 22,
+      "n": 24,
       "session": 3,
       "title": "Point-in-time joins",
       "text": "Session 3 Point-in-time joins Build a label from a window that has closed Join a changing value as of each row's moment with an as-of join Test that no feature reads data from at or after the moment 03 Day 1 Store and query You are here Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production Capstone",
@@ -210,97 +228,97 @@
     {
       "deck": "day1",
       "id": "training-row-moment",
-      "n": 23,
+      "n": 25,
       "session": 3,
       "title": "A training row is a customer at a moment",
-      "text": "The same data feeds a model A training row is a customer at a moment Before t the features: only what was known → t the order is placed; the model scores it → After t the label: did the customer order again within 7 days? Sales wants a weekly list of customers who are about to go quiet. Each confirmed order is one training row. Its moment t is when it was created. A value from after t in a feature is the answer, copied into the question.",
+      "text": "The same data feeds a model A training row is a customer at a moment Recap. A model learns from past rows: the features are its inputs, the label is the answer it learns to predict. Before t the features: only what was known → t an order is placed; the model scores it → After t the label: does the customer order again within 7 days? A value from after t inside a feature is the answer, copied into the question. That is leakage.",
       "href": "../slides/day1.html#training-row-moment"
     },
     {
       "deck": "day1",
       "id": "label-window-closed",
-      "n": 24,
+      "n": 26,
       "session": 3,
-      "title": "A label needs a window that has closed",
-      "text": "Lab 1.3 · step 1 A label needs a window that has closed 4,682 orders with a closed 7-day window 19.2% of them: no reorder within 7 days 368 orders after 24 October: left out The data ends on 31 October. An order placed on 28 October has had three days to be followed by another. Labelled now, it would count as \"no reorder\" by mistake.",
+      "title": "Which label does an order of 28 October get?",
+      "text": "The end of the data Which label does an order of 28 October get? The label says whether the customer orders again within 7 days. The data ends on 31 October. 368 orders after 24 October: no label yet, left out 4,682 orders whose 7 days are over: a closed window 19.2% of them: no reorder within 7 days",
       "href": "../slides/day1.html#label-window-closed"
     },
     {
       "deck": "day1",
       "id": "todays-table-leaks",
-      "n": 25,
+      "n": 27,
       "session": 3,
-      "title": "Today's customer table already knows how the story ended",
-      "text": "Lab 1.3 · step 2 Today's customer table already knows how the story ended Status in the CRM today Training orders No reorder in 7 days active 4,540 18.2% dormant 129 51.9% When was \"dormant\" written? On 28 October, by a credit review of customers with no order for 21 days. It was decided from the very orders the label counts. The model looks strong offline and learns nothing it can use when it scores a new order.",
+      "title": "Join today's customer table to past orders",
+      "text": "A candidate feature Join today's customer table to past orders Customer status today Training orders No reorder in 7 days active 4,540 18.2% dormant 129 51.9% When was \"dormant\" written? On 28 October, for customers with no order in 21 days: decided from the very orders the label counts. The table already knows how the story ended. The model looks strong on past data and fails on a new order.",
       "href": "../slides/day1.html#todays-table-leaks"
     },
     {
       "deck": "day1",
       "id": "as-of-join",
-      "n": 26,
+      "n": 28,
       "session": 3,
-      "title": "An as-of join takes the latest value at or before each row's moment",
-      "text": "The value at the time An as-of join takes the latest value at or before each row's moment SELECT l.*, h.credit_limit_sar FROM labels l ASOF LEFT JOIN credit_hist h ON l.customer_id = h.customer_id -- the same customer AND l.t >= h.valid_ts -- the latest limit not after t Each label row gets at most one history row: no fan-out, by construction. LEFT keeps a row with no history and gives it NULL. Session 2's price join, for a history with start dates only.",
+      "title": "Take the latest value at or before each row's moment",
+      "text": "The value at the time Take the latest value at or before each row's moment SELECT l.*, h.credit_limit_sar FROM labels l ASOF LEFT JOIN credit_hist h ON l.customer_id = h.customer_id -- the same customer AND l.t >= h.valid_ts -- the latest limit not after t This is an as-of join, or point-in-time join. Each label row gets at most one history row, so no fan-out. LEFT keeps a row with no history and gives it NULL.",
       "href": "../slides/day1.html#as-of-join"
     },
     {
       "deck": "day1",
       "id": "as-of-measured",
-      "n": 27,
+      "n": 29,
       "session": 3,
-      "title": "330 training rows had a different credit limit at the time",
-      "text": "Lab 1.3 · step 3 330 training rows had a different credit limit at the time 330 rows where the limit then differs from the limit today 13 rows with no history: the erased customer, kept with NULL Rows before and after the join: 4,682 and 4,682.",
+      "title": "How many of the 4,682 rows had a different credit limit at the time?",
+      "text": "The limit then, the limit now How many of the 4,682 rows had a different credit limit at the time? 330 rows where the limit then differs from today's 13 rows with no history: the erased customer, kept with NULL Rows before and after the join: 4,682 and 4,682.",
       "href": "../slides/day1.html#as-of-measured"
     },
     {
       "deck": "day1",
       "id": "past-only-history",
-      "n": 28,
+      "n": 30,
       "session": 3,
       "title": "History features read the past only: strictly before the moment",
-      "text": "Lab 1.3 · step 4 History features read the past only: strictly before the moment LEFT JOIN past p ON p.customer_id = w.customer_id AND p.created_at < w.t -- before t, never at t ... count(p.created_at) FILTER (WHERE p.created_at >= w.t - INTERVAL 30 DAY) AS orders_30d, round(epoch(w.t - max(p.created_at)) / 86400, 2) AS days_since_prev You wrote windows over rows in FN-104. Here the window is over time before each row: the last 30 days, and the latest earlier order.",
+      "text": "A customer's own history History features read the past only: strictly before the moment LEFT JOIN past p ON p.customer_id = w.customer_id AND p.created_at < w.t -- before t, never at t ... count(...) FILTER (WHERE p.created_at >= w.t - INTERVAL 30 DAY) AS orders_30d, epoch(w.t - max(p.created_at)) / 86400 AS days_since_prev orders_30d: the customer's orders in the 30 days before t days_since_prev: the gap to the latest earlier order",
       "href": "../slides/day1.html#past-only-history"
     },
     {
       "deck": "day1",
       "id": "boundary-off-by-one",
-      "n": 29,
+      "n": 31,
       "session": 3,
-      "title": "One character changes 4,646 of 4,682 rows: < against <=",
-      "text": "The boundary One character changes 4,646 of 4,682 rows: < against <= Join condition The previous order of the order at t days_since_prev p.created_at < w.t the last order before it the real gap: 3.7 days on average, NULL for a first order p.created_at <= w.t the order itself 0, on every row that changes A model learns the boundary. Trained on zeros, it meets real gaps at scoring time and every customer looks unusual.",
+      "title": "What changes if < becomes <=?",
+      "text": "The boundary What changes if < becomes <=? Join condition The \"previous order\" it finds days_since_prev p.created_at < w.t the last order before it the real gap: 3.7 days on average p.created_at <= w.t the order itself 0, on 4,646 of 4,682 rows A model learns the boundary. Trained on zeros, it meets real gaps when it scores, and every customer looks unusual.",
       "href": "../slides/day1.html#boundary-off-by-one"
     },
     {
       "deck": "day1",
       "id": "known-at-time",
-      "n": 30,
+      "n": 32,
       "session": 3,
-      "title": "A fact can be used once it has arrived, not when it happened",
-      "text": "Event time and arrival time A fact can be used once it has arrived, not when it happened The extracts land once a night, at 03:00. At 14:00 the warehouse holds nothing from today: today's earlier orders are invisible to a model that reads it. Training on what happened, when serving sees what arrived, is a quieter leak. 1,221 training rows whose orders_30d changes when only last night's load is visible",
+      "title": "An order at 14:00: what does the warehouse know about today?",
+      "text": "Two clocks An order at 14:00: what does the warehouse know about today? Nothing. The extracts land once a night, at 03:00. Event time is when something happened; arrival time is when the warehouse got it. Scoring live orders is called serving. Train only on what had arrived by then. 1,221 training rows whose orders_30d changes when only last night's load is visible",
       "href": "../slides/day1.html#known-at-time"
     },
     {
       "deck": "day1",
       "id": "training-set-tests",
-      "n": 31,
+      "n": 33,
       "session": 3,
-      "title": "Two tests on every training set: one row per label, nothing from the future",
-      "text": "Tests on a training set Two tests on every training set: one row per label, nothing from the future Test Query Lab 1.3 One row per labelled order count(*) = count(DISTINCT order_id) = rows of labels 4,682 = 4,682 No source at or after t count(*) WHERE newest_source >= t is 0 0 Each as-of value is the latest before t compare with arg_max(value, valid_ts) over rows before t 0 differ Keep each row's newest source timestamp until the file is written.",
+      "title": "Three tests on every training set",
+      "text": "Before anyone trains on it Three tests on every training set Test Query Result One row per labelled order count(*) = count(DISTINCT order_id) 4,682 = 4,682 No source at or after t count(*) WHERE newest_source >= t 0 Each as-of value is the latest at t compare with arg_max(value, valid_ts) 0 differ Keep each row's newest source timestamp until the file is written.",
       "href": "../slides/day1.html#training-set-tests"
     },
     {
       "deck": "day1",
       "id": "checkpoint-future-feature",
-      "n": 32,
+      "n": 34,
       "session": 3,
-      "title": "Which feature reads the future?",
-      "text": "Checkpoint Which feature reads the future? A training set predicts whether an order is paid late. Its features come from the orders before each order, the customer's segment from today's customer table, and the price valid on the order date. Offline accuracy is far above the pilot's. Where do you look first? The price valid on the order date The orders before each order The segment from today's customer table The size of the training sample",
+      "title": "Too good on past data",
+      "text": "Checkpoint Too good on past data A training set predicts whether an order is paid late. Its features come from the orders before each order, the customer's segment from today's customer table, and the price valid on the order date. Accuracy on past data is far above the pilot's. Where do you look first? The price valid on the order date The orders before each order The segment from today's customer table The size of the training sample",
       "href": "../slides/day1.html#checkpoint-future-feature"
     },
     {
       "deck": "day1",
       "id": "lab-1-3",
-      "n": 33,
+      "n": 35,
       "session": 3,
       "title": "A training set as of each order",
       "text": "Lab 1.3 · 25 min A training set as of each order Label each confirmed order by whether the customer orders again within seven days, see what a join to today's customer table leaks, and build the credit limit and order-history features as of each order. Open in Colab The label and its closed window 5 min The join to today's table, and what it predicts 5 min The credit limit as of each order, with an as-of join 7 min Order history from the past only 8 min ✱ Stretch: Features as of the last nightly load",
@@ -309,7 +327,7 @@
     {
       "deck": "day1",
       "id": "s4",
-      "n": 34,
+      "n": 36,
       "session": 4,
       "title": "Partition design for the queries that run",
       "text": "Session 4 Partition design for the queries that run Choose a partition column from a query log by its share of runs and its number of values Sort rows inside files so that row-group statistics can skip Measure the files and bytes each layout makes a query read 04 Day 1 Store and query You are here Day 2 Ingest and guard Day 3 Model and test Day 4 Scale and production Capstone",
@@ -318,79 +336,79 @@
     {
       "deck": "day1",
       "id": "layout-after-format",
-      "n": 35,
+      "n": 37,
       "session": 4,
-      "title": "You chose Parquet in FN-104; today you choose how its rows are laid out",
-      "text": "From FN-104 You chose Parquet in FN-104; today you choose how its rows are laid out Format (FN-104) Typed, compressed columns. A scan reads only the columns it names. Order inside a file Which rows sit together, so a reader can skip the rest. Folders and files Which files a query opens at all, and how many of them. The format makes a scan cheaper. The layout decides how much is scanned. Both are chosen for the queries that run.",
+      "title": "The same rows in Parquet can be cheap or dear to read",
+      "text": "The bytes a query reads The same rows in Parquet can be cheap or dear to read The format Parquet: a scan reads only the columns it names. Order inside a file Which rows sit together, so a reader can skip the rest. Folders and files One folder per value of a column, a partition: a query opens only the folders it needs. The format makes a scan cheaper. The layout decides how much is scanned.",
       "href": "../slides/day1.html#layout-after-format"
     },
     {
       "deck": "day1",
       "id": "query-log-first",
-      "n": 36,
+      "n": 38,
       "session": 4,
       "title": "Start from the query log, not from the table",
-      "text": "Lab 1.4 · step 1 Start from the query log, not from the table Query Who Filters on Runs a week Q1, Q2: margin by category or city, one month finance month 65 Q3: one customer's lines, last 90 days sales customer_id, order_date 60 Q4: one product's quantities, one month procurement month, product_id 30 Q5: revenue of the last seven days dashboard order_date 70 Q6: every line of the quarter audit nothing 1",
+      "text": "What actually runs Start from the query log, not from the table The log lists every query that ran. One week on the order lines: Query Who Filters on Runs Q1, Q2: margin, one month finance month 65 Q3: one customer, 90 days sales customer_id, order_date 60 Q4: one product, one month procurement month, product_id 30 Q5: revenue, last seven days dashboard order_date 70 Q6: every line audit nothing 1",
       "href": "../slides/day1.html#query-log-first"
     },
     {
       "deck": "day1",
       "id": "filter-shares",
-      "n": 37,
+      "n": 39,
       "session": 4,
-      "title": "Nearly every run filters on the order date, at one grain or another",
-      "text": "Lab 1.4 · step 1 Nearly every run filters on the order date, at one grain or another order_date 57.5% month 42.0% customer_id 26.5% product_id 13.3% Share of the week's 226 runs that filter on each column. Month and date together: 225 of 226 runs.",
+      "title": "Which columns do the week's 226 runs filter on?",
+      "text": "From runs to shares Which columns do the week's 226 runs filter on? order_date 57.5% month 42.0% customer_id 26.5% product_id 13.3% Month is the order date at a coarser grain: together, 225 of 226 runs.",
       "href": "../slides/day1.html#filter-shares"
     },
     {
       "deck": "day1",
       "id": "partition-key-rules",
-      "n": 38,
+      "n": 40,
       "session": 4,
-      "title": "Partition on a column most runs filter on and that has few values",
-      "text": "Choosing the partition column Partition on a column most runs filter on and that has few values Filtered often Month: 99% of runs through the date. Few values 3 months, against 92 days and 240 customers. Never updated An order's month does not change, so rows never move folder. Big files Each partition large enough that its footer is a small part of the read. Customer fails two tests: one run in four filters on it, and it has 240 values.",
+      "title": "Four tests for a partition column",
+      "text": "Choosing the partition column Four tests for a partition column Filtered often Month: 99% of runs, through the date. Few values 3 months, against 92 days. Never updated An order's month does not change, so rows never move folder. Big files Opening a file must cost little beside reading it. Customer fails two: one run in four filters on it, and it has 240 values.",
       "href": "../slides/day1.html#partition-key-rules"
     },
     {
       "deck": "day1",
       "id": "row-group-statistics",
-      "n": 39,
+      "n": 41,
       "session": 4,
-      "title": "Each row group keeps the minimum and maximum of every column",
-      "text": "Inside a Parquet file Each row group keeps the minimum and maximum of every column A reader checks the footer first and skips the row groups whose range cannot match the filter. Shuffled rows: every group spans every date, so nothing is skipped. Sorted rows: each group covers a few days. Rows Groups that may hold 14 Sep shuffled 7 of 7 sorted by date 2 of 15",
+      "title": "A reader can skip a block of rows without opening it",
+      "text": "Inside a Parquet file A reader can skip a block of rows without opening it Parquet stores rows in blocks, each a row group. The file's footer keeps each group's minimum and maximum per column, so a reader skips groups that cannot match. Rows Groups that may hold 14 Sep shuffled 7 of 7 sorted by date 2 of 15",
       "href": "../slides/day1.html#row-group-statistics"
     },
     {
       "deck": "day1",
       "id": "sort-inside-partitions",
-      "n": 40,
+      "n": 42,
       "session": 4,
-      "title": "Sort inside each partition by the next most common filter",
-      "text": "The second filter Sort inside each partition by the next most common filter Inside the month folder, write the rows ordered by customer_id, then order_date. Sales' query for one customer then finds that customer in one or two row groups of each month. The partition serves 99% of runs when a date filter also names the month; the sort order serves the next 27% at no extra file. In a table format The same idea is a sort order or clustering key that the table records, so every writer and every compaction keeps it.",
+      "title": "Sales filters on customer_id. How can the layout help?",
+      "text": "The second filter Sales filters on customer_id. How can the layout help? Sort inside each partition: in the month folder, write the rows ordered by customer_id, then order_date. Sales' query for one customer then opens one or two row groups of each month. The partition serves 99% of runs, when a date filter also names the month; the sort serves the next 27%, with no extra file.",
       "href": "../slides/day1.html#sort-inside-partitions"
     },
     {
       "deck": "day1",
       "id": "hive-partitions",
-      "n": 41,
+      "n": 43,
       "session": 4,
-      "title": "A folder per month lets the reader skip whole files",
-      "text": "Partitioning A folder per month lets the reader skip whole files COPY big TO 'by_month' (FORMAT parquet, PARTITION_BY (month)); -- by_month/month=2026-08/… month=2026-09/… month=2026-10/… SELECT … FROM read_parquet('by_month/*/*.parquet', hive_partitioning = true) WHERE month = '2026-09' -- Scanning Files: 1/3 The September query reads 2.8 MB of 9.6 MB. At this size the time hardly changes; on object storage the bytes are the bill.",
+      "title": "Three folders, one month asked for: what is read?",
+      "text": "One folder per month Three folders, one month asked for: what is read? COPY big TO 'by_month' (FORMAT parquet, PARTITION_BY (month)); -- by_month/month=2026-08/… month=2026-09/… month=2026-10/… SELECT … FROM read_parquet('by_month/*/*.parquet', hive_partitioning = true) WHERE month = '2026-09' The September query opens 1 file of 3: 2.8 MB of 9.6 MB. This is partition pruning. At this size the time hardly changes; on object storage the bytes are the bill.",
       "href": "../slides/day1.html#hive-partitions"
     },
     {
       "deck": "day1",
       "id": "too-many-small-files",
-      "n": 42,
+      "n": 44,
       "session": 4,
-      "title": "Partition by day and customer and a full scan is 180 times slower",
-      "text": "The opposite mistake Partition by day and customer and a full scan is 180 times slower 3,841 files, most under a kilobyte 15 ms → 2,725 ms one file against all of them Every file has a footer to open and a request to make. Partition on a column that queries filter by and that has few values.",
+      "title": "What if we partition by day and by customer?",
+      "text": "Finer partitions What if we partition by day and by customer? 3,841 files, most under a kilobyte 15 ms → 2,725 ms a full scan: one file against all of them 180 times slower: every file has a footer to open and a request to make.",
       "href": "../slides/day1.html#too-many-small-files"
     },
     {
       "deck": "day1",
       "id": "checkpoint-4",
-      "n": 43,
+      "n": 45,
       "session": 4,
       "title": "The query that reads everything",
       "text": "Checkpoint The query that reads everything The lines are partitioned by month, yet a query for September still scans all three folders. The filter is WHERE strftime(order_date, '%Y-%m') = '2026-09'. Why? Parquet cannot prune folders The row groups are not sorted Three folders are too few to prune The filter is on order_date, not on the partition column month",
@@ -399,7 +417,7 @@
     {
       "deck": "day1",
       "id": "lab-1-4",
-      "n": 44,
+      "n": 46,
       "session": 4,
       "title": "A layout chosen from the query log",
       "text": "Lab 1.4 · 25 min A layout chosen from the query log Read a week of queries against the order lines, then lay them out sorted and partitioned by month, and measure the row groups, files and bytes each query reads, including the cost of too many small files. Open in Colab Read the query log 5 min Row groups and their statistics 6 min Partition by month and query one month 8 min Too many small files, measured 6 min ✱ Stretch: Prove the pruning in the query plan",
@@ -408,19 +426,19 @@
     {
       "deck": "day1",
       "id": "day-1-recap",
-      "n": 45,
+      "n": 47,
       "session": 4,
       "title": "Three things to keep from today",
-      "text": "Day 1 Three things to keep from today Reproduce before you trust Analytics runs on a copy. Count against keys, join on the valid price, match a reference to the riyal. Train on what was known Labels from closed windows; features as of each moment, from the past only. Lay files out for the reads Partition by what most runs filter on, sort by the next filter, avoid small files.",
+      "text": "Day 1 Three things to keep from today Reproduce before you trust Count against keys, join on the valid price, match a reference to the riyal. Train on what was known Labels from closed windows; features from the past only. Lay files out for the reads Partition by the filter most runs use, sort by the next, avoid small files.",
       "href": "../slides/day1.html#day-1-recap"
     },
     {
       "deck": "day1",
       "id": "tomorrow-ingest",
-      "n": 46,
+      "n": 48,
       "session": 4,
       "title": "Tomorrow the data stops arriving as tidy extracts",
-      "text": "Day 2 · Ingest and guard Tomorrow the data stops arriving as tidy extracts A paginated supplier price API that throttles you and re-sends corrections A change feed with duplicates, events out of order and a deleted supplier A new release of the order app that changes what the data means without changing its shape Before tomorrow: make sure uv run python -c \"import dlt\" works, or open Lab 2.1 in Colab once.",
+      "text": "Day 2 · Ingest and guard Tomorrow the data stops arriving as tidy extracts Supplier prices served page by page, with corrections sent later Supplier changes that arrive twice, out of order, or as a deletion A new release of the order app that changes what the data means, not its shape Before tomorrow: make sure uv run python -c \"import dlt\" works, or open Lab 2.1 in Colab once.",
       "href": "../slides/day1.html#tomorrow-ingest"
     },
     {
@@ -464,8 +482,8 @@
       "id": "supplier-api-shape",
       "n": 5,
       "session": 1,
-      "title": "Twenty records a page, a cursor to the next, and a 429 every few calls",
-      "text": "The wholesaler's supplier price API Twenty records a page, a cursor to the next, and a 429 every few calls {\"data\": [{\"price_id\": \"PR-00009\", \"product_id\": \"P-1006\", \"supplier_name\": \"مؤسسة مورد الحبوب S-02\", \"cost\": \"81.22\", \"currency\": \"SAR\", \"unit\": \"carton\", \"valid_from\": \"2026-07-01\", \"updated_at\": \"2026-06-24T20:17:00+03:00\"}, …], \"next_cursor\": \"WyIiLCAyMF0=\"} Corrections come back later with the same price_id and a newer updated_at. The cursor is opaque: send it back, never parse it.",
+      "title": "A program asks for prices and gets one page of twenty",
+      "text": "Where supplier prices come from A program asks for prices and gets one page of twenty {\"data\": [{\"price_id\": \"PR-00009\", \"product_id\": \"P-1006\", \"supplier_name\": \"مؤسسة مورد الحبوب S-02\", \"cost\": \"81.22\", \"currency\": \"SAR\", \"unit\": \"carton\", \"valid_from\": \"2026-07-01\", \"updated_at\": \"2026-06-24T20:17:00+03:00\"}, …], \"next_cursor\": \"WyIiLCAyMF0=\"} A web address that answers programs is an API (application programming interface). Its cursor is a bookmark to the next page: send it back, never parse it. Corrections come later: the same price_id, a newer updated_at.",
       "href": "../slides/day2.html#supplier-api-shape"
     },
     {
@@ -473,8 +491,8 @@
       "id": "paging-and-backoff",
       "n": 6,
       "session": 1,
-      "title": "Follow every page; on a 429, wait and repeat the same request",
-      "text": "Lab 2.1 · step 2 Follow every page; on a 429, wait and repeat the same request while True: resp = requests.get(f\"{base}/prices\", params=params, timeout=10) if resp.status_code == 429: time.sleep(float(resp.headers.get(\"Retry-After\", \"1\"))) continue # same params: same page resp.raise_for_status() page = resp.json(); records += page[\"data\"] if not page[\"next_cursor\"]: break params = {\"cursor\": page[\"next_cursor\"]}",
+      "title": "Follow every page, and wait when the API says so",
+      "text": "Every page, at the API's speed Follow every page, and wait when the API says so while True: resp = requests.get(f\"{base}/prices\", params=params, timeout=10) if resp.status_code == 429: time.sleep(float(resp.headers.get(\"Retry-After\", \"1\"))) continue resp.raise_for_status() page = resp.json(); records += page[\"data\"] if not page[\"next_cursor\"]: break params = {\"cursor\": page[\"next_cursor\"]} An API that caps how often you may call has a rate limit; its answer is 429, too many requests. Wait, then repeat the same request: no page is lost.",
       "href": "../slides/day2.html#paging-and-backoff"
     },
     {
@@ -482,8 +500,8 @@
       "id": "two-decisions-idempotent",
       "n": 7,
       "session": 1,
-      "title": "A key and a stored cursor make a load safe to repeat",
-      "text": "Loads that can run twice A key and a stored cursor make a load safe to repeat A key for one record version (price_id, updated_at), enforced on insert. A version loaded twice is stored once. The cursor stored with the data The highest updated_at loaded, in a table of the same database. The next run asks only for what is newer. Idempotent means running it again changes nothing. Retries, restarts and backfills all depend on it.",
+      "title": "Two decisions make a load safe to repeat",
+      "text": "Loads that can run twice Two decisions make a load safe to repeat A key for one record version (price_id, updated_at), enforced on insert. A version loaded twice is stored once. A stored cursor The highest updated_at loaded, kept beside the data. The next run asks only for what is newer: an incremental load. A load that changes nothing when it runs again is idempotent. Every retry and restart depends on it.",
       "href": "../slides/day2.html#two-decisions-idempotent"
     },
     {
@@ -491,8 +509,8 @@
       "id": "rerun-adds-nothing",
       "n": 8,
       "session": 1,
-      "title": "The second run adds nothing; new data adds exactly the new versions",
-      "text": "Lab 2.1 · step 4 The second run adds nothing; new data adds exactly the new versions Run Rows inserted Requests First, API as of 15 October 99 7 Again, nothing new 0 1 After 31 October 28: 3 new prices, 25 corrections 2 Raw keeps both versions of each corrected price: 102 prices, 127 versions.",
+      "title": "Run the load three times: how many rows does each run add?",
+      "text": "The proof is in the counts Run the load three times: how many rows does each run add? Run Rows inserted Requests First, API as of 15 October 99 7 The same run again 0 1 After 31 October 28: 3 new prices, 25 corrections 2 Raw keeps both versions of each corrected price: 102 prices, 127 versions.",
       "href": "../slides/day2.html#rerun-adds-nothing"
     },
     {
@@ -500,8 +518,8 @@
       "id": "rows-and-cursor-together",
       "n": 9,
       "session": 1,
-      "title": "Store the rows and the cursor in one transaction",
-      "text": "The failure in between Store the rows and the cursor in one transaction BEGIN → Insert new versions → Update the cursor → COMMIT Cursor first and a crash loses data silently. Rows first and a crash re-reads, which the key absorbs. Both together and neither can happen.",
+      "title": "A load writes rows and a cursor. What if it crashes between the two?",
+      "text": "The failure in between A load writes rows and a cursor. What if it crashes between the two? Cursor first: the rows are lost, silently. Rows first: the next run reads them again, and the key absorbs the repeat. BEGIN → Insert new versions → Update the cursor → COMMIT Both or neither: steps that succeed or fail together are a transaction.",
       "href": "../slides/day2.html#rows-and-cursor-together"
     },
     {
@@ -536,8 +554,8 @@
       "id": "declare-not-write",
       "n": 13,
       "session": 2,
-      "title": "Declare the key, the cursor and the merge; the library does the rest",
-      "text": "Declarative ingestion Declare the key, the cursor and the merge; the library does the rest @dlt.resource(name=\"supplier_prices\", primary_key=\"price_id\", write_disposition=\"merge\") def supplier_prices(base_url, updated_at=dlt.sources.incremental(\"updated_at\", initial_value=\"\")): params = {\"updated_since\": updated_at.last_value} … # the same paging loop as Lab 2.1 yield page[\"data\"] pipeline.run(supplier_prices(api.url))",
+      "title": "Say what you want stored, not how to store it",
+      "text": "The same load, with a library Say what you want stored, not how to store it @dlt.resource(name=\"supplier_prices\", primary_key=\"price_id\", write_disposition=\"merge\") def supplier_prices(base_url, updated_at=dlt.sources.incremental(\"updated_at\", initial_value=\"\")): params = {\"updated_since\": updated_at.last_value} … # the same paging loop as Lab 2.1 yield page[\"data\"] pipeline.run(supplier_prices(api.url)) You state the key and the cursor; the library does the steps. That style is declarative. To merge is to update the rows whose key exists and insert the rest.",
       "href": "../slides/day2.html#declare-not-write"
     },
     {
@@ -545,8 +563,8 @@
       "id": "dlt-state-and-loads",
       "n": 14,
       "session": 2,
-      "title": "The library stores what you wrote by hand: state and load history",
-      "text": "Lab 2.2 · step 2 The library stores what you wrote by hand: state and load history Table in the destination Holds In Lab 2.1 supplier_prices the data, plus _dlt_load_id on each row raw.supplier_prices _dlt_pipeline_state the cursor (last_value) raw._load_state _dlt_loads one row per load package, with its status nothing _dlt_version each version of the schema nothing",
+      "title": "What does the library keep about each load?",
+      "text": "After the first load What does the library keep about each load? Table it creates Holds In Lab 2.1 supplier_prices the data, plus _dlt_load_id on each row raw.supplier_prices _dlt_pipeline_state the cursor (last_value) raw._load_state _dlt_loads one row per load, with its status nothing _dlt_version each version of the schema: the columns and their types nothing",
       "href": "../slides/day2.html#dlt-state-and-loads"
     },
     {
@@ -554,8 +572,8 @@
       "id": "schema-evolution",
       "n": 15,
       "session": 2,
-      "title": "In October the supplier adds a column, and the table grows one",
-      "text": "Lab 2.2 · step 3 In October the supplier adds a column, and the table grows one First run (API as of September): 93 prices, no incoterm. Second run: the column appears in the table and in a new schema version. Older rows hold NULL: no value existed when they were sent. incoterm prices CIF 10 DAP 9 FOB 15 NULL 68",
+      "title": "In October the supplier starts sending one more field",
+      "text": "The source changes its shape In October the supplier starts sending one more field The field is incoterm: who pays for the freight. The column appears in the table, and in a new schema version. This is schema evolution. Older rows hold NULL: no value existed when they were sent. incoterm prices CIF 10 DAP 9 FOB 15 none sent 68",
       "href": "../slides/day2.html#schema-evolution"
     },
     {
@@ -563,8 +581,8 @@
       "id": "evolve-or-freeze",
       "n": 16,
       "session": 2,
-      "title": "Evolve in raw; decide on purpose everywhere after it",
-      "text": "What should a pipeline do with a new column? Evolve in raw; decide on purpose everywhere after it evolve Add the column. Nothing is lost. The default. freeze Fail the load. Someone decides. discard value Load the row, drop the field. discard row Skip the whole record. The stretch of Lab 2.2 freezes the columns: a record with an unknown field fails the load and the table is unchanged.",
+      "title": "What should a pipeline do with a new column?",
+      "text": "Four possible answers What should a pipeline do with a new column? evolve Add the column. Nothing is lost. The default. freeze Fail the load. Someone decides. discard value Load the row, drop the field. discard row Skip the whole record. Evolve in raw; after raw, decide on purpose.",
       "href": "../slides/day2.html#evolve-or-freeze"
     },
     {
@@ -572,8 +590,8 @@
       "id": "merge-proves-itself",
       "n": 17,
       "session": 2,
-      "title": "Prove the merge against the source, not against the library's word",
-      "text": "Lab 2.2 · step 4 Prove the merge against the source, not against the library's word 102 prices stored 0 duplicate price ids 0 prices not at their latest version The reference is computed from the source file: the latest version of each price id. The 25 corrections are applied.",
+      "title": "The library says the merge worked. How would you prove it?",
+      "text": "Evidence for a merge The library says the merge worked. How would you prove it? 102 prices stored 0 price ids stored twice 0 prices not at their latest version The reference comes from the source file: the latest version of each price id. All 25 corrections are applied.",
       "href": "../slides/day2.html#merge-proves-itself"
     },
     {
@@ -582,7 +600,7 @@
       "n": 18,
       "session": 2,
       "title": "The column that appeared",
-      "text": "Checkpoint The column that appeared The supplier API starts sending incoterm. The wholesaler's raw layer and its margin mart both read the feed. What should happen in each? Raw adds the column; the mart waits until a model uses it Raw drops it; the mart adds it Both fail until someone approves Both add it automatically",
+      "text": "Checkpoint The column that appeared The supplier API starts sending incoterm. The wholesaler's raw layer and its margin mart both read the feed. What should happen in each? Raw adds the column; the mart waits until a reviewed query needs it Raw drops it; the mart adds it Both fail until someone approves Both add it automatically",
       "href": "../slides/day2.html#checkpoint-2"
     },
     {
@@ -608,8 +626,8 @@
       "id": "log-based-cdc",
       "n": 21,
       "session": 3,
-      "title": "Read the database's log, not its tables",
-      "text": "Change data capture Read the database's log, not its tables Supplier table procurement edits → Write-ahead log every committed change → Change events c, u, d with before and after → Your copy merged, and history Polling the table with \"changed since\" misses deletes and every change between two polls. The log has all of them, in commit order.",
+      "title": "Procurement edits a table all day. How do you keep a copy current?",
+      "text": "Copying a table that keeps changing Procurement edits a table all day. How do you keep a copy current? Asking the table \"what changed since?\" misses deletions, and every change between two questions. Supplier table procurement edits → Database log every change, in order → Change events create, update, delete → Your copy merged, with history So read the log, not the table. Copying a table this way is change data capture (CDC).",
       "href": "../slides/day2.html#log-based-cdc"
     },
     {
@@ -617,8 +635,8 @@
       "id": "change-event-envelope",
       "n": 22,
       "session": 3,
-      "title": "The envelope carries the row before, the row after and the log position",
-      "text": "One change event The envelope carries the row before, the row after and the log position {\"op\": \"u\", \"before\": {\"supplier_id\": \"S-07\", \"country\": \"AE\", \"currency\": \"AED\", …}, \"after\": {\"supplier_id\": \"S-07\", \"country\": \"SA\", \"currency\": \"SAR\", …}, \"source\": {\"table\": \"suppliers\", \"lsn\": 7006317, \"ts_ms\": 1788242880000}, \"ts_ms\": 1788242880298} source.lsn: the order the database committed. ts_ms outside: when the event was sent. A delete has after null; a create has before null.",
+      "title": "Each event carries the row before and the row after",
+      "text": "One change event Each event carries the row before and the row after {\"op\": \"u\", \"before\": {\"supplier_id\": \"S-07\", \"country\": \"AE\", \"currency\": \"AED\", …}, \"after\": {\"supplier_id\": \"S-07\", \"country\": \"SA\", \"currency\": \"SAR\", …}, \"source\": {\"table\": \"suppliers\", \"lsn\": 7006317, \"ts_ms\": 1788242880000}, \"ts_ms\": 1788242880298} A create has no before; a delete has no after. source.lsn is the log position: the order in which the database saved the changes. The outer ts_ms is only when the event was sent.",
       "href": "../slides/day2.html#change-event-envelope"
     },
     {
@@ -626,8 +644,8 @@
       "id": "order-by-log-position",
       "n": 23,
       "session": 3,
-      "title": "Delivery repeats and reorders; the log position does not",
-      "text": "Lab 2.3 · step 1 Delivery repeats and reorders; the log position does not Arrival lsn Change to supplier S-15 11 7,005,180 e-mail becomes accounts6@… 12 7,004,499 payment terms 30 days (older) 13 7,005,956 e-mail becomes accounts7@… 38 events: 3 delivered twice, 1 after a newer change. Applied by arrival, event 12 would put the old e-mail back.",
+      "title": "Three events for supplier S-15, in the order they arrived",
+      "text": "Applying the events Three events for supplier S-15, in the order they arrived Arrival Change Log position 11 e-mail becomes accounts6@… 7,005,180 12 payment terms become 30 days 7,004,499 13 e-mail becomes accounts7@… 7,005,956 Event 12 is older than event 11. Applied by arrival, it would put the old e-mail back. Of 38 events, 3 came twice and 1 came late. Keep one per log position, in log order.",
       "href": "../slides/day2.html#order-by-log-position"
     },
     {
@@ -635,8 +653,8 @@
       "id": "merge-latest-state",
       "n": 24,
       "session": 3,
-      "title": "MERGE applies the latest change per supplier in one statement",
-      "text": "Lab 2.3 · step 2 MERGE applies the latest change per supplier in one statement MERGE INTO suppliers AS t USING latest AS s ON t.supplier_id = s.sid WHEN MATCHED AND s.op = 'd' THEN DELETE WHEN MATCHED THEN UPDATE SET name_en = s.name_en, country = s.country, … WHEN NOT MATCHED AND s.op <> 'd' THEN INSERT (…) VALUES (…) 18 suppliers, S-12 deleted, S-19 and S-20 created: 19 rows, and EXCEPT both ways against the source finds nothing.",
+      "title": "MERGE applies the latest change per supplier",
+      "text": "The copy, in one statement MERGE applies the latest change per supplier MERGE INTO suppliers AS t USING latest AS s ON t.supplier_id = s.sid WHEN MATCHED AND s.op = 'd' THEN DELETE WHEN MATCHED THEN UPDATE SET name_en = s.name_en, country = s.country, … WHEN NOT MATCHED AND s.op <> 'd' THEN INSERT (…) VALUES (…) 18 suppliers, one deleted, two created: 19 rows. Compare the copy with the source, both ways: no difference. That check is reconciliation.",
       "href": "../slides/day2.html#merge-latest-state"
     },
     {
@@ -644,8 +662,8 @@
       "id": "scd-type-2",
       "n": 25,
       "session": 3,
-      "title": "A type 2 dimension keeps one row per version, with a validity range",
-      "text": "History A type 2 dimension keeps one row per version, with a validity range supplier country valid_from valid_to S-07 AE 1 Aug 1 Sep S-07 SA 1 Sep (current) S-12 TR 1 Aug 10 Oct (deleted) 52 versions, 19 current, no overlapping ranges. valid_from inclusive, valid_to exclusive: every moment belongs to one version.",
+      "title": "An August order of supplier S-07: which country does the copy give?",
+      "text": "The copy and an older order An August order of supplier S-07: which country does the copy give? supplier country valid_from valid_to S-07 AE 1 Aug 1 Sep S-07 SA 1 Sep (current) S-12 TR 1 Aug 10 Oct (deleted) The copy says SA, which is wrong for August. valid_from is included, valid_to is not: every moment belongs to one version. A dimension is a table you group and filter by, such as suppliers. Kept like this, it is a type 2 slowly changing dimension: a change adds a row and never overwrites one.",
       "href": "../slides/day2.html#scd-type-2"
     },
     {
@@ -663,7 +681,7 @@
       "n": 27,
       "session": 3,
       "title": "Supplier changes and their history",
-      "text": "Lab 2.3 · 25 min Supplier changes and their history Apply the supplier change feed of updates and deletes, reconcile with the source, and keep supplier history as a slowly changing dimension with correct validity ranges. Open in Colab Read the feed: duplicates and out-of-order events 5 min Latest state per supplier with MERGE 7 min Reconcile with the source snapshot 4 min Type 2 history with valid ranges 9 min ✱ Stretch: As-of join: margin by supplier country at order time",
+      "text": "Lab 2.3 · 25 min Supplier changes and their history Apply the supplier change feed of updates and deletes, reconcile with the source, and keep supplier history as a slowly changing dimension with correct validity ranges. Open in Colab Read the feed: duplicates and out-of-order events 5 min Latest state per supplier with MERGE 7 min Reconcile with the source table 4 min Type 2 history with valid ranges 9 min ✱ Stretch: As-of join: margin by supplier country at order time",
       "href": "../slides/day2.html#lab-2-3"
     },
     {
@@ -680,8 +698,8 @@
       "id": "batch-passed-margin-jumped",
       "n": 29,
       "session": 4,
-      "title": "The November batch passed every test, and the week's margin more than doubled",
-      "text": "Lab 2.4 · step 1 The November batch passed every test, and the week's margin more than doubled First week of November Revenue (SAR) Margin As loaded 6,092,150 49.6% As the producer corrected it 5,237,566 22.4% The order app shipped a new release on 1 November. Nobody told the data team. Not null, accepted values, unique key, every product exists, positive amounts: all pass.",
+      "title": "A new batch arrives, and every test passes",
+      "text": "The first week of November A new batch arrives, and every test passes No empty values, only accepted values, unique keys, every product exists, positive amounts: all pass. 1 to 7 November Revenue (SAR) Margin As loaded 6,092,150 49.6% After the order app's team corrected it 5,237,566 22.4% The order app shipped a new release on 1 November, and nobody told the data team. The week's margin more than doubled.",
       "href": "../slides/day2.html#batch-passed-margin-jumped"
     },
     {
@@ -689,8 +707,8 @@
       "id": "loud-and-silent-changes",
       "n": 30,
       "session": 4,
-      "title": "A loud change breaks the load; a silent change breaks the meaning",
-      "text": "Two kinds of upstream change A loud change breaks the load; a silent change breaks the meaning Loud Silent Example a required column disappears; a type no longer parses a renamed column arrives empty; a default fills a blank; a unit or tax changes What fails the load, or a schema test nothing: every value is present and valid Who notices the pipeline, at night a reader of the report, weeks later What catches it the schema in the contract (Day 3) the profile of each batch against accepted ones",
+      "title": "Two ways a change upstream can hurt you",
+      "text": "Upstream: in the system that sends the data Two ways a change upstream can hurt you A loud change breaks the load. A silent change keeps the shape and breaks the meaning. Loud change Silent change Example a required column disappears; a type no longer parses a renamed column arrives empty; a number changes meaning What fails the load, or a schema test nothing: every value is present and valid Who notices the pipeline, at night a reader of the report, weeks later What catches it tests on the columns (Day 3) the profile of each batch against accepted ones",
       "href": "../slides/day2.html#loud-and-silent-changes"
     },
     {
@@ -698,8 +716,8 @@
       "id": "rename-arrives-empty",
       "n": 31,
       "session": 4,
-      "title": "A renamed column arrives as an empty one, and staging turns empty into zero",
-      "text": "Silent change 1 A renamed column arrives as an empty one, and staging turns empty into zero -- loader: declared columns by name; missing ones become NULL, extra ones are dropped CAST(NULL AS INTEGER) AS discount_pct -- the file now says discount_percent -- staging, written months ago for a different reason: qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue The share of lines with no discount value went from 0% to 100% in one batch. Every discount disappeared from revenue: 68,961 riyals in one week.",
+      "title": "The file renames a column. Follow it into revenue",
+      "text": "Silent change 1 The file renames a column. Follow it into revenue -- loader: reads the declared columns by name CAST(NULL AS INTEGER) AS discount_pct -- the file now says discount_percent -- staging, written months ago for a different reason: qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue The column arrives empty: lines with no discount value went from 0% to 100% in one batch. Staging turns empty into zero, so every discount disappeared: 68,961 riyals of extra revenue in one week.",
       "href": "../slides/day2.html#rename-arrives-empty"
     },
     {
@@ -707,8 +725,8 @@
       "id": "default-fill",
       "n": 32,
       "session": 4,
-      "title": "A default fill turns \"not entered\" into a plausible value",
-      "text": "Silent change 2 A default fill turns \"not entered\" into a plausible value The old app refused a line without a unit. The new one saves a blank unit as its default, piece. One carton line in four is now booked as pieces, at the carton's price. Cost is counted per piece, so cost fell and the margin rose by about a million riyals. Week Share of lines in pieces 4 to 25 October (four weeks) 14.1% to 16.1% 1 to 7 November 37.2%",
+      "title": "The new app saves a blank unit as a piece. Why does the margin rise?",
+      "text": "Silent change 2 The new app saves a blank unit as a piece. Why does the margin rise? The old app refused a line without a unit. The new one fills in piece: a default fill. One carton line in four is now booked as pieces, at the carton's price. Cost is counted per piece, so cost fell and the margin rose by about a million riyals. Week Lines in pieces 4 to 25 October (four weeks) 14.1% to 16.1% 1 to 7 November 37.2%",
       "href": "../slides/day2.html#default-fill"
     },
     {
@@ -716,8 +734,8 @@
       "id": "changed-meaning-vat",
       "n": 33,
       "session": 4,
-      "title": "Same column, new meaning: prices now include value added tax",
-      "text": "Silent change 3 Same column, new meaning: prices now include value added tax 1.00 → 1.15 median of price sent ÷ list price unit_price_sar is still a positive number in riyals. From 1 November it includes 15% VAT, which the wholesaler collects for the state and does not keep. Revenue rose by 785,623 riyals that were never the wholesaler's.",
+      "title": "The price column is still a positive number in riyals. What changed?",
+      "text": "Silent change 3 The price column is still a positive number in riyals. What changed? 1.00 → 1.15 median of price sent ÷ list price From 1 November unit_price_sar includes 15% value added tax (VAT), which the wholesaler collects for the state and does not keep. Revenue rose by 785,623 riyals that were never the wholesaler's.",
       "href": "../slides/day2.html#changed-meaning-vat"
     },
     {
@@ -725,8 +743,8 @@
       "id": "batch-profile",
       "n": 34,
       "session": 4,
-      "title": "Profile each batch with a few numbers that move when the meaning moves",
-      "text": "Lab 2.4 · step 2 Profile each batch with a few numbers that move when the meaning moves Metric Four accepted weeks November Catches Lines with no discount 0.000 1.000 the rename Share of lines in pieces 0.141 to 0.161 0.372 the default fill Median price ÷ list price 1.00 1.15 the tax 95th percentile, piece lines 1.0 27.6 the default fill Plus one check on the file itself: a column the contract does not declare, discount_percent.",
+      "title": "Profile each batch with numbers that move when the meaning moves",
+      "text": "A few numbers per batch Profile each batch with numbers that move when the meaning moves Metric Four accepted weeks November Catches Lines with no discount 0.000 1.000 the rename Share of lines in pieces 0.141 to 0.161 0.372 the default fill Price ÷ list price, median 1.00 1.15 the tax Same ratio, piece lines, 95th percentile (95 lines in 100 are at or under it) 1.0 27.6 the default fill Plus one check on the file itself: a column nobody announced, discount_percent.",
       "href": "../slides/day2.html#batch-profile"
     },
     {
@@ -734,8 +752,8 @@
       "id": "bands-from-history",
       "n": 35,
       "session": 4,
-      "title": "Set each band from accepted batches and a written margin, not from a guess",
-      "text": "Lab 2.4 · step 3 Set each band from accepted batches and a written margin, not from a guess Metric Band Lines with no discount up to 0.02 Share of lines in pieces 0.091 to 0.211 Median price ÷ list price 0.97 to 1.03 Band = lowest to highest of the accepted weeks, widened by a margin you write down. Too narrow, and a normal week alerts. Too wide, and a real change passes. The producer's corrected file falls inside every band.",
+      "title": "How far may a number move before we stop the batch?",
+      "text": "When to stop a batch How far may a number move before we stop the batch? A band runs from the lowest to the highest accepted week, widened by an allowance you write down. Too narrow, and a normal week alerts. Too wide, and a real change passes. Metric Allowed Lines with no discount up to 0.02 Share of lines in pieces 0.091 to 0.211 Price ÷ list price, median 0.97 to 1.03 The corrected file falls inside every band.",
       "href": "../slides/day2.html#bands-from-history"
     },
     {
@@ -743,8 +761,8 @@
       "id": "meaning-in-the-contract",
       "n": 36,
       "session": 4,
-      "title": "Write the meaning into the contract, so the producer can see it too",
-      "text": "Lab 2.4 · step 4 Write the meaning into the contract, so the producer can see it too Clause Meaning, in the producer's words no_undeclared_column A new or renamed column is announced before it is sent. discount_present discount_pct is sent on every line, 0 for no discount; empty is not 0. unit_as_entered A blank unit is rejected, never filled with a default. prices_before_vat unit_price_sar is the price before tax, as on the price list.",
+      "title": "Write the meaning down, so the team that sends the data sees it too",
+      "text": "Tell the sending team what you rely on Write the meaning down, so the team that sends the data sees it too Clause Meaning, in the sending team's words no_undeclared_column A new or renamed column is announced before it is sent. discount_present discount_pct is sent on every line, 0 for no discount; empty is not 0. unit_as_entered A blank unit is rejected, never filled with a default. prices_before_vat unit_price_sar is the price before tax, as on the price list. Clauses like these belong in a data contract: a written agreement between a feed's producer, the team that sends it, and its consumers.",
       "href": "../slides/day2.html#meaning-in-the-contract"
     },
     {
@@ -752,8 +770,8 @@
       "id": "hold-and-ask",
       "n": 37,
       "session": 4,
-      "title": "Hold the batch, tell the producer which clause failed, keep last week's mart",
-      "text": "What the pipeline does Hold the batch, tell the producer which clause failed, keep last week's mart Land the file in raw, unchanged → Profile compare with the bands → Hold quarantine with the failed clauses → Release the corrected file passes; load it Four clauses failed on 7 November. The corrected file passed all four and loaded the next morning.",
+      "title": "The batch is outside its bands. What happens to it?",
+      "text": "What the pipeline does The batch is outside its bands. What happens to it? Land the file in raw, unchanged → Profile compare with the bands → Hold set aside with the failed clauses: quarantine → Release the producer's corrected file passes; load it Meanwhile finance keeps last week's mart. Four clauses failed on 7 November; the corrected file passed all four and loaded the next morning.",
       "href": "../slides/day2.html#hold-and-ask"
     },
     {
@@ -780,7 +798,7 @@
       "n": 40,
       "session": 4,
       "title": "Three things to keep from today",
-      "text": "Day 2 Three things to keep from today Loads that can run twice A key on the version and a cursor stored with the data, in one transaction. The log decides the order Deduplicate and order change events by log position; keep history as versions with ranges. Valid is not the same as right Profile each batch against accepted ones; hold what changed its meaning and ask the producer.",
+      "text": "Day 2 Three things to keep from today Loads that can run twice A key on the version and a cursor stored with the data, in one transaction. The log decides the order Apply change events by log position; keep history as versions with ranges. Valid is not the same as right Profile each batch against accepted ones; hold what changed its meaning and ask the producer.",
       "href": "../slides/day2.html#day-2-recap"
     },
     {
@@ -788,8 +806,8 @@
       "id": "tomorrow-model-test",
       "n": 41,
       "session": 4,
-      "title": "Tomorrow the loaded data becomes finance's star schema, tested and scheduled",
-      "text": "Day 3 · Model and test Tomorrow the loaded data becomes finance's star schema, tested and scheduled Grain first: one row per line of a confirmed order Models as SQL files in git, rebuilt only where they changed A contract on the supplier feed that holds when the feed breaks at night Before tomorrow: read finance's five margin questions in labs/data/reference/finance_answers.json.",
+      "title": "Tomorrow the loaded data becomes the tables finance reads, tested and scheduled",
+      "text": "Day 3 · Model and test Tomorrow the loaded data becomes the tables finance reads, tested and scheduled Grain first: one sentence that says what a row is Each table built by a SQL file in git, rebuilt only where it changed A contract on the supplier feed that holds when the feed breaks at night Before tomorrow: read finance's five margin questions in labs/data/reference/finance_answers.json.",
       "href": "../slides/day2.html#tomorrow-model-test"
     },
     {
@@ -816,7 +834,7 @@
       "n": 3,
       "session": 0,
       "title": "A supplier moves country",
-      "text": "Review of Day 2 A supplier moves country Supplier S-07, a canning supplier, moved from the UAE to Saudi Arabia on 1 September. Finance asks for August's margin by supplier country. Which supplier table gives the right answer? The type 2 history, joined on the order's creation time The merged copy of the supplier table The snapshot of 1 August The change feed itself",
+      "text": "Review of Day 2 A supplier moves country Supplier S-07, a canning supplier, moved from the UAE to Saudi Arabia on 1 September. Finance asks for August's margin by supplier country. Which supplier table gives the right answer? The type 2 history, joined on the order's creation time The merged copy of the supplier table The copy taken on 1 August The change feed itself",
       "href": "../slides/day3.html#review-day-2"
     },
     {
@@ -843,7 +861,7 @@
       "n": 6,
       "session": 1,
       "title": "State the grain in one sentence before anything else",
-      "text": "Dimensional modelling State the grain in one sentence before anything else The wholesaler's grain One row per line of a confirmed order. Facts are the numbers that add up at that grain: pieces, revenue, cost, freight. Dimensions are what you group and filter by: date, customer, product, supplier. A fact at another grain (freight per shipment) must be brought to this one, or get its own table.",
+      "text": "Before any column State the grain in one sentence before anything else The wholesaler's grain One row per line of a confirmed order. The numbers that add up at that grain (pieces, revenue, cost, freight) go into a fact table. What you group and filter by (customer, product, supplier) goes into the dimensions. A number at another grain, such as freight per shipment, must be brought to this one or get its own table.",
       "href": "../slides/day3.html#grain-first"
     },
     {
@@ -851,8 +869,8 @@
       "id": "margin-star",
       "n": 7,
       "session": 1,
-      "title": "One fact table, four dimensions around it",
-      "text": "Lab 3.1 · step 1 One fact table, four dimensions around it dim_customer type, city; plus an unknown member fct_order_line order_id, line_no, order_date, customer_id, product_id, supplier_key; qty_pieces, revenue, cost, freight dim_product category, units per carton dim_supplier (type 2) one row per version: country valid from, valid to date order_date, and the month derived from it",
+      "title": "Where does each column go?",
+      "text": "The whole design on one page Where does each column go? fct_order_line order_id, line_no, order_date, customer_id, product_id, supplier_key; qty_pieces, revenue, cost, freight dim_customer type, city dim_product category, units per carton dim_supplier type 2: one row per version, with its dates date order_date, and its month One fact table in the middle, dimensions around it: a star schema.",
       "href": "../slides/day3.html#margin-star"
     },
     {
@@ -860,8 +878,8 @@
       "id": "type-2-join-as-of",
       "n": 8,
       "session": 1,
-      "title": "The fact points to the supplier version that was valid when the order was created",
-      "text": "Lab 3.1 · step 3 The fact points to the supplier version that was valid when the order was created LEFT JOIN mart.dim_supplier s ON s.supplier_id = lines.supplier_id AND lines.created_at >= s.valid_from -- the version had started AND lines.created_at < s.valid_to -- and had not yet ended It is the same question as Day 1's as-of join: which value held at this row's moment? The fact keeps supplier_key, so a later change of country never rewrites past margin.",
+      "title": "Which version of the supplier does an order line point to?",
+      "text": "A supplier with two versions Which version of the supplier does an order line point to? LEFT JOIN mart.dim_supplier s ON s.supplier_id = lines.supplier_id AND lines.created_at >= s.valid_from AND lines.created_at < s.valid_to The version that was valid when the order was created. It is Day 1's as-of question: which value held at this row's moment? The fact table keeps supplier_key, so a later change of country never rewrites past margin.",
       "href": "../slides/day3.html#type-2-join-as-of"
     },
     {
@@ -869,8 +887,8 @@
       "id": "unknown-member",
       "n": 9,
       "session": 1,
-      "title": "An unknown member keeps revenue that has lost its customer",
-      "text": "The erased customer An unknown member keeps revenue that has lost its customer C-1187 asked to be erased: the customer row is gone, 13 orders remain. An inner join drops their 139,619 riyals from some reports and not others. A row 'Unknown' in the dimension, and the fact points to it: every report shows the same total, with the unknown visible.",
+      "title": "13 orders have lost their customer. Where does their revenue go?",
+      "text": "The erased customer 13 orders have lost their customer. Where does their revenue go? C-1187 asked to be erased: the customer row is gone, the orders remain. An inner join drops their 139,619 riyals from some reports and not others. Add one row, 'Unknown', to the dimension and point those orders to it. That row is an unknown member. Every report now shows the same total, with the unknown visible.",
       "href": "../slides/day3.html#unknown-member"
     },
     {
@@ -878,8 +896,8 @@
       "id": "freight-fan-out",
       "n": 10,
       "session": 1,
-      "title": "Join freight per shipment to lines and it is counted 3.9 times",
-      "text": "Lab 3.1 · step 3 Join freight per shipment to lines and it is counted 3.9 times 772,575 riyals of freight billed 3,036,762 after joining it to order lines Fix: share each shipment's freight among its lines by a stated rule (here, revenue share), or keep a shipment fact at its own grain.",
+      "title": "Join freight, billed per shipment, to the order lines. What is the total?",
+      "text": "Adding freight Join freight, billed per shipment, to the order lines. What is the total? 772,575 riyals of freight billed 3,036,762 after joining it to order lines A fan-out: each shipment's freight is counted on every one of its lines, 3.9 times on average. Fix: share the freight among the lines by a stated rule (here, by revenue), or keep a shipment table at its own grain.",
       "href": "../slides/day3.html#freight-fan-out"
     },
     {
@@ -887,8 +905,8 @@
       "id": "five-answers-match",
       "n": 11,
       "session": 1,
-      "title": "All five answers match finance's key, and question 5 changes the ranking",
-      "text": "Lab 3.1 · step 4 All five answers match finance's key, and question 5 changes the ranking City Margin Freight After freight City C2 5,795,845 220,754 5,575,091 City C1 5,547,067 338,597 5,208,470 City C3 3,830,144 211,589 3,618,555 Largest difference from the key on any of the five questions: 0.10 riyal, from rounding.",
+      "title": "Question 5: does freight change the picture by city?",
+      "text": "Checked against finance's key Question 5: does freight change the picture by city? City Margin Freight After freight City C2 5,795,845 220,754 5,575,091 City C1 5,547,067 338,597 5,208,470 City C3 3,830,144 211,589 3,618,555 The order holds, but C2's lead over C1 grows from 248,778 to 366,621 riyals. All five answers match finance's key; the largest difference is 0.10 riyal, from rounding.",
       "href": "../slides/day3.html#five-answers-match"
     },
     {
@@ -923,8 +941,8 @@
       "id": "models-as-files",
       "n": 15,
       "session": 2,
-      "title": "One SQL file per model, in git; the dependencies come from the SQL",
-      "text": "Transformations as code One SQL file per model, in git; the dependencies come from the SQL MODEL (name stg.order_lines, kind FULL, grain (order_id, line_no)); -- the nightly extract re-sent one day's lines: keep one copy of each line SELECT CAST(order_id AS BIGINT) AS order_id, CAST(line_no AS INTEGER) AS line_no, … FROM raw.order_lines QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1 Eleven models: six staging, four mart tables, one monthly mart. A review is a diff; a rollback is a revert.",
+      "title": "One SQL file per table, kept in git",
+      "text": "Transformations as code One SQL file per table, kept in git MODEL (name stg.order_lines, kind FULL, grain (order_id, line_no)); -- the nightly extract re-sent one day's lines SELECT CAST(order_id AS BIGINT) AS order_id, CAST(line_no AS INTEGER) AS line_no, … FROM raw.order_lines QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1 One SELECT in a file, and the table a tool builds from it, is a SQL model. Here \"model\" means this, not machine learning. The tool reads which table needs which from the SQL itself. Eleven models in all. In git, a review is a diff and a rollback is a revert.",
       "href": "../slides/day3.html#models-as-files"
     },
     {
@@ -932,8 +950,8 @@
       "id": "dev-and-prod",
       "n": 16,
       "session": 2,
-      "title": "Build in dev; promoting to prod moves no data",
-      "text": "Lab 3.2 · step 3 Build in dev; promoting to prod moves no data plan dev 11 models built → check margin equals the key → plan prod 0 models built Production's views were pointed at the tables dev had built: same model versions, same tables. A virtual environment costs a view per model.",
+      "title": "The checked version goes live. How much is rebuilt?",
+      "text": "Try it first, then let finance see it The checked version goes live. How much is rebuilt? An environment is a separate place to build in: dev to try a change, prod for what finance reads. plan dev 11 models built → check margin equals the key → plan prod 0 models built Prod now points at the tables dev had built: what was checked is exactly what goes live.",
       "href": "../slides/day3.html#dev-and-prod"
     },
     {
@@ -941,8 +959,8 @@
       "id": "state-aware-rebuild",
       "n": 17,
       "session": 2,
-      "title": "A change rebuilds what it reaches, and skips the rest",
-      "text": "Lab 3.2 · step 4 A change rebuilds what it reaches, and skips the rest Change Kind Rebuilt Skipped New column in stg_products non-breaking 1 10 Filter rows in stg_orders breaking 3: stg.orders, fct_order_line, margin_monthly 8",
+      "title": "You change one of the eleven models. How many are rebuilt?",
+      "text": "After the first build You change one of the eleven models. How many are rebuilt? Change Rebuilt Skipped New column in stg_products 1 10 Filter rows in stg_orders 3: stg.orders, fct_order_line, margin_monthly 8 Models that read the changed one, directly or not, are downstream of it. A change that alters their rows is a breaking change. A state-aware tool remembers what it built, so it rebuilds only what a change reaches.",
       "href": "../slides/day3.html#state-aware-rebuild"
     },
     {
@@ -950,8 +968,8 @@
       "id": "full-or-incremental",
       "n": 18,
       "session": 2,
-      "title": "Rebuild a model in full, or only the time range that is new",
-      "text": "Model kinds Rebuild a model in full, or only the time range that is new Kind Each run Use when FULL rebuilds every row the table is small, as all of the wholesaler's are INCREMENTAL_BY_TIME_RANGE rebuilds the days it is given a fact grows by date and old days do not change INCREMENTAL_BY_UNIQUE_KEY merges changed rows by key rows change after they arrive An incremental model filters its source with the run's range, for example WHERE order_date BETWEEN @start_ds AND @end_ds.",
+      "title": "Rebuild a table in full, or only the part that is new",
+      "text": "When a table gets large Rebuild a table in full, or only the part that is new Kind Each run Use when FULL rebuilds every row the table is small, as all of the wholesaler's are INCREMENTAL_BY_TIME_RANGE rebuilds the days it is given the table grows by date and old days do not change INCREMENTAL_BY_UNIQUE_KEY merges changed rows by key rows change after they arrive The last two are incremental models: each run reads only its own range, such as WHERE order_date BETWEEN @start_ds AND @end_ds.",
       "href": "../slides/day3.html#full-or-incremental"
     },
     {
@@ -959,8 +977,8 @@
       "id": "verify-agent-sql",
       "n": 19,
       "session": 2,
-      "title": "A model an assistant wrote runs, has the right grain, and is wrong by 51 million",
-      "text": "Verifying agent-written SQL A model an assistant wrote runs, has the right grain, and is wrong by 51 million 116,950,038 revenue of the agent's \"margin by product\" 65,500,535 revenue of the tested mart Three defects: prices joined without dates, cancelled orders kept, the discount missing. The grain test passes; the reconciliation fails.",
+      "title": "An assistant wrote \"margin by product\". It runs, and the grain is right. Accept it?",
+      "text": "Checking SQL you did not write An assistant wrote \"margin by product\". It runs, and the grain is right. Accept it? 116,950,038 revenue in the assistant's table 65,500,535 revenue of the tested mart Wrong by 51 million. Prices joined without dates, cancelled orders kept, the discount missing. The grain test passes; the reconciliation fails. Run both before you accept a generated model.",
       "href": "../slides/day3.html#verify-agent-sql"
     },
     {
@@ -996,7 +1014,7 @@
       "n": 23,
       "session": 3,
       "title": "Four kinds of test cover most of a staging table",
-      "text": "Tests on data Four kinds of test cover most of a staging table Not null every price has an id Unique one row per price id Accepted values SAR, USD or AED Relationships every product exists A test returns the rows that break a rule: zero rows passes.",
+      "text": "Tests on data Four kinds of test cover most of a staging table Not null every price has an id Unique one row per price id Accepted values SAR, USD or AED Relationships every product in the prices exists in the product table A test is a query that returns the rows that break a rule: zero rows passes.",
       "href": "../slides/day3.html#four-test-kinds"
     },
     {
@@ -1005,7 +1023,7 @@
       "n": 24,
       "session": 3,
       "title": "The producer and the consumer agree on the feed, in a file both can read",
-      "text": "A data contract The producer and the consumer agree on the feed, in a file both can read apiVersion: v3.1.0 kind: DataContract id: supplier-prices schema: - name: supplier_prices properties: - name: cost logicalType: string required: true quality: - id: cost_positive_number type: sql query: SELECT count(*) FROM {object} WHERE num({property}) <= 0 mustBe: 0",
+      "text": "A data contract The producer and the consumer agree on the feed, in a file both can read apiVersion: v3.1.0 kind: DataContract id: supplier-prices schema: - name: supplier_prices properties: - name: cost logicalType: string required: true quality: - id: cost_positive_number type: sql query: >- SELECT count(*) FROM {object} WHERE num({property}) <= 0 mustBe: 0 The shape: cost is sent on every record. The quality rule: no cost is zero or below. The file follows the Open Data Contract Standard (ODCS), so any tool can read it. It also names an owner: who to call when it breaks.",
       "href": "../slides/day3.html#data-contract-odcs"
     },
     {
@@ -1013,8 +1031,8 @@
       "id": "contract-to-sql",
       "n": 25,
       "session": 3,
-      "title": "Each rule compiles to one query that returns one number",
-      "text": "Lab 3.3 · step 3 Each rule compiles to one query that returns one number Rule Compiled SQL nullValues SELECT count(*) FROM t WHERE price_id IS NULL duplicateValues SELECT count(*) - count(DISTINCT (price_id, updated_at)) FROM t invalidValues … WHERE currency NOT IN ('SAR', 'USD', 'AED') required the column exists in the batch Seven quality rules and nine required columns: sixteen checks, all passing on the October feed.",
+      "title": "Each rule becomes one query that returns one number",
+      "text": "From agreement to checks Each rule becomes one query that returns one number Rule The query nullValues SELECT count(*) FROM t WHERE price_id IS NULL duplicateValues SELECT count(*) - count(DISTINCT (price_id, updated_at)) FROM t invalidValues … WHERE currency NOT IN ('SAR', 'USD', 'AED') required the column exists in the batch Seven quality rules and nine required columns: sixteen checks, all passing on the October feed.",
       "href": "../slides/day3.html#contract-to-sql"
     },
     {
@@ -1022,8 +1040,8 @@
       "id": "gate-holds",
       "n": 26,
       "session": 3,
-      "title": "The November batch breaks the contract and the price table does not move",
-      "text": "Lab 3.3 · step 4 The November batch breaks the contract and the price table does not move cost renamed to unit_cost: cost_present fails The cost rule cannot run: it fails too Hidden behind them: a negative cost, -135.30 on PR-00043 The fixed batch passes and the refresh runs What the margin reads 102 prices before, 102 after the broken batch, unchanged to the halala. October's prices stay until the fix.",
+      "title": "In November cost arrives renamed to unit_cost",
+      "text": "The contract at work In November cost arrives renamed to unit_cost Two checks fail: cost_present, and the cost rule, which cannot run The refresh stops. A check that can stop it is a quality gate Hidden behind the rename: a negative cost, -135.30 on PR-00043 The fixed batch passes and the refresh runs What the margin reads 102 prices before, the same 102 after the broken batch. October's prices stay until the fix.",
       "href": "../slides/day3.html#gate-holds"
     },
     {
@@ -1031,8 +1049,8 @@
       "id": "meaning-rules-in-contract",
       "n": 27,
       "session": 3,
-      "title": "Day 2's meaning clauses belong in the same contract file",
-      "text": "From Day 2 Day 2's meaning clauses belong in the same contract file - name: discount_pct required: true quality: - id: discount_present description: Sent on every line; 0 for no discount. Empty is not 0. type: sql query: SELECT avg(CASE WHEN {property} IS NULL THEN 1 ELSE 0 END) FROM {object} mustBeLessThan: 0.02 A schema rule fails on a broken feed. A profile rule fails on a feed that changed its meaning. The description is the sentence the producer agreed to; the threshold is the band from history.",
+      "title": "Day 2's meaning clauses belong in the same kind of file",
+      "text": "Shape and meaning in one file Day 2's meaning clauses belong in the same kind of file - name: discount_pct required: true quality: - id: discount_present description: Sent on every line; 0 for no discount. Empty is not 0. type: sql query: SELECT avg(CASE WHEN {property} IS NULL THEN 1 ELSE 0 END) FROM {object} mustBeLessThan: 0.02 The description is the sentence the producer agreed to; the threshold is the band from history. A schema rule fails on a broken feed. A profile rule fails on a feed that changed its meaning.",
       "href": "../slides/day3.html#meaning-rules-in-contract"
     },
     {
@@ -1040,8 +1058,8 @@
       "id": "expand-migrate-contract",
       "n": 28,
       "session": 3,
-      "title": "Expand, migrate, then contract: both fields live until the last consumer moves",
-      "text": "A rename that breaks no one Expand, migrate, then contract: both fields live until the last consumer moves 1.0.0 freight_sar only → 1.1.0 expand add freight_cost; fill both; a rule says they agree → Migrate consumers move one at a time; freight_sar still filled → 2.0.0 contract drop freight_sar Adding a field breaks nobody, so it is a minor version. Removing one breaks whoever still reads it, so it waits, and it is a major version.",
+      "title": "The producer must rename freight_sar. How, without breaking a reader?",
+      "text": "A rename that breaks no one The producer must rename freight_sar. How, without breaking a reader? 1.0.0 freight_sar only → 1.1.0 expand add freight_cost; fill both; a rule says they agree → Migrate consumers move one at a time → 2.0.0 contract drop freight_sar Both columns live until the last consumer moves: a parallel change. Adding breaks nobody: a minor version. Removing breaks whoever still reads it: a major version, and it waits.",
       "href": "../slides/day3.html#expand-migrate-contract"
     },
     {
@@ -1050,7 +1068,7 @@
       "n": 29,
       "session": 3,
       "title": "Can 2.0.0 drop freight_sar today?",
-      "text": "Read the register, then decide Can 2.0.0 drop freight_sar today? Consumer of the shipment extract Reads today fct_order_line (freight allocation) freight_cost Carrier cost review freight_cost Monthly freight file for finance freight_sar Parallel check, 14 days of 1.1.0 729 rows with both fields; 0 where they disagree. Not yet. The values agree, but one consumer still reads freight_sar. Move it, watch one full cycle of its own run, then ship 2.0.0. Both conditions, every time.",
+      "text": "The last step of the rename Can 2.0.0 drop freight_sar today? 14 days of 1.1.0 729 rows with both fields; 0 where they disagree. Consumer of the shipment extract Reads today fct_order_line (freight) freight_cost Carrier cost review freight_cost Monthly freight file for finance freight_sar Not yet. The values agree, but one consumer still reads freight_sar. Move it, watch one full cycle of its own run, then ship 2.0.0.",
       "href": "../slides/day3.html#cutover-register"
     },
     {
@@ -1086,7 +1104,7 @@
       "n": 33,
       "session": 4,
       "title": "Declare the tables and what they depend on; the graph follows",
-      "text": "Orchestration Declare the tables and what they depend on; the graph follows supplier_prices retry 3 times → november_batch contract check, blocking → current_prices → fct_order_line → margin_monthly by month",
+      "text": "From scripts to a nightly run Declare the tables and what they depend on; the graph follows supplier_prices loads from the API → november_batch runs the contract check → current_prices → fct_order_line → margin_monthly by month A table declared with what it depends on is an asset. The tool that runs assets in order, on a schedule, is an orchestrator.",
       "href": "../slides/day3.html#assets-graph"
     },
     {
@@ -1094,8 +1112,8 @@
       "id": "retry-or-block",
       "n": 34,
       "session": 4,
-      "title": "Retry the transport; block on the data",
-      "text": "Lab 3.4 · steps 2 and 3 Retry the transport; block on the data Retried: the API answers 503 twice RetryPolicy(max_retries=3, delay=0.2). Two failures, two retries, 127 versions loaded. Blocked: the contract fails blocking=True. current_prices and fct_order_line: \"Not executing\". A second try can fix a timeout. It cannot fix a renamed column.",
+      "title": "Two failures in one night: try again, or stop?",
+      "text": "When a step fails Two failures in one night: try again, or stop? The API answers \"busy\" (503) twice Retry. RetryPolicy(max_retries=3, delay=0.2): two failures, two retries, 127 versions loaded. The contract check fails Block. blocking=True: current_prices and fct_order_line are \"Not executing\". A second try can fix a timeout. It cannot fix a renamed column.",
       "href": "../slides/day3.html#retry-or-block"
     },
     {
@@ -1103,8 +1121,8 @@
       "id": "partitions-backfill",
       "n": 35,
       "session": 4,
-      "title": "Partition the margin by month and a backfill touches one month",
-      "text": "Lab 3.4 · step 4 Partition the margin by month and a backfill touches one month Month Margin Built by run 2026-08 5,413,128 the first month's run 2026-09 4,807,938 the second month's run 2026-10 4,985,708 the backfill The backfill rebuilt October only; August and September keep the runs that built them.",
+      "title": "October was blocked and is now fixed. What must run again?",
+      "text": "After the fix October was blocked and is now fixed. What must run again? The margin is partitioned by month: one part, one run. Month Margin Built by 2026-08 5,413,128 its own first run 2026-09 4,807,938 its own first run 2026-10 4,985,708 the new run Only October. Running a past period again after a fix or a change is a backfill.",
       "href": "../slides/day3.html#partitions-backfill"
     },
     {
@@ -1112,8 +1130,8 @@
       "id": "lineage-events",
       "n": 36,
       "session": 4,
-      "title": "Every run can say what it read and what it wrote",
-      "text": "Lineage Every run can say what it read and what it wrote {\"eventType\": \"COMPLETE\", \"run\": {\"runId\": \"6e655101-…\"}, \"job\": {\"namespace\": \"wholesale\", \"name\": \"fct_order_line\"}, \"inputs\": [{\"namespace\": \"wholesale\", \"name\": \"current_prices\"}], \"outputs\": [{\"namespace\": \"wholesale\", \"name\": \"fct_order_line\"}]} Lineage answers the auditor's question: which run, from which inputs, produced the number on the report.",
+      "title": "Which run, from which inputs, produced this number?",
+      "text": "The auditor's question Which run, from which inputs, produced this number? {\"eventType\": \"COMPLETE\", \"run\": {\"runId\": \"6e655101-…\"}, \"job\": {\"namespace\": \"wholesale\", \"name\": \"fct_order_line\"}, \"inputs\": [{\"namespace\": \"wholesale\", \"name\": \"current_prices\"}], \"outputs\": [{\"namespace\": \"wholesale\", \"name\": \"fct_order_line\"}]} Every run writes down what it read and what it wrote. Follow these records backwards from the report and you have the number's lineage.",
       "href": "../slides/day3.html#lineage-events"
     },
     {
@@ -1121,8 +1139,8 @@
       "id": "alert-owner-can-act",
       "n": 37,
       "session": 4,
-      "title": "An alert the owner can act on says what failed, what was held and what stayed",
-      "text": "After the block An alert the owner can act on says what failed, what was held and what stayed Field The November supplier batch Contract and rule supplier-prices, cost_present Batch batch_2026-11-01, 37 rows, kept in raw Not refreshed current_prices and fct_order_line: \"Not executing\" In place October's prices, from the last run that passed Who acts the supplier feed's owner, named in the contract",
+      "title": "What must an alert say, so that its reader can act?",
+      "text": "After the block What must an alert say, so that its reader can act? Field The November supplier batch Contract and rule supplier-prices, cost_present Batch batch_2026-11-01, 37 rows, kept in raw Not refreshed current_prices and fct_order_line In place October's prices, from the last run that passed Who acts the supplier feed's owner, named in the contract",
       "href": "../slides/day3.html#alert-owner-can-act"
     },
     {
@@ -1131,7 +1149,7 @@
       "n": 38,
       "session": 4,
       "title": "Retry or block?",
-      "text": "Checkpoint Retry or block? Four failures in last week's runs. Which one should a retry policy handle? The supplier API timed out after 30 seconds The contract found a negative cost A model divides by a column that was renamed The warehouse disk is full",
+      "text": "Checkpoint Retry or block? Four failures in last week's runs. Which one should a retry policy handle? The supplier API timed out after 30 seconds The contract found a negative cost A SQL model divides by a column that was renamed The warehouse disk is full",
       "href": "../slides/day3.html#checkpoint-4"
     },
     {
@@ -1149,7 +1167,7 @@
       "n": 40,
       "session": 4,
       "title": "Three things to keep from today",
-      "text": "Day 3 Three things to keep from today Grain, then the star One sentence, tested; facts at that grain; unknown members; history by version. Models with state Files in git, environments, rebuilds that reach only what changed. Fail safely A contract with an owner, a blocking check, retries for the transport, backfills by partition.",
+      "text": "Day 3 Three things to keep from today Grain, then the star One sentence, tested; numbers at that grain; unknown members; history by version. Models with state Files in git, environments, rebuilds that reach only what changed. Fail safely A contract with an owner, a blocking check, retries for the transport, backfills by month.",
       "href": "../slides/day3.html#day-3-recap"
     },
     {
@@ -1157,8 +1175,8 @@
       "id": "tomorrow-scale",
       "n": 41,
       "session": 4,
-      "title": "Tomorrow the mart leaves DuckDB's file and becomes an open table",
-      "text": "Day 4 · Scale and production Tomorrow the mart leaves DuckDB's file and becomes an open table An Iceberg table that a second engine reads, at today's snapshot and at last week's When a distributed engine pays, measured on a laptop Shipment events that arrive late, and the reorder model's features computed one way for training and serving Before tomorrow: run uv run python -c \"import pyiceberg, dask\", or open Lab 4.1 in Colab once.",
+      "title": "Tomorrow the mart leaves DuckDB's own file and opens to other engines",
+      "text": "Day 4 · Scale and production Tomorrow the mart leaves DuckDB's own file and opens to other engines One table that two engines read, as it is today and as it was last week When several machines pay, measured on a laptop Shipment events that arrive late The reorder model's features, computed one way for training and serving Before tomorrow: run uv run python -c \"import pyiceberg, dask\", or open Lab 4.1 in Colab once.",
       "href": "../slides/day3.html#tomorrow-scale"
     },
     {
@@ -1203,7 +1221,7 @@
       "n": 5,
       "session": 1,
       "title": "A folder of Parquet files is not a table",
-      "text": "Open table formats A folder of Parquet files is not a table A table needs Files alone A table format adds Atomic writes a reader can see half a write a new snapshot appears in one commit A schema that changes old files disagree with new columns tracked by id Partitions folder names, filter by hand a partition spec, hidden from queries History overwritten snapshots you can query by id",
+      "text": "What files alone cannot do A folder of Parquet files is not a table A table needs Files alone What a layer on top adds Writes that appear whole a reader can see half a write each write makes a new snapshot: the table as of that write History overwritten query an earlier snapshot: time travel A schema that changes old files disagree with new columns tracked by id, not by name Partitions folder names, filtered by hand the table knows its own partitions That layer is an open table format: shared rules for the files that describe the data files.",
       "href": "../slides/day4.html#why-table-format"
     },
     {
@@ -1211,8 +1229,8 @@
       "id": "iceberg-metadata-layers",
       "n": 6,
       "session": 1,
-      "title": "Catalogue, metadata, manifests, data files: a reader walks down",
-      "text": "Lab 4.1 · step 2 Catalogue, metadata, manifests, data files: a reader walks down Catalogue points to the current metadata file → metadata.json schema, partition spec, snapshots → Manifests data files with column statistics → Parquet one file per month here The lab's catalogue is a SQLite file; in production a REST catalogue (Polaris, Nessie, Glue and others) holds the pointer.",
+      "title": "How does a reader find the right data files?",
+      "text": "Inside an Iceberg table How does a reader find the right data files? Catalogue points to the current metadata file → metadata.json schema, partitions, snapshots → Manifests lists of data files, with column statistics → Parquet one file per month here A write prepares new files, then moves the catalogue's pointer in one step. Until then readers see the old snapshot.",
       "href": "../slides/day4.html#iceberg-metadata-layers"
     },
     {
@@ -1220,8 +1238,8 @@
       "id": "hidden-partitioning",
       "n": 7,
       "session": 1,
-      "title": "Partition by month of the order date; filter on the date",
-      "text": "Lab 4.1 · step 1 Partition by month of the order date; filter on the date table = catalog.create_table(\"mart.margin_lines\", schema=lines.schema) with table.update_spec() as spec: spec.add_field(\"order_date\", MonthTransform(), \"order_month\") table.append(august_and_september) # 11,590 lines, 2 files A query on order_date prunes months without naming a partition column: the fix for Day 1's checkpoint about the filter that read every folder.",
+      "title": "The table is partitioned by month. What must a query filter on?",
+      "text": "Partitions the table keeps The table is partitioned by month. What must a query filter on? table = catalog.create_table(\"mart.margin_lines\", schema=lines.schema) with table.update_spec() as spec: spec.add_field(\"order_date\", MonthTransform(), \"order_month\") table.append(august_and_september) # 11,590 lines, 2 files The table knows that the month comes from order_date, so a filter on the date skips the other months. This is hidden partitioning. It fixes Day 1's checkpoint, where a filter on the date read every folder.",
       "href": "../slides/day4.html#hidden-partitioning"
     },
     {
@@ -1229,8 +1247,8 @@
       "id": "schema-evolution-ids",
       "n": 8,
       "session": 1,
-      "title": "Add freight in October: a metadata change, not a rewrite",
-      "text": "Lab 4.1 · step 3 Add freight in October: a metadata change, not a rewrite The new column gets the next id (14); August's files have no column 14 and read it as null. The lab checks that every data file of the first snapshot is still there, unchanged. A rename changes the name, not the id: old files keep reading correctly. Two snapshots The first: August and September. The current: three months with freight.",
+      "title": "October adds a freight column. What happens to August's files?",
+      "text": "A table that changes shape October adds a freight column. What happens to August's files? Nothing is rewritten: every data file of the first snapshot is still there, unchanged. The new column gets the next id, 14. August's files have no column 14, so they read it as null. A rename changes the name, not the id: old files keep reading correctly. Two snapshots The first: August and September. The current: three months, with freight.",
       "href": "../slides/day4.html#schema-evolution-ids"
     },
     {
@@ -1238,8 +1256,8 @@
       "id": "two-engines-same-answer",
       "n": 9,
       "session": 1,
-      "title": "PyIceberg and DuckDB give identical answers at both snapshots",
-      "text": "Lab 4.1 · step 4 PyIceberg and DuckDB give identical answers at both snapshots Margin (SAR) PyIceberg DuckDB Current, 2026-10 4,985,707.94 4,985,707.94 Current, 2026-08 5,413,127.73 5,413,127.73 First snapshot 2 months, no October 2 months, no October SELECT … FROM iceberg_scan('…/metadata/00002-….metadata.json', snapshot_from_id = 8043377048285445159)",
+      "title": "Two engines, two snapshots: do the answers match?",
+      "text": "The test of an open table Two engines, two snapshots: do the answers match? Margin (SAR) PyIceberg DuckDB Current, 2026-10 4,985,707.94 4,985,707.94 Current, 2026-08 5,413,127.73 5,413,127.73 First snapshot 2 months, no October 2 months, no October SELECT … FROM iceberg_scan('…/metadata/00002-….metadata.json', snapshot_from_id = 8043377048285445159) Same files, nothing exported, the same answer at both moments.",
       "href": "../slides/day4.html#two-engines-same-answer"
     },
     {
@@ -1247,8 +1265,8 @@
       "id": "deletes-compaction-expiry",
       "n": 10,
       "session": 1,
-      "title": "A deleted row stays in its file until maintenance removes it",
-      "text": "Deletes and maintenance A deleted row stays in its file until maintenance removes it Operation What it writes What it leaves behind Delete or update a row a rewritten data file, or a deletion vector marking the row's position the old file, still read by earlier snapshots Many small appends many small data files slow scans: Day 1's small-files problem Compaction fewer, larger files with the deletes applied the replaced files, until they expire Expire snapshots shorter history nothing: files no snapshot needs are deleted Maintenance is scheduled like any other asset. Until it runs, \"deleted\" means \"hidden from the current snapshot\".",
+      "title": "You delete a row from the table. Is it gone from the files?",
+      "text": "Deletes and maintenance You delete a row from the table. Is it gone from the files? Operation What it writes What it leaves behind Delete a row a new data file without it, or a deletion vector: a list of rows to skip the old file, still read by earlier snapshots Append many small batches many small files slow scans, as on Day 1 Merge small files: compaction fewer, larger files, deletes applied the replaced files, until they expire Expire old snapshots a shorter history nothing: unneeded files are deleted Until the last step runs, \"deleted\" means \"hidden from the current snapshot\".",
       "href": "../slides/day4.html#deletes-compaction-expiry"
     },
     {
@@ -1283,8 +1301,8 @@
       "id": "partitions-shuffles-stages",
       "n": 14,
       "session": 2,
-      "title": "Partitions, shuffles and stages",
-      "text": "Distributed processing Partitions, shuffles and stages Partitions The data split into pieces that workers process in parallel. Shuffle Rows move between workers so equal keys meet: for joins and group-bys. The expensive step. Stages The work between two shuffles; a stage ends where data must move.",
+      "title": "How do several machines share one query?",
+      "text": "More than one machine How do several machines share one query? A cluster is several machines that work as one. Each runs workers; each worker takes a share of the rows. Partitions The data split into pieces that workers process at the same time. Shuffle Rows move between workers so that equal keys meet, for joins and group-bys. The expensive step. Stage The work between two moves. It ends where rows must travel.",
       "href": "../slides/day4.html#partitions-shuffles-stages"
     },
     {
@@ -1292,8 +1310,8 @@
       "id": "broadcast-join",
       "n": 15,
       "session": 2,
-      "title": "A small table is broadcast, so the join needs no shuffle",
-      "text": "Lab 4.2 · step 3 A small table is broadcast, so the join needs no shuffle Sum(TreeReduce) Sum(GroupByChunk) Filter: valid_from <= order_date <= valid_to BlockwiseMerge: on product_id FromPandas npartitions=8 (the lines) FromPandas npartitions=1 (102 prices) Each partition of lines meets the whole price list where it is; the month sums combine in a tree.",
+      "title": "Every order line needs its price. Must the lines travel?",
+      "text": "A big table and a small one Every order line needs its price. Must the lines travel? Sum(TreeReduce) Sum(GroupByChunk) Filter: valid_from <= order_date <= valid_to BlockwiseMerge: on product_id FromPandas npartitions=8 (the lines) FromPandas npartitions=1 (102 prices) No: the 102 prices are copied to every worker. This is a broadcast join. Each partition of lines meets the whole price list where it is; only the sums travel.",
       "href": "../slides/day4.html#broadcast-join"
     },
     {
@@ -1301,8 +1319,8 @@
       "id": "one-node-wins",
       "n": 16,
       "session": 2,
-      "title": "At a million lines, one node is 160 times faster and uses a 27th of the memory",
-      "text": "Lab 4.2 · full run At a million lines, one node is 160 times faster and uses a 27th of the memory Lines DuckDB, one node Dask, local cluster 176,650 0.13 s 5.8 s 1,059,900 0.16 s, 9 MB 26.7 s, 243 MB 4,239,600 0.51 s 95.8 s The cluster never caught up on a 32 GB laptop. Same answer from both, to the riyal.",
+      "title": "One machine or a local cluster: which is faster, and from what size?",
+      "text": "The same query, measured One machine or a local cluster: which is faster, and from what size? Lines DuckDB, one node Dask, local cluster 176,650 0.13 s 5.8 s 1,059,900 0.16 s, 9 MB 26.7 s, 243 MB 4,239,600 0.51 s 95.8 s Same answer from both, to the riyal. At a million lines, one node is 160 times faster; the cluster never caught up on this laptop.",
       "href": "../slides/day4.html#one-node-wins"
     },
     {
@@ -1310,8 +1328,8 @@
       "id": "when-a-cluster",
       "n": 17,
       "session": 2,
-      "title": "Choose a cluster when one machine cannot hold the work, not before",
-      "text": "The decision Choose a cluster when one machine cannot hold the work, not before The data, with the working space of the query, no longer fits one machine's memory and disk. A deadline that one machine cannot meet, shown by a measurement. Many independent jobs at once, where the cluster is shared. The wholesaler: three months of lines are a few megabytes. Ten years would be under a gigabyte. One node.",
+      "title": "When is a cluster worth it?",
+      "text": "The decision When is a cluster worth it? The data, with the query's working space, no longer fits one machine's memory and disk. A deadline that one machine cannot meet, shown by a measurement. Many independent jobs at once, where the cluster is shared. Until then, one node. The wholesaler's three months of lines are a few megabytes. Ten years would be under a gigabyte.",
       "href": "../slides/day4.html#when-a-cluster"
     },
     {
@@ -1346,8 +1364,8 @@
       "id": "log-offsets-groups",
       "n": 21,
       "session": 3,
-      "title": "A log, offsets and consumer groups",
-      "text": "Streaming fundamentals A log, offsets and consumer groups Producers append events; each gets the next offset. A consumer group commits the offset it will read next, so a restart resumes there. Several groups read the same log independently: operations and finance each have their own position. Lab 4.3 2,312 shipment events, one partition, read in batches of 100, committed after each batch.",
+      "title": "Shipment events never stop. How does a reader keep its place?",
+      "text": "Streaming: events handled as they arrive Shipment events never stop. How does a reader keep its place? Producers add each event to the end of a log; its number there is its offset. A reader saves the offset it will read next. After a restart it goes on from there. Operations and finance read the same log, each with its own place: two consumer groups. In the lab: 2,312 shipment events, read in batches of 100, the place saved after each batch.",
       "href": "../slides/day4.html#log-offsets-groups"
     },
     {
@@ -1355,8 +1373,8 @@
       "id": "at-least-once",
       "n": 22,
       "session": 3,
-      "title": "A crash before the commit replays the batch: count by key, not by event",
-      "text": "Lab 4.3 · step 2 A crash before the commit replays the batch: count by key, not by event 747 deliveries, counting events 709 deliveries, by shipment id The consumer crashed at offset 1,049 with its last commit at 1,000, and the carriers sent 55 events twice. Keyed by shipment, the replay changes nothing.",
+      "title": "The reader crashes at offset 1,049; its saved place is 1,000. What is counted twice?",
+      "text": "After a crash The reader crashes at offset 1,049; its saved place is 1,000. What is counted twice? 747 deliveries, counting events 709 deliveries, by shipment id The batch is read again, and the carriers also sent 55 events twice. No event is lost, some come more than once: at-least-once delivery. Count by key, not by event, and the repeats change nothing.",
       "href": "../slides/day4.html#at-least-once"
     },
     {
@@ -1364,8 +1382,8 @@
       "id": "event-time-watermark",
       "n": 23,
       "session": 3,
-      "title": "Window by when it happened; close the window when the watermark passes",
-      "text": "Event time Window by when it happened; close the window when the watermark passes Event time delivered on 21 October → Watermark latest event time minus allowed lateness → Window closes 21 October emitted → Late event dropped and logged",
+      "title": "When can we publish the count for 21 October?",
+      "text": "Late events When can we publish the count for 21 October? Event time put each event on the day it happened, not the day it arrived → Wait newest event time seen, minus the lateness we allow: the watermark → Close the watermark passes 21 October: publish that day → Too late an event for that day arrives after: dropped and logged",
       "href": "../slides/day4.html#event-time-watermark"
     },
     {
@@ -1373,8 +1391,8 @@
       "id": "watermark-tradeoff",
       "n": 24,
       "session": 3,
-      "title": "A longer watermark answers later and drops less",
-      "text": "Lab 4.3 · step 4 and stretch A longer watermark answers later and drops less 1 hour 22 dropped 1 day 9 dropped 3 days 0 dropped Every delivery the stream misses is a late event the watermark dropped; the daily batch recount (709 deliveries) repairs it.",
+      "title": "How long should we wait for late events?",
+      "text": "Speed against completeness How long should we wait for late events? 1 hour 22 dropped 1 day 9 dropped 3 days 0 dropped A longer wait drops less and answers later. The daily batch recount, 709 deliveries, finds what the stream dropped.",
       "href": "../slides/day4.html#watermark-tradeoff"
     },
     {
@@ -1409,8 +1427,8 @@
       "id": "model-sees-two-numbers",
       "n": 28,
       "session": 4,
-      "title": "The model learnt from one number and is scored on another",
-      "text": "Back to the reorder model The model learnt from one number and is scored on another Lab 1.3 built the training set in the warehouse: orders in the last 30 days, their revenue, days since the previous order. The sales app scores each order the moment it is saved. Its team wrote the same three features in the app's own code. Two pieces of code, one name per feature. AE-201 called the result train-serve skew. What sales saw in the pilot Almost no customer was flagged as about to go quiet, though about one order in five is followed by a quiet week.",
+      "title": "One order in five is followed by a quiet week. The pilot flags almost nobody. Why?",
+      "text": "Back to the reorder model One order in five is followed by a quiet week. The pilot flags almost nobody. Why? Lab 1.3 built the training features in the warehouse: orders in the last 30 days, their revenue, days since the previous order. The sales app scores each order the moment it is saved. Its team wrote the same three features in the app's own code. One name, two pieces of code, two values: the model learnt from one number and is scored on another. This is train-serve skew.",
       "href": "../slides/day4.html#model-sees-two-numbers"
     },
     {
@@ -1418,8 +1436,8 @@
       "id": "batch-path-request-path",
       "n": 29,
       "session": 4,
-      "title": "A batch path computes features for training; a request path computes them for serving",
-      "text": "Where features are computed A batch path computes features for training; a request path computes them for serving Batch path Request path When once, over every past moment (a backfill) for one customer, now, in milliseconds Reads the warehouse, loaded nightly the order database, or a store of precomputed values Written by the data team, in SQL often the application team, in the app's language Fails how a value from the future (Lab 1.3) a different definition, or a stale value",
+      "title": "One feature, computed in two places",
+      "text": "Where features are computed One feature, computed in two places Batch path, for training Request path, for serving When once, over every past moment for one customer, now, in milliseconds Reads the warehouse, loaded nightly the order database, or values computed earlier Written by the data team, in SQL often the app team, in the app's language Fails how a value from the future another definition, or an old value",
       "href": "../slides/day4.html#batch-path-request-path"
     },
     {
@@ -1427,8 +1445,8 @@
       "id": "parity-replayed-requests",
       "n": 30,
       "session": 4,
-      "title": "Replay past requests through both paths and count the disagreements",
-      "text": "Lab 4.4 · step 2 Replay past requests through both paths and count the disagreements orders_30d 100% of 300 revenue_30d 100% of 300 days_since_prev 4.7% of 300 A parity test: the same customer at the same moment, through each path; equal when they differ by at most 0.05.",
+      "title": "Replay 300 past requests through both paths",
+      "text": "Do the two paths agree? Replay 300 past requests through both paths Same customer, same moment, each path; equal when they differ by at most 0.05. This is a parity test. orders_30d 100% differ revenue_30d 100% differ days_since_prev 4.7% differ Every row wrong: look in the definition. A few rows wrong: look in the data.",
       "href": "../slides/day4.html#parity-replayed-requests"
     },
     {
@@ -1437,7 +1455,7 @@
       "n": 31,
       "session": 4,
       "title": "Three causes, and each one is counted, not guessed",
-      "text": "Lab 4.4 · step 3 Three causes, and each one is counted, not guessed The app's code The batch definition Effect created_at <= at strictly before t the scored order counts itself: +1 on every row any status confirmed orders only +1 per cancelled order; 14 rows with a cancelled \"previous order\" qty * unit_price_sar after the discount revenue higher by the discount, 1.29% of gross on average The check: app minus batch equals 1 plus the cancelled orders in the window, on all 300 rows.",
+      "text": "Why they disagree Three causes, and each one is counted, not guessed The app's code The batch definition Effect created_at <= at strictly before t the scored order counts itself: +1 on every row any status confirmed orders only +1 per cancelled order; on 14 rows the \"previous order\" is a cancelled one qty * unit_price_sar after the discount revenue too high by the discount, 1.29% on average The proof for orders_30d: app minus batch equals 1 plus the cancelled orders in the window, on all 300 rows.",
       "href": "../slides/day4.html#three-causes-counted"
     },
     {
@@ -1445,8 +1463,8 @@
       "id": "one-definition-two-callers",
       "n": 32,
       "session": 4,
-      "title": "One definition, called by the backfill and by the request",
-      "text": "Lab 4.4 · step 4 One definition, called by the backfill and by the request def features_sql(requests: str) -> str: # any table of (order_id, customer_id, t) return f\"\"\"... FROM {requests} q LEFT JOIN past p ON p.customer_id = q.customer_id AND p.created_at < q.t ...\"\"\" backfill = con.sql(features_sql(\"training\")) # 4,682 past moments one = serve(\"C-1044\", 51877, now) # a one-row table, the same SQL The backfill reproduces all 4,682 training rows; 50 single requests equal the backfill: 0 mismatches.",
+      "title": "Write the feature once, and let both paths call it",
+      "text": "The fix Write the feature once, and let both paths call it def features_sql(requests: str) -> str: return f\"\"\"... FROM {requests} q LEFT JOIN past p ON p.customer_id = q.customer_id AND p.created_at < q.t ...\"\"\" backfill = con.sql(features_sql(\"training\")) one = serve(\"C-1044\", 51877, now) Training: the same 4,682 rows come out again. Serving: 50 single requests against those rows, 0 mismatches.",
       "href": "../slides/day4.html#one-definition-two-callers"
     },
     {
@@ -1454,8 +1472,8 @@
       "id": "backfill-new-feature",
       "n": 33,
       "session": 4,
-      "title": "A backfill computes a new feature as of every past moment, not as of today",
-      "text": "A new feature for an old model A backfill computes a new feature as of every past moment, not as of today Sales asks for cancelled_30d. The model needs it for all 4,682 training rows. Each value reads only orders created before its own t. Test: no source timestamp at or after t; one value per training row. Backfill or wait? Backfill when the sources keep their history. When they overwrite it, start logging the feature now and train on it later.",
+      "title": "Sales asks for cancelled_30d. Which value do the 4,682 old rows get?",
+      "text": "A new feature for an old model Sales asks for cancelled_30d. Which value do the 4,682 old rows get? The value at each row's own moment: only orders created before its t. Never today's value. Test the backfill: no source timestamp at or after t, one value per training row. If the source overwrites its history, you cannot backfill: start logging the feature now and train on it later.",
       "href": "../slides/day4.html#backfill-new-feature"
     },
     {
@@ -1463,8 +1481,8 @@
       "id": "online-freshness",
       "n": 34,
       "session": 4,
-      "title": "A precomputed value is as old as its last refresh",
-      "text": "Serving from precomputed values A precomputed value is as old as its last refresh Nightly batch computes every customer's features → Online store one row per customer, keyed for fast reads → Request reads the row in a millisecond At 14:00 the row still holds last night's values: today's orders are missing. Train with the same cut-off (Lab 1.3's stretch: 1,221 rows change), or refresh the row from the event stream of Session 3.",
+      "title": "Compute the features before the request: fast, but how fresh?",
+      "text": "Serving in a millisecond Compute the features before the request: fast, but how fresh? Nightly batch computes every customer's features → Online store one row per customer, built for fast reads by key → Request reads the row in a millisecond At 14:00 the row still holds last night's values: today's orders are missing. Train with the same cut-off, or refresh the row from Session 3's event stream.",
       "href": "../slides/day4.html#online-freshness"
     },
     {
@@ -1472,8 +1490,8 @@
       "id": "feature-store-pattern",
       "n": 35,
       "session": 4,
-      "title": "A feature store packages definitions, an offline store, an online store and point-in-time joins",
-      "text": "The pattern, packaged A feature store packages definitions, an offline store, an online store and point-in-time joins Definitions Each feature written once, with its entity, source and freshness. Offline store History for training sets, joined as of each row's timestamp. Online store The latest value per entity, for requests. Materialisation The job that copies fresh values from offline to online. Open source (Feast) and cloud platforms offer it. The tests of this course still apply: parity, no future, freshness.",
+      "title": "Four parts you have met, in one package",
+      "text": "The same parts as a product Four parts you have met, in one package Definitions Each feature written once, with its source and how fresh it must be. Offline store History for training sets, joined as of each row's moment. Online store The latest value per customer, for requests. Materialisation The job that copies fresh values from offline to online. Together they are a feature store. Your tests still apply: parity, nothing from the future, freshness.",
       "href": "../slides/day4.html#feature-store-pattern"
     },
     {
@@ -1500,7 +1518,7 @@
       "n": 38,
       "session": 4,
       "title": "Three things to keep from today",
-      "text": "Day 4 Three things to keep from today Open tables Snapshots, ids, hidden partitions: two engines, one answer, any point in time. Measure before you scale One node until a measurement says otherwise; know your shuffles. One definition, two paths Training and serving call the same feature code; a parity test proves they agree.",
+      "text": "Day 4 Three things to keep from today Open tables Snapshots, column ids, hidden partitions: two engines, one answer, any point in time. Measure before you scale One node until a measurement says otherwise; know your shuffles. One definition, two paths Training and serving call the same feature code; a parity test proves they agree.",
       "href": "../slides/day4.html#day-4-recap"
     },
     {
@@ -1607,8 +1625,8 @@
       "id": "what-next",
       "n": 11,
       "session": 0,
-      "title": "The follow-up task, and the AE Associate badge",
-      "text": "What next The follow-up task, and the AE Associate badge Follow-up task. Within four weeks, put one contract gate in front of a feed at work and report what it caught. Keep the repository. It is the evidence the AE Associate badge looks at.",
+      "title": "Take one contract gate back to work",
+      "text": "What next Take one contract gate back to work Follow-up task. Within four weeks, put one contract gate in front of a feed at work and report what it caught. Keep the repository. It shows a pipeline you built, tested and can explain, to anyone who asks what you can do.",
       "href": "../slides/day5.html#what-next"
     },
     {

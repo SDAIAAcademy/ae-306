@@ -2,25 +2,25 @@
   "v": 1,
   "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T08:59:57Z",
-    "version": "2027.3.1",
-    "commit": "672dd7e"
+    "at": "2026-12-19T20:57:20Z",
+    "version": "2027.4.0",
+    "commit": "e381539"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
-    "slides": 179,
-    "words": 11630,
-    "notes": 161,
+    "slides": 181,
+    "words": 11938,
+    "notes": 163,
     "notes_ratio": 0.9,
     "activities": 19,
     "styles": 16,
     "slide_minutes": null,
     "components": {
-      "cards": 67,
+      "cards": 63,
       "pills": 0,
-      "callouts": 28,
+      "callouts": 29,
       "tables": 37,
       "code": 21,
       "tokens": 0,
@@ -39,10 +39,10 @@
       "figures": 0,
       "matrices": 0,
       "timers": 2,
-      "columns": 62,
+      "columns": 57,
       "images": 0,
       "drawings": 16,
-      "fragments": 1
+      "fragments": 523
     },
     "minutes": 800
   },
@@ -52,17 +52,17 @@
       "kind": "day",
       "label": "Day 1",
       "title": "Store and query",
-      "slides": 46,
-      "words": 3221,
-      "notes": 42,
-      "notes_ratio": 0.91,
+      "slides": 48,
+      "words": 3049,
+      "notes": 44,
+      "notes_ratio": 0.92,
       "activities": 4,
       "styles": 4,
       "slide_minutes": null,
       "components": {
-        "cards": 21,
+        "cards": 20,
         "pills": 0,
-        "callouts": 6,
+        "callouts": 7,
         "tables": 10,
         "code": 5,
         "tokens": 0,
@@ -81,10 +81,10 @@
         "figures": 0,
         "matrices": 0,
         "timers": 0,
-        "columns": 19,
+        "columns": 18,
         "images": 0,
         "drawings": 4,
-        "fragments": 0
+        "fragments": 137
       },
       "minutes": 200,
       "sessions": [
@@ -92,10 +92,10 @@
           "n": 1,
           "label": "Session 1",
           "title": "Platform shapes",
-          "slides": 10,
-          "words": 695,
-          "notes": 9,
-          "notes_ratio": 0.9,
+          "slides": 11,
+          "words": 728,
+          "notes": 10,
+          "notes_ratio": 0.91,
           "activities": 1,
           "styles": 0,
           "slide_minutes": null,
@@ -124,7 +124,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 38
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -134,7 +134,7 @@
           "label": "Session 2",
           "title": "Analytical SQL on a single node",
           "slides": 9,
-          "words": 565,
+          "words": 509,
           "notes": 8,
           "notes_ratio": 0.89,
           "activities": 1,
@@ -165,7 +165,7 @@
             "columns": 3,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 16
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -175,7 +175,7 @@
           "label": "Session 3",
           "title": "Point-in-time joins",
           "slides": 12,
-          "words": 911,
+          "words": 841,
           "notes": 11,
           "notes_ratio": 0.92,
           "activities": 1,
@@ -184,7 +184,7 @@
           "components": {
             "cards": 1,
             "pills": 0,
-            "callouts": 2,
+            "callouts": 3,
             "tables": 3,
             "code": 2,
             "tokens": 0,
@@ -206,7 +206,7 @@
             "columns": 5,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 37
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -216,14 +216,14 @@
           "label": "Session 4",
           "title": "Partition design for the queries that run",
           "slides": 13,
-          "words": 926,
+          "words": 839,
           "notes": 12,
           "notes_ratio": 0.92,
           "activities": 1,
           "styles": 4,
           "slide_minutes": null,
           "components": {
-            "cards": 11,
+            "cards": 10,
             "pills": 0,
             "callouts": 1,
             "tables": 2,
@@ -244,10 +244,10 @@
             "figures": 0,
             "matrices": 0,
             "timers": 0,
-            "columns": 7,
+            "columns": 6,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 46
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -260,7 +260,7 @@
       "label": "Day 2",
       "title": "Ingest and guard",
       "slides": 41,
-      "words": 2711,
+      "words": 2890,
       "notes": 37,
       "notes_ratio": 0.9,
       "activities": 5,
@@ -288,10 +288,10 @@
         "figures": 0,
         "matrices": 0,
         "timers": 0,
-        "columns": 13,
+        "columns": 12,
         "images": 0,
         "drawings": 4,
-        "fragments": 0
+        "fragments": 129
       },
       "minutes": 200,
       "sessions": [
@@ -300,7 +300,7 @@
           "label": "Session 1",
           "title": "Ingesting from APIs",
           "slides": 8,
-          "words": 487,
+          "words": 533,
           "notes": 7,
           "notes_ratio": 0.88,
           "activities": 1,
@@ -331,7 +331,7 @@
             "columns": 2,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 25
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -341,7 +341,7 @@
           "label": "Session 2",
           "title": "Declarative ingestion pipelines",
           "slides": 8,
-          "words": 471,
+          "words": 479,
           "notes": 7,
           "notes_ratio": 0.88,
           "activities": 1,
@@ -372,7 +372,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 25
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -382,7 +382,7 @@
           "label": "Session 3",
           "title": "Change data capture, merge and history",
           "slides": 8,
-          "words": 511,
+          "words": 585,
           "notes": 7,
           "notes_ratio": 0.88,
           "activities": 1,
@@ -413,7 +413,7 @@
             "columns": 1,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 25
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -423,7 +423,7 @@
           "label": "Session 4",
           "title": "Silent upstream changes",
           "slides": 14,
-          "words": 1038,
+          "words": 1089,
           "notes": 13,
           "notes_ratio": 0.93,
           "activities": 1,
@@ -451,10 +451,10 @@
             "figures": 0,
             "matrices": 0,
             "timers": 0,
-            "columns": 6,
+            "columns": 5,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 54
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -467,7 +467,7 @@
       "label": "Day 3",
       "title": "Model and test",
       "slides": 41,
-      "words": 2546,
+      "words": 2761,
       "notes": 37,
       "notes_ratio": 0.9,
       "activities": 5,
@@ -498,7 +498,7 @@
         "columns": 14,
         "images": 0,
         "drawings": 4,
-        "fragments": 1
+        "fragments": 126
       },
       "minutes": 200,
       "sessions": [
@@ -507,7 +507,7 @@
           "label": "Session 1",
           "title": "Dimensional modelling",
           "slides": 10,
-          "words": 634,
+          "words": 667,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -535,10 +535,10 @@
             "figures": 0,
             "matrices": 0,
             "timers": 0,
-            "columns": 5,
+            "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 32
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -548,7 +548,7 @@
           "label": "Session 2",
           "title": "Transformations as code",
           "slides": 8,
-          "words": 489,
+          "words": 576,
           "notes": 7,
           "notes_ratio": 0.88,
           "activities": 1,
@@ -579,7 +579,7 @@
             "columns": 2,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 26
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -589,7 +589,7 @@
           "label": "Session 3",
           "title": "Data quality tests and contracts",
           "slides": 10,
-          "words": 679,
+          "words": 729,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -617,10 +617,10 @@
             "figures": 0,
             "matrices": 0,
             "timers": 0,
-            "columns": 4,
+            "columns": 5,
             "images": 0,
             "drawings": 1,
-            "fragments": 1
+            "fragments": 33
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -630,7 +630,7 @@
           "label": "Session 4",
           "title": "Orchestration",
           "slides": 10,
-          "words": 561,
+          "words": 605,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -661,7 +661,7 @@
             "columns": 3,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 35
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -674,14 +674,14 @@
       "label": "Day 4",
       "title": "Scale and production",
       "slides": 39,
-      "words": 2636,
+      "words": 2715,
       "notes": 35,
       "notes_ratio": 0.9,
       "activities": 5,
       "styles": 6,
       "slide_minutes": null,
       "components": {
-        "cards": 14,
+        "cards": 11,
         "pills": 0,
         "callouts": 6,
         "tables": 6,
@@ -702,10 +702,10 @@
         "figures": 0,
         "matrices": 0,
         "timers": 0,
-        "columns": 12,
+        "columns": 9,
         "images": 0,
         "drawings": 4,
-        "fragments": 0
+        "fragments": 115
       },
       "minutes": 200,
       "sessions": [
@@ -714,7 +714,7 @@
           "label": "Session 1",
           "title": "Open table formats",
           "slides": 9,
-          "words": 603,
+          "words": 657,
           "notes": 8,
           "notes_ratio": 0.89,
           "activities": 1,
@@ -745,7 +745,7 @@
             "columns": 2,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 32
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -755,7 +755,7 @@
           "label": "Session 2",
           "title": "Distributed processing when measured",
           "slides": 7,
-          "words": 454,
+          "words": 490,
           "notes": 6,
           "notes_ratio": 0.86,
           "activities": 1,
@@ -786,7 +786,7 @@
             "columns": 2,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 16
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -796,14 +796,14 @@
           "label": "Session 3",
           "title": "Streaming fundamentals",
           "slides": 7,
-          "words": 393,
+          "words": 438,
           "notes": 6,
           "notes_ratio": 0.86,
           "activities": 1,
           "styles": 3,
           "slide_minutes": null,
           "components": {
-            "cards": 1,
+            "cards": 0,
             "pills": 0,
             "callouts": 1,
             "tables": 0,
@@ -824,10 +824,10 @@
             "figures": 0,
             "matrices": 0,
             "timers": 0,
-            "columns": 3,
+            "columns": 2,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 22
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -837,14 +837,14 @@
           "label": "Session 4",
           "title": "Feature pipelines for training and serving",
           "slides": 13,
-          "words": 972,
+          "words": 916,
           "notes": 12,
           "notes_ratio": 0.92,
           "activities": 1,
           "styles": 3,
           "slide_minutes": null,
           "components": {
-            "cards": 9,
+            "cards": 7,
             "pills": 0,
             "callouts": 1,
             "tables": 2,
@@ -865,10 +865,10 @@
             "figures": 0,
             "matrices": 0,
             "timers": 0,
-            "columns": 5,
+            "columns": 3,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 45
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -881,7 +881,7 @@
       "label": "Capstone",
       "title": "Capstone: the margin mart and its defence",
       "slides": 12,
-      "words": 516,
+      "words": 523,
       "notes": 10,
       "notes_ratio": 0.83,
       "activities": 0,
@@ -912,7 +912,7 @@
         "columns": 4,
         "images": 0,
         "drawings": 0,
-        "fragments": 0
+        "fragments": 16
       },
       "minutes": null,
       "sessions": []
@@ -925,6 +925,7 @@
       "level": "Applied",
       "slides": [
         "day1#margin-problem",
+        "day1#course-assumes",
         "day1#two-access-patterns",
         "day1#rows-or-columns",
         "day1#lookup-vs-aggregate-measured",

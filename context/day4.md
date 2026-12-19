@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -55,29 +55,31 @@ Course map: Day 4 of 4, session 1 of 4
 
 #### [day4#why-table-format] A folder of Parquet files is not a table
 
-*Open table formats*
+*What files alone cannot do*
 
-| A table needs | Files alone | A table format adds |
+| A table needs | Files alone | What a layer on top adds |
 | --- | --- | --- |
-| Atomic writes | a reader can see half a write | a new snapshot appears in one commit |
-| A schema that changes | old files disagree with new | columns tracked by id |
-| Partitions | folder names, filter by hand | a partition spec, hidden from queries |
-| History | overwritten | snapshots you can query by id |
+| Writes that appear whole | a reader can see half a write | each write makes a new snapshot: the table as of that write |
+| History | overwritten | query an earlier snapshot: time travel |
+| A schema that changes | old files disagree with new | columns tracked by id, not by name |
+| Partitions | folder names, filtered by hand | the table knows its own partitions |
 
-#### [day4#iceberg-metadata-layers] Catalogue, metadata, manifests, data files: a reader walks down
+That layer is an open table format: shared rules for the files that describe the data files.
 
-*Lab 4.1 · step 2*
+#### [day4#iceberg-metadata-layers] How does a reader find the right data files?
+
+*Inside an Iceberg table*
 
 1. **Catalogue** points to the current metadata file
-2. **metadata.json** schema, partition spec, snapshots
-3. **Manifests** data files with column statistics
+2. **metadata.json** schema, partitions, snapshots
+3. **Manifests** lists of data files, with column statistics
 4. **Parquet** one file per month here
 
-The lab's catalogue is a SQLite file; in production a REST catalogue (Polaris, Nessie, Glue and others) holds the pointer.
+A write prepares new files, then moves the catalogue's pointer in one step. Until then readers see the old snapshot.
 
-#### [day4#hidden-partitioning] Partition by month of the order date; filter on the date
+#### [day4#hidden-partitioning] The table is partitioned by month. What must a query filter on?
 
-*Lab 4.1 · step 1*
+*Partitions the table keeps*
 
 ```python
 # file: PyIceberg
@@ -87,21 +89,22 @@ with table.update_spec() as spec:
 table.append(august_and_september)          # 11,590 lines, 2 files
 ```
 
-A query on `order_date` prunes months without naming a partition column: the fix for Day 1's checkpoint about the filter that read every folder.
+- The table knows that the month comes from `order_date`, so a filter on the date skips the other months. This is hidden partitioning.
+- It fixes Day 1's checkpoint, where a filter on the date read every folder.
 
-#### [day4#schema-evolution-ids] Add freight in October: a metadata change, not a rewrite
+#### [day4#schema-evolution-ids] October adds a freight column. What happens to August's files?
 
-*Lab 4.1 · step 3*
+*A table that changes shape*
 
-- The new column gets the next id (14); August's files have no column 14 and read it as null.
-- The lab checks that every data file of the first snapshot is still there, unchanged.
+- Nothing is rewritten: every data file of the first snapshot is still there, unchanged.
+- The new column gets the next id, 14. August's files have no column 14, so they read it as null.
 - A rename changes the name, not the id: old files keep reading correctly.
 
-- **Two snapshots.** The first: August and September. The current: three months with freight.
+- **Two snapshots.** The first: August and September. The current: three months, with freight.
 
-#### [day4#two-engines-same-answer] PyIceberg and DuckDB give identical answers at both snapshots
+#### [day4#two-engines-same-answer] Two engines, two snapshots: do the answers match?
 
-*Lab 4.1 · step 4*
+*The test of an open table*
 
 | Margin (SAR) | PyIceberg | DuckDB |
 | --- | --- | --- |
@@ -115,18 +118,20 @@ SELECT … FROM iceberg_scan('…/metadata/00002-….metadata.json',
                            snapshot_from_id = 8043377048285445159)
 ```
 
-#### [day4#deletes-compaction-expiry] A deleted row stays in its file until maintenance removes it
+Same files, nothing exported, the same answer at both moments.
+
+#### [day4#deletes-compaction-expiry] You delete a row from the table. Is it gone from the files?
 
 *Deletes and maintenance*
 
 | Operation | What it writes | What it leaves behind |
 | --- | --- | --- |
-| Delete or update a row | a rewritten data file, or a **deletion vector** marking the row's position | the old file, still read by earlier snapshots |
-| Many small appends | many small data files | slow scans: Day 1's small-files problem |
-| **Compaction** | fewer, larger files with the deletes applied | the replaced files, until they expire |
-| Expire snapshots | shorter history | nothing: files no snapshot needs are deleted |
+| Delete a row | a new data file without it, or a deletion vector: a list of rows to skip | the old file, still read by earlier snapshots |
+| Append many small batches | many small files | slow scans, as on Day 1 |
+| Merge small files: compaction | fewer, larger files, deletes applied | the replaced files, until they expire |
+| Expire old snapshots | a shorter history | nothing: unneeded files are deleted |
 
-Maintenance is scheduled like any other asset. Until it runs, "deleted" means "hidden from the current snapshot".
+Until the last step runs, "deleted" means "hidden from the current snapshot".
 
 #### [day4#checkpoint-1] The rename
 
@@ -165,17 +170,19 @@ Write the margin mart to an Iceberg table partitioned by month, add a column, ap
 
 Course map: Day 4 of 4, session 2 of 4
 
-#### [day4#partitions-shuffles-stages] Partitions, shuffles and stages
+#### [day4#partitions-shuffles-stages] How do several machines share one query?
 
-*Distributed processing*
+*More than one machine*
 
-- **Partitions.** The data split into pieces that workers process in parallel.
-- **Shuffle.** Rows move between workers so equal keys meet: for joins and group-bys. The expensive step.
-- **Stages.** The work between two shuffles; a stage ends where data must move.
+A cluster is several machines that work as one. Each runs workers; each worker takes a share of the rows.
 
-#### [day4#broadcast-join] A small table is broadcast, so the join needs no shuffle
+- **Partitions.** The data split into pieces that workers process at the same time.
+- **Shuffle.** Rows move between workers so that equal keys meet, for joins and group-bys. The expensive step.
+- **Stage.** The work between two moves. It ends where rows must travel.
 
-*Lab 4.2 · step 3*
+#### [day4#broadcast-join] Every order line needs its price. Must the lines travel?
+
+*A big table and a small one*
 
 ```
 # file: Dask's optimised plan
@@ -187,11 +194,12 @@ Sum(TreeReduce)
         FromPandas  npartitions=1   (102 prices)
 ```
 
-Each partition of lines meets the whole price list where it is; the month sums combine in a tree.
+- No: the 102 prices are copied to every worker. This is a broadcast join.
+- Each partition of lines meets the whole price list where it is; only the sums travel.
 
-#### [day4#one-node-wins] At a million lines, one node is 160 times faster and uses a 27th of the memory
+#### [day4#one-node-wins] One machine or a local cluster: which is faster, and from what size?
 
-*Lab 4.2 · full run*
+*The same query, measured*
 
 | Lines | DuckDB, one node | Dask, local cluster |
 | --- | --- | --- |
@@ -199,17 +207,17 @@ Each partition of lines meets the whole price list where it is; the month sums c
 | 1,059,900 | 0.16 s, 9 MB | 26.7 s, 243 MB |
 | 4,239,600 | 0.51 s | 95.8 s |
 
-The cluster never caught up on a 32 GB laptop. Same answer from both, to the riyal.
+Same answer from both, to the riyal. At a million lines, one node is 160 times faster; the cluster never caught up on this laptop.
 
-#### [day4#when-a-cluster] Choose a cluster when one machine cannot hold the work, not before
+#### [day4#when-a-cluster] When is a cluster worth it?
 
 *The decision*
 
-- The data, with the working space of the query, no longer fits one machine's memory and disk.
+- The data, with the query's working space, no longer fits one machine's memory and disk.
 - A deadline that one machine cannot meet, shown by a measurement.
 - Many independent jobs at once, where the cluster is shared.
 
-> **The wholesaler:** three months of lines are a few megabytes. Ten years would be under a gigabyte. One node.
+> **Until then, one node.** The wholesaler's three months of lines are a few megabytes. Ten years would be under a gigabyte.
 
 #### [day4#checkpoint-2] Which engine?
 
@@ -248,37 +256,38 @@ Run the heaviest transformation, the as-of margin join, on Dask in local cluster
 
 Course map: Day 4 of 4, session 3 of 4
 
-#### [day4#log-offsets-groups] A log, offsets and consumer groups
+#### [day4#log-offsets-groups] Shipment events never stop. How does a reader keep its place?
 
-*Streaming fundamentals*
+*Streaming: events handled as they arrive*
 
-- Producers append events; each gets the next **offset**.
-- A consumer group commits the offset it will read next, so a restart resumes there.
-- Several groups read the same log independently: operations and finance each have their own position.
+- Producers add each event to the end of a log; its number there is its offset.
+- A reader saves the offset it will read next. After a restart it goes on from there.
+- Operations and finance read the same log, each with its own place: two consumer groups.
 
-- **Lab 4.3.** 2,312 shipment events, one partition, read in batches of 100, committed after each batch.
+In the lab: 2,312 shipment events, read in batches of 100, the place saved after each batch.
 
-#### [day4#at-least-once] A crash before the commit replays the batch: count by key, not by event
+#### [day4#at-least-once] The reader crashes at offset 1,049; its saved place is 1,000. What is counted twice?
 
-*Lab 4.3 · step 2*
+*After a crash*
 
 - **747** deliveries, counting events
 - **709** deliveries, by shipment id
 
-The consumer crashed at offset 1,049 with its last commit at 1,000, and the carriers sent 55 events twice. Keyed by shipment, the replay changes nothing.
+- The batch is read again, and the carriers also sent 55 events twice. No event is lost, some come more than once: at-least-once delivery.
+- Count by key, not by event, and the repeats change nothing.
 
-#### [day4#event-time-watermark] Window by when it happened; close the window when the watermark passes
+#### [day4#event-time-watermark] When can we publish the count for 21 October?
 
-*Event time*
+*Late events*
 
-1. **Event time** delivered on 21 October
-2. **Watermark** latest event time minus allowed lateness
-3. **Window closes** 21 October emitted
-4. **Late event** dropped and logged
+1. **Event time** put each event on the day it happened, not the day it arrived
+2. **Wait** newest event time seen, minus the lateness we allow: the watermark
+3. **Close** the watermark passes 21 October: publish that day
+4. **Too late** an event for that day arrives after: dropped and logged
 
-#### [day4#watermark-tradeoff] A longer watermark answers later and drops less
+#### [day4#watermark-tradeoff] How long should we wait for late events?
 
-*Lab 4.3 · step 4 and stretch*
+*Speed against completeness*
 
 | Item | Value |
 | --- | --- |
@@ -286,7 +295,7 @@ The consumer crashed at offset 1,049 with its last commit at 1,000, and the carr
 | 1 day | 9 dropped |
 | 3 days | 0 dropped |
 
-Every delivery the stream misses is a late event the watermark dropped; the daily batch recount (709 deliveries) repairs it.
+A longer wait drops less and answers later. The daily batch recount, 709 deliveries, finds what the stream dropped.
 
 #### [day4#checkpoint-3] One hour or one day?
 
@@ -325,98 +334,97 @@ Consume shipment events from a local single-broker log, survive a crash without 
 
 Course map: Day 4 of 4, session 4 of 4
 
-#### [day4#model-sees-two-numbers] The model learnt from one number and is scored on another
+#### [day4#model-sees-two-numbers] One order in five is followed by a quiet week. The pilot flags almost nobody. Why?
 
 *Back to the reorder model*
 
-- Lab 1.3 built the training set in the warehouse: orders in the last 30 days, their revenue, days since the previous order.
+- Lab 1.3 built the training features in the warehouse: orders in the last 30 days, their revenue, days since the previous order.
 - The sales app scores each order the moment it is saved. Its team wrote the same three features in the app's own code.
-- Two pieces of code, one name per feature. AE-201 called the result train-serve skew.
+- One name, two pieces of code, two values: the model learnt from one number and is scored on another. This is train-serve skew.
 
-- **What sales saw in the pilot.** Almost no customer was flagged as about to go quiet, though about one order in five is followed by a quiet week.
-
-#### [day4#batch-path-request-path] A batch path computes features for training; a request path computes them for serving
+#### [day4#batch-path-request-path] One feature, computed in two places
 
 *Where features are computed*
 
-|  | Batch path | Request path |
+|  | Batch path, for training | Request path, for serving |
 | --- | --- | --- |
-| When | once, over every past moment (a backfill) | for one customer, now, in milliseconds |
-| Reads | the warehouse, loaded nightly | the order database, or a store of precomputed values |
-| Written by | the data team, in SQL | often the application team, in the app's language |
-| Fails how | a value from the future (Lab 1.3) | a different definition, or a stale value |
+| When | once, over every past moment | for one customer, now, in milliseconds |
+| Reads | the warehouse, loaded nightly | the order database, or values computed earlier |
+| Written by | the data team, in SQL | often the app team, in the app's language |
+| Fails how | a value from the future | another definition, or an old value |
 
-#### [day4#parity-replayed-requests] Replay past requests through both paths and count the disagreements
+#### [day4#parity-replayed-requests] Replay 300 past requests through both paths
 
-*Lab 4.4 · step 2*
+*Do the two paths agree?*
+
+Same customer, same moment, each path; equal when they differ by at most 0.05. This is a parity test.
 
 | Item | Value |
 | --- | --- |
-| orders_30d | 100% of 300 |
-| revenue_30d | 100% of 300 |
-| days_since_prev | 4.7% of 300 |
+| orders_30d | 100% differ |
+| revenue_30d | 100% differ |
+| days_since_prev | 4.7% differ |
 
-A parity test: the same customer at the same moment, through each path; equal when they differ by at most 0.05.
+Every row wrong: look in the definition. A few rows wrong: look in the data.
 
 #### [day4#three-causes-counted] Three causes, and each one is counted, not guessed
 
-*Lab 4.4 · step 3*
+*Why they disagree*
 
 | The app's code | The batch definition | Effect |
 | --- | --- | --- |
 | `created_at <= at` | strictly before t | the scored order counts itself: +1 on every row |
-| any status | confirmed orders only | +1 per cancelled order; 14 rows with a cancelled "previous order" |
-| `qty * unit_price_sar` | after the discount | revenue higher by the discount, 1.29% of gross on average |
+| any status | confirmed orders only | +1 per cancelled order; on 14 rows the "previous order" is a cancelled one |
+| `qty * unit_price_sar` | after the discount | revenue too high by the discount, 1.29% on average |
 
-The check: app minus batch equals 1 plus the cancelled orders in the window, on all 300 rows.
+The proof for `orders_30d`: app minus batch equals 1 plus the cancelled orders in the window, on all 300 rows.
 
-#### [day4#one-definition-two-callers] One definition, called by the backfill and by the request
+#### [day4#one-definition-two-callers] Write the feature once, and let both paths call it
 
-*Lab 4.4 · step 4*
+*The fix*
 
 ```python
 # file: the feature definition, in one place
-def features_sql(requests: str) -> str:   # any table of (order_id, customer_id, t)
+def features_sql(requests: str) -> str:
     return f"""... FROM {requests} q LEFT JOIN past p
                ON p.customer_id = q.customer_id AND p.created_at < q.t ..."""
 
-backfill = con.sql(features_sql("training"))       # 4,682 past moments
-one = serve("C-1044", 51877, now)                    # a one-row table, the same SQL
+backfill = con.sql(features_sql("training"))
+one = serve("C-1044", 51877, now)
 ```
 
-The backfill reproduces all 4,682 training rows; 50 single requests equal the backfill: 0 mismatches.
+- Training: the same 4,682 rows come out again.
+- Serving: 50 single requests against those rows, 0 mismatches.
 
-#### [day4#backfill-new-feature] A backfill computes a new feature as of every past moment, not as of today
+#### [day4#backfill-new-feature] Sales asks for cancelled_30d. Which value do the 4,682 old rows get?
 
 *A new feature for an old model*
 
-- Sales asks for `cancelled_30d`. The model needs it for all 4,682 training rows.
-- Each value reads only orders created before its own `t`.
-- Test: no source timestamp at or after `t`; one value per training row.
+- The value at each row's own moment: only orders created before its `t`. Never today's value.
+- Test the backfill: no source timestamp at or after `t`, one value per training row.
+- If the source overwrites its history, you cannot backfill: start logging the feature now and train on it later.
 
-- **Backfill or wait?** Backfill when the sources keep their history. When they overwrite it, start logging the feature now and train on it later.
+#### [day4#online-freshness] Compute the features before the request: fast, but how fresh?
 
-#### [day4#online-freshness] A precomputed value is as old as its last refresh
-
-*Serving from precomputed values*
+*Serving in a millisecond*
 
 1. **Nightly batch** computes every customer's features
-2. **Online store** one row per customer, keyed for fast reads
+2. **Online store** one row per customer, built for fast reads by key
 3. **Request** reads the row in a millisecond
 
 - At 14:00 the row still holds last night's values: today's orders are missing.
-- Train with the same cut-off (Lab 1.3's stretch: 1,221 rows change), or refresh the row from the event stream of Session 3.
+- Train with the same cut-off, or refresh the row from Session 3's event stream.
 
-#### [day4#feature-store-pattern] A feature store packages definitions, an offline store, an online store and point-in-time joins
+#### [day4#feature-store-pattern] Four parts you have met, in one package
 
-*The pattern, packaged*
+*The same parts as a product*
 
-- **Definitions.** Each feature written once, with its entity, source and freshness.
-- **Offline store.** History for training sets, joined as of each row's timestamp.
-- **Online store.** The latest value per entity, for requests.
+- **Definitions.** Each feature written once, with its source and how fresh it must be.
+- **Offline store.** History for training sets, joined as of each row's moment.
+- **Online store.** The latest value per customer, for requests.
 - **Materialisation.** The job that copies fresh values from offline to online.
 
-Open source (Feast) and cloud platforms offer it. The tests of this course still apply: parity, no future, freshness.
+Together they are a feature store. Your tests still apply: parity, nothing from the future, freshness.
 
 #### [day4#checkpoint-train-serve] Where is the skew?
 
@@ -447,7 +455,7 @@ Replay 300 past orders through the batch path and the sales app's own feature co
 
 *Day 4*
 
-- **Open tables.** Snapshots, ids, hidden partitions: two engines, one answer, any point in time.
+- **Open tables.** Snapshots, column ids, hidden partitions: two engines, one answer, any point in time.
 - **Measure before you scale.** One node until a measurement says otherwise; know your shuffles.
 - **One definition, two paths.** Training and serving call the same feature code; a parity test proves they agree.
 

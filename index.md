@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.3.1"
+version: "2027.4.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-306/index.html"
@@ -214,4 +214,4 @@ The margin mart from raw sources to an Apache Iceberg table, built on the course
 
 SDAIA Academy · AI Engineering Track · Modern Data Engineering
 
-Course version 2027.3.1 · engine 1.1.1 · built 2026-12-15 · commit 672dd7e
+Course version 2027.4.0 · engine 1.1.1 · built 2026-12-19 · commit e381539

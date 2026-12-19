@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day5"
 day: 5
 language: "en"
@@ -123,12 +123,12 @@ Clone your repository into a new folder and run it twice.
 - **Common gaps.** What most would fix next.
 - **One surprise.** Something nobody expected.
 
-#### [day5#what-next] The follow-up task, and the AE Associate badge
+#### [day5#what-next] Take one contract gate back to work
 
 *What next*
 
 - **Follow-up task.** Within four weeks, put one contract gate in front of a feed at work and report what it caught.
-- **Keep the repository.** It is the evidence the AE Associate badge looks at.
+- **Keep the repository.** It shows a pipeline you built, tested and can explain, to anyone who asks what you can do.
 
 #### [day5#thanks] Thank you
 

@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -38,7 +38,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 - A. The type 2 history, joined on the order's creation time
 - B. The merged copy of the supplier table
-- C. The snapshot of 1 August
+- C. The copy taken on 1 August
 - D. The change feed itself
 
 ### Session 1: Dimensional modelling
@@ -67,60 +67,66 @@ Course map: Day 3 of 4, session 1 of 4
 
 #### [day3#grain-first] State the grain in one sentence before anything else
 
-*Dimensional modelling*
+*Before any column*
 
 - **The wholesaler's grain.** One row per line of a confirmed order.
 
-- Facts are the numbers that add up at that grain: pieces, revenue, cost, freight.
-- Dimensions are what you group and filter by: date, customer, product, supplier.
-- A fact at another grain (freight per shipment) must be brought to this one, or get its own table.
+- The numbers that add up at that grain (pieces, revenue, cost, freight) go into a fact table.
+- What you group and filter by (customer, product, supplier) goes into the dimensions.
+- A number at another grain, such as freight per shipment, must be brought to this one or get its own table.
 
-#### [day3#margin-star] One fact table, four dimensions around it
+#### [day3#margin-star] Where does each column go?
 
-*Lab 3.1 · step 1*
+*The whole design on one page*
 
-- **dim_customer.** type, city; plus an unknown member
 - **fct_order_line.** order_id, line_no, order_date, customer_id, product_id, supplier_key; qty_pieces, revenue, cost, freight
+
+- **dim_customer.** type, city
 - **dim_product.** category, units per carton
+- **dim_supplier.** type 2: one row per version, with its dates
+- **date.** order_date, and its month
 
-- **dim_supplier (type 2).** one row per version: country valid from, valid to
-- **date.** order_date, and the month derived from it
+One fact table in the middle, dimensions around it: a star schema.
 
-#### [day3#type-2-join-as-of] The fact points to the supplier version that was valid when the order was created
+#### [day3#type-2-join-as-of] Which version of the supplier does an order line point to?
 
-*Lab 3.1 · step 3*
+*A supplier with two versions*
 
 ```sql
 -- file: building fct_order_line
 LEFT JOIN mart.dim_supplier s
   ON s.supplier_id = lines.supplier_id
- AND lines.created_at >= s.valid_from      -- the version had started
- AND lines.created_at <  s.valid_to        -- and had not yet ended
+ AND lines.created_at >= s.valid_from
+ AND lines.created_at <  s.valid_to
 ```
 
-- It is the same question as Day 1's as-of join: which value held at this row's moment?
-- The fact keeps `supplier_key`, so a later change of country never rewrites past margin.
+- The version that was valid when the order was created.
+- It is Day 1's as-of question: which value held at this row's moment?
+- The fact table keeps `supplier_key`, so a later change of country never rewrites past margin.
 
-#### [day3#unknown-member] An unknown member keeps revenue that has lost its customer
+#### [day3#unknown-member] 13 orders have lost their customer. Where does their revenue go?
 
 *The erased customer*
 
-- C-1187 asked to be erased: the customer row is gone, 13 orders remain.
+- C-1187 asked to be erased: the customer row is gone, the orders remain.
 - An inner join drops their 139,619 riyals from some reports and not others.
-- A row `'Unknown'` in the dimension, and the fact points to it: every report shows the same total, with the unknown visible.
+- Add one row, `'Unknown'`, to the dimension and point those orders to it. That row is an unknown member.
+- Every report now shows the same total, with the unknown visible.
 
-#### [day3#freight-fan-out] Join freight per shipment to lines and it is counted 3.9 times
+#### [day3#freight-fan-out] Join freight, billed per shipment, to the order lines. What is the total?
 
-*Lab 3.1 · step 3*
+*Adding freight*
 
 - **772,575** riyals of freight billed
 - **3,036,762** after joining it to order lines
 
-Fix: share each shipment's freight among its lines by a stated rule (here, revenue share), or keep a shipment fact at its own grain.
+A fan-out: each shipment's freight is counted on every one of its lines, 3.9 times on average.
 
-#### [day3#five-answers-match] All five answers match finance's key, and question 5 changes the ranking
+Fix: share the freight among the lines by a stated rule (here, by revenue), or keep a shipment table at its own grain.
 
-*Lab 3.1 · step 4*
+#### [day3#five-answers-match] Question 5: does freight change the picture by city?
+
+*Checked against finance's key*
 
 | City | Margin | Freight | After freight |
 | --- | --- | --- | --- |
@@ -128,7 +134,9 @@ Fix: share each shipment's freight among its lines by a stated rule (here, reven
 | City C1 | 5,547,067 | 338,597 | 5,208,470 |
 | City C3 | 3,830,144 | 211,589 | 3,618,555 |
 
-Largest difference from the key on any of the five questions: 0.10 riyal, from rounding.
+The order holds, but C2's lead over C1 grows from 248,778 to 366,621 riyals.
+
+All five answers match finance's key; the largest difference is 0.10 riyal, from rounding.
 
 #### [day3#checkpoint-1] Where does freight go?
 
@@ -167,7 +175,7 @@ Draw the margin star schema at order-line grain, build it, and check it against 
 
 Course map: Day 3 of 4, session 2 of 4
 
-#### [day3#models-as-files] One SQL file per model, in git; the dependencies come from the SQL
+#### [day3#models-as-files] One SQL file per table, kept in git
 
 *Transformations as code*
 
@@ -175,51 +183,60 @@ Course map: Day 3 of 4, session 2 of 4
 -- file: models/stg_order_lines.sql
 MODEL (name stg.order_lines, kind FULL, grain (order_id, line_no));
 
--- the nightly extract re-sent one day's lines: keep one copy of each line
+-- the nightly extract re-sent one day's lines
 SELECT CAST(order_id AS BIGINT) AS order_id, CAST(line_no AS INTEGER) AS line_no, …
 FROM raw.order_lines
 QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1
 ```
 
-Eleven models: six staging, four mart tables, one monthly mart. A review is a diff; a rollback is a revert.
+- One SELECT in a file, and the table a tool builds from it, is a SQL model. Here "model" means this, not machine learning.
+- The tool reads which table needs which from the SQL itself.
+- Eleven models in all. In git, a review is a diff and a rollback is a revert.
 
-#### [day3#dev-and-prod] Build in dev; promoting to prod moves no data
+#### [day3#dev-and-prod] The checked version goes live. How much is rebuilt?
 
-*Lab 3.2 · step 3*
+*Try it first, then let finance see it*
+
+An environment is a separate place to build in: **dev** to try a change, **prod** for what finance reads.
 
 **plan dev** 11 models built → **check** margin equals the key → **plan prod** 0 models built
 
-Production's views were pointed at the tables dev had built: same model versions, same tables. A virtual environment costs a view per model.
+Prod now points at the tables dev had built: what was checked is exactly what goes live.
 
-#### [day3#state-aware-rebuild] A change rebuilds what it reaches, and skips the rest
+#### [day3#state-aware-rebuild] You change one of the eleven models. How many are rebuilt?
 
-*Lab 3.2 · step 4*
+*After the first build*
 
-| Change | Kind | Rebuilt | Skipped |
-| --- | --- | --- | --- |
-| New column in stg_products | non-breaking | 1 | 10 |
-| Filter rows in stg_orders | breaking | 3: stg.orders, fct_order_line, margin_monthly | 8 |
+| Change | Rebuilt | Skipped |
+| --- | --- | --- |
+| New column in stg_products | 1 | 10 |
+| Filter rows in stg_orders | 3: stg.orders, fct_order_line, margin_monthly | 8 |
 
-#### [day3#full-or-incremental] Rebuild a model in full, or only the time range that is new
+- Models that read the changed one, directly or not, are downstream of it. A change that alters their rows is a breaking change.
+- A state-aware tool remembers what it built, so it rebuilds only what a change reaches.
 
-*Model kinds*
+#### [day3#full-or-incremental] Rebuild a table in full, or only the part that is new
+
+*When a table gets large*
 
 | Kind | Each run | Use when |
 | --- | --- | --- |
 | `FULL` | rebuilds every row | the table is small, as all of the wholesaler's are |
-| `INCREMENTAL_BY_TIME_RANGE` | rebuilds the days it is given | a fact grows by date and old days do not change |
+| `INCREMENTAL_BY_TIME_RANGE` | rebuilds the days it is given | the table grows by date and old days do not change |
 | `INCREMENTAL_BY_UNIQUE_KEY` | merges changed rows by key | rows change after they arrive |
 
-An incremental model filters its source with the run's range, for example `WHERE order_date BETWEEN @start_ds AND @end_ds`.
+The last two are incremental models: each run reads only its own range, such as `WHERE order_date BETWEEN @start_ds AND @end_ds`.
 
-#### [day3#verify-agent-sql] A model an assistant wrote runs, has the right grain, and is wrong by 51 million
+#### [day3#verify-agent-sql] An assistant wrote "margin by product". It runs, and the grain is right. Accept it?
 
-*Verifying agent-written SQL*
+*Checking SQL you did not write*
 
-- **116,950,038** revenue of the agent's "margin by product"
+- **116,950,038** revenue in the assistant's table
 - **65,500,535** revenue of the tested mart
 
-Three defects: prices joined without dates, cancelled orders kept, the discount missing. The grain test passes; the reconciliation fails.
+Wrong by 51 million. Prices joined without dates, cancelled orders kept, the discount missing.
+
+The grain test passes; the reconciliation fails. Run both before you accept a generated model.
 
 #### [day3#checkpoint-2] What rebuilds?
 
@@ -265,9 +282,9 @@ Course map: Day 3 of 4, session 3 of 4
 - **Not null.** every price has an id
 - **Unique.** one row per price id
 - **Accepted values.** SAR, USD or AED
-- **Relationships.** every product exists
+- **Relationships.** every product in the prices exists in the product table
 
-A test returns the rows that break a rule: zero rows passes.
+A test is a query that returns the rows that break a rule: zero rows passes.
 
 #### [day3#data-contract-odcs] The producer and the consumer agree on the feed, in a file both can read
 
@@ -287,15 +304,22 @@ schema:
         quality:
           - id: cost_positive_number
             type: sql
-            query: SELECT count(*) FROM {object} WHERE num({property}) <= 0
+            query: >-
+              SELECT count(*) FROM {object}
+              WHERE num({property}) <= 0
             mustBe: 0
 ```
 
-#### [day3#contract-to-sql] Each rule compiles to one query that returns one number
+- The shape: `cost` is sent on every record.
+- The quality rule: no cost is zero or below.
+- The file follows the Open Data Contract Standard (ODCS), so any tool can read it.
+- It also names an owner: who to call when it breaks.
 
-*Lab 3.3 · step 3*
+#### [day3#contract-to-sql] Each rule becomes one query that returns one number
 
-| Rule | Compiled SQL |
+*From agreement to checks*
+
+| Rule | The query |
 | --- | --- |
 | `nullValues` | `SELECT count(*) FROM t WHERE price_id IS NULL` |
 | `duplicateValues` | `SELECT count(*) - count(DISTINCT (price_id, updated_at)) FROM t` |
@@ -304,20 +328,20 @@ schema:
 
 Seven quality rules and nine required columns: sixteen checks, all passing on the October feed.
 
-#### [day3#gate-holds] The November batch breaks the contract and the price table does not move
+#### [day3#gate-holds] In November cost arrives renamed to unit_cost
 
-*Lab 3.3 · step 4*
+*The contract at work*
 
-- `cost` renamed to `unit_cost`: `cost_present` fails
-- The cost rule cannot run: it fails too
-- Hidden behind them: a negative cost, -135.30 on PR-00043
+- Two checks fail: `cost_present`, and the cost rule, which cannot run
+- The refresh stops. A check that can stop it is a quality gate
+- Hidden behind the rename: a negative cost, -135.30 on PR-00043
 - The fixed batch passes and the refresh runs
 
-- **What the margin reads.** 102 prices before, 102 after the broken batch, unchanged to the halala. October's prices stay until the fix.
+- **What the margin reads.** 102 prices before, the same 102 after the broken batch. October's prices stay until the fix.
 
-#### [day3#meaning-rules-in-contract] Day 2's meaning clauses belong in the same contract file
+#### [day3#meaning-rules-in-contract] Day 2's meaning clauses belong in the same kind of file
 
-*From Day 2*
+*Shape and meaning in one file*
 
 ```yaml
 # file: contracts/order_lines.odcs.yaml (part)
@@ -331,33 +355,35 @@ Seven quality rules and nine required columns: sixteen checks, all passing on th
             mustBeLessThan: 0.02
 ```
 
-- A schema rule fails on a broken feed. A profile rule fails on a feed that changed its meaning.
 - The description is the sentence the producer agreed to; the threshold is the band from history.
+- A schema rule fails on a broken feed. A profile rule fails on a feed that changed its meaning.
 
-#### [day3#expand-migrate-contract] Expand, migrate, then contract: both fields live until the last consumer moves
+#### [day3#expand-migrate-contract] The producer must rename freight_sar. How, without breaking a reader?
 
 *A rename that breaks no one*
 
 1. **1.0.0** freight_sar only
 2. **1.1.0 expand** add freight_cost; fill both; a rule says they agree
-3. **Migrate** consumers move one at a time; freight_sar still filled
+3. **Migrate** consumers move one at a time
 4. **2.0.0 contract** drop freight_sar
 
-Adding a field breaks nobody, so it is a minor version. Removing one breaks whoever still reads it, so it waits, and it is a major version.
+Both columns live until the last consumer moves: a parallel change.
+
+Adding breaks nobody: a minor version. Removing breaks whoever still reads it: a major version, and it waits.
 
 #### [day3#cutover-register] Can 2.0.0 drop freight_sar today?
 
-*Read the register, then decide*
+*The last step of the rename*
+
+- **14 days of 1.1.0.** 729 rows with both fields; 0 where they disagree.
 
 | Consumer of the shipment extract | Reads today |
 | --- | --- |
-| fct_order_line (freight allocation) | `freight_cost` |
+| fct_order_line (freight) | `freight_cost` |
 | Carrier cost review | `freight_cost` |
 | Monthly freight file for finance | `freight_sar` |
 
-- **Parallel check, 14 days of 1.1.0.** 729 rows with both fields; 0 where they disagree.
-
-> **Not yet.** The values agree, but one consumer still reads `freight_sar`. Move it, watch one full cycle of its own run, then ship 2.0.0. Both conditions, every time.
+> **Not yet.** The values agree, but one consumer still reads `freight_sar`. Move it, watch one full cycle of its own run, then ship 2.0.0.
 
 #### [day3#checkpoint-3] The night run
 
@@ -398,38 +424,43 @@ Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#assets-graph] Declare the tables and what they depend on; the graph follows
 
-*Orchestration*
+*From scripts to a nightly run*
 
-1. **supplier_prices** retry 3 times
-2. **november_batch** contract check, blocking
+1. **supplier_prices** loads from the API
+2. **november_batch** runs the contract check
 3. **current_prices**
 4. **fct_order_line**
 5. **margin_monthly** by month
 
-#### [day3#retry-or-block] Retry the transport; block on the data
+- A table declared with what it depends on is an asset.
+- The tool that runs assets in order, on a schedule, is an orchestrator.
 
-*Lab 3.4 · steps 2 and 3*
+#### [day3#retry-or-block] Two failures in one night: try again, or stop?
 
-- **Retried: the API answers 503 twice.** `RetryPolicy(max_retries=3, delay=0.2)`. Two failures, two retries, 127 versions loaded.
-- **Blocked: the contract fails.** `blocking=True`. current_prices and fct_order_line: "Not executing".
+*When a step fails*
+
+- **The API answers "busy" (503) twice.** **Retry.** `RetryPolicy(max_retries=3, delay=0.2)`: two failures, two retries, 127 versions loaded.
+- **The contract check fails.** **Block.** `blocking=True`: current_prices and fct_order_line are "Not executing".
 
 A second try can fix a timeout. It cannot fix a renamed column.
 
-#### [day3#partitions-backfill] Partition the margin by month and a backfill touches one month
+#### [day3#partitions-backfill] October was blocked and is now fixed. What must run again?
 
-*Lab 3.4 · step 4*
+*After the fix*
 
-| Month | Margin | Built by run |
+The margin is partitioned by month: one part, one run.
+
+| Month | Margin | Built by |
 | --- | --- | --- |
-| 2026-08 | 5,413,128 | the first month's run |
-| 2026-09 | 4,807,938 | the second month's run |
-| 2026-10 | 4,985,708 | **the backfill** |
+| 2026-08 | 5,413,128 | its own first run |
+| 2026-09 | 4,807,938 | its own first run |
+| 2026-10 | 4,985,708 | the new run |
 
-The backfill rebuilt October only; August and September keep the runs that built them.
+Only October. Running a past period again after a fix or a change is a backfill.
 
-#### [day3#lineage-events] Every run can say what it read and what it wrote
+#### [day3#lineage-events] Which run, from which inputs, produced this number?
 
-*Lineage*
+*The auditor's question*
 
 ```json
 // file: one OpenLineage-style event
@@ -440,9 +471,10 @@ The backfill rebuilt October only; August and September keep the runs that built
  "outputs": [{"namespace": "wholesale", "name": "fct_order_line"}]}
 ```
 
-Lineage answers the auditor's question: which run, from which inputs, produced the number on the report.
+- Every run writes down what it read and what it wrote.
+- Follow these records backwards from the report and you have the number's lineage.
 
-#### [day3#alert-owner-can-act] An alert the owner can act on says what failed, what was held and what stayed
+#### [day3#alert-owner-can-act] What must an alert say, so that its reader can act?
 
 *After the block*
 
@@ -450,7 +482,7 @@ Lineage answers the auditor's question: which run, from which inputs, produced t
 | --- | --- |
 | Contract and rule | supplier-prices, cost_present |
 | Batch | batch_2026-11-01, 37 rows, kept in raw |
-| Not refreshed | current_prices and fct_order_line: "Not executing" |
+| Not refreshed | current_prices and fct_order_line |
 | In place | October's prices, from the last run that passed |
 | Who acts | the supplier feed's owner, named in the contract |
 
@@ -462,7 +494,7 @@ Lineage answers the auditor's question: which run, from which inputs, produced t
 
 - A. The supplier API timed out after 30 seconds
 - B. The contract found a negative cost
-- C. A model divides by a column that was renamed
+- C. A SQL model divides by a column that was renamed
 - D. The warehouse disk is full
 
 #### [day3#lab-3-4] Assets, a failure, a retry and a backfill
@@ -483,16 +515,17 @@ Declare the pipeline as Dagster assets on a nightly schedule, watch a retry abso
 
 *Day 3*
 
-- **Grain, then the star.** One sentence, tested; facts at that grain; unknown members; history by version.
+- **Grain, then the star.** One sentence, tested; numbers at that grain; unknown members; history by version.
 - **Models with state.** Files in git, environments, rebuilds that reach only what changed.
-- **Fail safely.** A contract with an owner, a blocking check, retries for the transport, backfills by partition.
+- **Fail safely.** A contract with an owner, a blocking check, retries for the transport, backfills by month.
 
-#### [day3#tomorrow-scale] Tomorrow the mart leaves DuckDB's file and becomes an open table
+#### [day3#tomorrow-scale] Tomorrow the mart leaves DuckDB's own file and opens to other engines
 
 *Day 4 · Scale and production*
 
-- An Iceberg table that a second engine reads, at today's snapshot and at last week's
-- When a distributed engine pays, measured on a laptop
-- Shipment events that arrive late, and the reorder model's features computed one way for training and serving
+- One table that two engines read, as it is today and as it was last week
+- When several machines pay, measured on a laptop
+- Shipment events that arrive late
+- The reorder model's features, computed one way for training and serving
 
 Before tomorrow: run `uv run python -c "import pyiceberg, dask"`, or open Lab 4.1 in Colab once.

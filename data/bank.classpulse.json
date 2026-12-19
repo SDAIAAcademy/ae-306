@@ -63,16 +63,16 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
-      "slide": 11
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
+      "slide": 13
     },
     {
       "id": "checkpoint-2-q1",
       "type": "single",
       "prompt": "Your September revenue is 7 percent above finance's reference and the margin percentage is almost the same. Which check do you run first?",
       "options": [
-        "Compare every price with the ERP",
+        "Compare every price with the price list",
         "Check the currency conversion",
         "Count rows against distinct order-line keys",
         "Round each line before summing"
@@ -99,14 +99,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
-      "slide": 20
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
+      "slide": 22
     },
     {
       "id": "checkpoint-future-feature-q1",
       "type": "single",
-      "prompt": "A training set predicts whether an order is paid late. Its features come from the orders before each order, the customer's segment from today's customer table, and the price valid on the order date. Offline accuracy is far above the pilot's. Where do you look first?",
+      "prompt": "A training set predicts whether an order is paid late. Its features come from the orders before each order, the customer's segment from today's customer table, and the price valid on the order date. Accuracy on past data is far above the pilot's. Where do you look first?",
       "options": [
         "The price valid on the order date",
         "The orders before each order",
@@ -130,14 +130,14 @@
         "The price joined on its valid date is already as of the moment",
         "Orders strictly before each order cannot contain its outcome",
         "",
-        "A gap between offline and pilot points at the data first; more data repeats the leak"
+        "A gap between past data and the pilot points at the data first; more data repeats the leak"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
-      "slide": 32
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
+      "slide": 34
     },
     {
       "id": "checkpoint-4-q1",
@@ -171,9 +171,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
-      "slide": 43
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
+      "slide": 45
     },
     {
       "id": "review-day-1-q1",
@@ -207,8 +207,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 3
     },
     {
@@ -243,8 +243,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 10
     },
     {
@@ -252,7 +252,7 @@
       "type": "single",
       "prompt": "The supplier API starts sending incoterm. The wholesaler's raw layer and its margin mart both read the feed. What should happen in each?",
       "options": [
-        "Raw adds the column; the mart waits until a model uses it",
+        "Raw adds the column; the mart waits until a reviewed query needs it",
         "Raw drops it; the mart adds it",
         "Both fail until someone approves",
         "Both add it automatically"
@@ -269,7 +269,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Raw keeps what arrived, so nothing is lost. The mart changes only through a reviewed model, so its meaning never changes by accident.",
+      "explanation": "Raw keeps what arrived, so nothing is lost. The mart changes only through a reviewed query, so its meaning never changes by accident.",
       "misconceptions": [
         "",
         "Throws away evidence at the layer meant to keep everything as received",
@@ -279,8 +279,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 18
     },
     {
@@ -315,8 +315,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 26
     },
     {
@@ -351,8 +351,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 38
     },
     {
@@ -362,7 +362,7 @@
       "options": [
         "The type 2 history, joined on the order's creation time",
         "The merged copy of the supplier table",
-        "The snapshot of 1 August",
+        "The copy taken on 1 August",
         "The change feed itself"
       ],
       "key": {
@@ -387,8 +387,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 3
     },
     {
@@ -423,8 +423,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 12
     },
     {
@@ -459,8 +459,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 20
     },
     {
@@ -495,8 +495,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 30
     },
     {
@@ -506,7 +506,7 @@
       "options": [
         "The supplier API timed out after 30 seconds",
         "The contract found a negative cost",
-        "A model divides by a column that was renamed",
+        "A SQL model divides by a column that was renamed",
         "The warehouse disk is full"
       ],
       "key": {
@@ -531,8 +531,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 38
     },
     {
@@ -567,8 +567,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 3
     },
     {
@@ -603,8 +603,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 11
     },
     {
@@ -639,8 +639,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 18
     },
     {
@@ -675,8 +675,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 25
     },
     {
@@ -711,8 +711,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000,
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000,
       "slide": 36
     },
     {
@@ -747,8 +747,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo1-prune",
@@ -782,13 +782,13 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo1-incremental",
       "type": "tf",
-      "prompt": "An incremental load that selects rows with updated_at greater than the last stored value can miss rows that arrive late with an older updated_at.",
+      "prompt": "A nightly load reads only the rows whose updated_at is later than the last value it stored. It can miss rows that arrive late with an older updated_at.",
       "options": [
         "True",
         "False"
@@ -805,7 +805,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "A strict high-water mark skips any row stamped before the stored value, which is why loads keep a look-back window or a key-based merge.",
+      "explanation": "Such a load skips any row stamped before the stored value. That is why loads read a little further back each night and use a key to avoid storing a row twice.",
       "misconceptions": [
         "",
         "A row written late can carry an earlier timestamp than rows already loaded; the predicate never selects it again."
@@ -813,8 +813,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo2-rerun",
@@ -848,8 +848,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo2-scd",
@@ -883,8 +883,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo2-lsn",
@@ -918,8 +918,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo2-delete",
@@ -949,8 +949,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo3-freight",
@@ -984,8 +984,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo3-grain",
@@ -1019,8 +1019,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo3-asof",
@@ -1054,8 +1054,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo3-state",
@@ -1085,8 +1085,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-block",
@@ -1110,7 +1110,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "A blocking check keeps a broken feed from reaching the mart; the owner fixes the feed and the month is backfilled.",
+      "explanation": "A blocking check keeps a broken feed from reaching the mart; the owner fixes the feed and the month is run again.",
       "misconceptions": [
         "Silent drops hide the defect from the feed's owner, so it returns next month.",
         "Once loaded, the wrong cost reaches finance's report before anyone reviews it.",
@@ -1120,8 +1120,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-parallel-change",
@@ -1155,8 +1155,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-retry",
@@ -1190,8 +1190,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-backfill",
@@ -1225,8 +1225,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-owner",
@@ -1256,8 +1256,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo5-hidden",
@@ -1291,8 +1291,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo5-snapshot",
@@ -1326,8 +1326,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo5-evolve",
@@ -1357,8 +1357,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo5-engines",
@@ -1392,13 +1392,13 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo1-copy-for-finance",
       "type": "single",
-      "prompt": "A food distributor's sales app reads and writes its order database all day, and its 95th percentile response time is 8 ms. The sales manager has a target that the app stays under 50 ms during working hours. In the month-end week, finance runs a margin query on the same database 30 times during working hours. Each run scans every order line for 14 minutes, and the app's 95th percentile rises to 140 ms while it runs. The finance controller needs the query on demand, because each run answers a different question from the auditors. A columnar copy, refreshed every night, would answer the same query in 40 seconds. Finance accepts figures that are one day old, and the infrastructure budget allows one more database. What should the data team do?",
+      "prompt": "A food distributor's sales app reads and writes its order database all day, and its 95th percentile response time is 8 ms (95 requests in 100 are answered within it). The sales manager has a target that the app stays under 50 ms during working hours. In the month-end week, finance runs a margin query on the same database 30 times during working hours. Each run scans every order line for 14 minutes, and the app's 95th percentile rises to 140 ms while it runs. The finance controller needs the query on demand, because each run answers a different question from the auditors. A columnar copy, refreshed every night, would answer the same query in 40 seconds. Finance accepts figures that are one day old, and the infrastructure budget allows one more database. What should the data team do?",
       "options": [
         "Add an index on the order date and keep running finance's query on the order database",
         "Run finance's query only at night on the order database, so the two never meet",
@@ -1427,8 +1427,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo1-fanout-shipments",
@@ -1462,8 +1462,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo6-status-from-today",
@@ -1497,8 +1497,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo6-closed-window",
@@ -1532,8 +1532,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo5-log-to-layout",
@@ -1567,8 +1567,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo2-cursor-timeout",
@@ -1602,8 +1602,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo2-append-versions",
@@ -1637,8 +1637,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo2-lsn-versions",
@@ -1672,8 +1672,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-grams-profile",
@@ -1707,8 +1707,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-default-cash",
@@ -1742,8 +1742,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo3-trip-cost-grain",
@@ -1777,8 +1777,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo3-breaking-rebuild",
@@ -1812,8 +1812,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-amount-doubled",
@@ -1848,8 +1848,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-retry-per-call",
@@ -1883,8 +1883,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo5-snapshot-diff",
@@ -1918,8 +1918,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-single-node-growth",
@@ -1953,8 +1953,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo4-two-watermarks",
@@ -1988,8 +1988,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo6-parity-signature",
@@ -2023,8 +2023,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo6-fresh-fraud-feature",
@@ -2058,8 +2058,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     },
     {
       "id": "de-lo6-training-checks",
@@ -2094,8 +2094,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797325197000,
-      "updatedAt": 1797325197000
+      "createdAt": 1797713840000,
+      "updatedAt": 1797713840000
     }
   ]
 }
