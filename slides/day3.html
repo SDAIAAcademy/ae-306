@@ -14,7 +14,7 @@
     <div class="opts">
       <div class="opt" data-ok>The type 2 history, joined on the order's creation time</div>
       <div class="opt" data-why="Uses today's state for last month's orders: August's orders move to Saudi Arabia">The merged copy of the supplier table</div>
-      <div class="opt" data-why="Uses the state before every change, wrong for any order after a change">The snapshot of 1 August</div>
+      <div class="opt" data-why="Uses the state before every change, wrong for any order after a change">The copy taken on 1 August</div>
       <div class="opt" data-why="Reads raw events, which hold changes, not the state at a moment">The change feed itself</div>
     </div>
     <div class="callout tip why"><b>Why.</b> Only the history knows which version was valid when each order was placed. The copy knows only the present.</div>
@@ -30,91 +30,94 @@
   <h2>Finance asks five questions of the margin every month</h2>
   <table class="t small">
     <tr><th>#</th><th>Question</th><th>Needs</th></tr>
-    <tr><td>1</td><td>Revenue, cost and margin by month</td><td>a date</td></tr>
-    <tr><td>2</td><td>By customer type and city</td><td>the customer</td></tr>
-    <tr><td>3</td><td>By supplier country at the time of the order</td><td>the supplier version</td></tr>
-    <tr><td>4</td><td>By category and month</td><td>the product</td></tr>
-    <tr><td>5</td><td>By city after freight</td><td>freight, counted once</td></tr>
+    <tr><td>1</td><td>Revenue, cost and margin by month</td><td class="frag">a date</td></tr>
+    <tr><td>2</td><td>By customer type and city</td><td class="frag">the customer</td></tr>
+    <tr><td>3</td><td>By supplier country at the time of the order</td><td class="frag">the supplier version</td></tr>
+    <tr><td>4</td><td>By category and month</td><td class="frag">the product</td></tr>
+    <tr><td>5</td><td>By city after freight</td><td class="frag">freight, counted once</td></tr>
   </table>
-  <aside class="notes"><p>Ask the room which question is hardest. Most say 3; the trap is 5. The model has to answer all five by summing facts and grouping by dimension attributes, with no special query per question.</p></aside>
+  <aside class="notes"><p>Read the five questions and ask which one is hardest. Most say 3; the trap is 5. Then ask what each one needs besides the numbers. Presses 1 to 5: one need each. The tables we build today have to answer all five by summing numbers and grouping by attributes, with no special query per question.</p></aside>
 </section>
 
 <section class="slide" data-label="Grain" id="grain-first" data-lo="LO3">
-  <div class="kicker">Dimensional modelling</div>
+  <div class="kicker">Before any column</div>
   <h2>State the grain in one sentence before anything else</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>The wholesaler's grain</h4><p class="mb0">One row per line of a confirmed order.</p></div>
+    <div class="card c-teal frag"><h4>The wholesaler's grain</h4><p class="mb0">One row per line of a confirmed order.</p></div>
     <ul class="bullets small">
-      <li>Facts are the numbers that add up at that grain: pieces, revenue, cost, freight.</li>
-      <li>Dimensions are what you group and filter by: date, customer, product, supplier.</li>
-      <li>A fact at another grain (freight per shipment) must be brought to this one, or get its own table.</li>
+      <li class="frag">The numbers that add up at that grain (pieces, revenue, cost, freight) go into a <dfn data-term="fact table|fact tables">fact table</dfn>.</li>
+      <li class="frag">What you group and filter by (customer, product, supplier) goes into a <dfn data-term="dimension|dimensions">dimension</dfn>.</li>
+      <li class="frag">A number at another grain, such as freight per shipment, must be brought to this one or get its own table.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). The grain sentence is the test you will write in step 3: no order line twice. Kimball's four steps (business process, grain, dimensions, facts) are the classic source; the order matters, grain before columns.</p></aside>
+  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). Ask the room for the grain sentence. Press 1: the sentence. Press 2: the numbers, and the name of their table. Press 3: what we group by. Press 4: the warning; freight comes back in three slides. The grain sentence is the test you will write in step 3 of the lab: no order line twice. Kimball's four steps (business process, grain, dimensions, facts) are the classic source; the order matters, grain before columns.</p></aside>
 </section>
 
 <section class="slide" data-label="The star" id="margin-star" data-lo="LO3">
-  <div class="kicker">Lab 3.1 · step 1</div>
-  <h2>One fact table, four dimensions around it</h2>
-  <div class="cols cols-3 gap-s">
-    <div class="card c-cyan"><h4>dim_customer</h4><p class="small mb0">type, city; plus an unknown member</p></div>
-    <div class="card c-navy"><h4>fct_order_line</h4><p class="small mb0">order_id, line_no, order_date, customer_id, product_id, supplier_key; qty_pieces, revenue, cost, freight</p></div>
-    <div class="card c-cyan"><h4>dim_product</h4><p class="small mb0">category, units per carton</p></div>
+  <div class="kicker">The whole design on one page</div>
+  <h2>Where does each column go?</h2>
+  <div class="card c-navy frag"><h4>fct_order_line</h4><p class="small mb0">order_id, line_no, order_date, customer_id, product_id, supplier_key; qty_pieces, revenue, cost, freight</p></div>
+  <div class="cols cols-4 gap-s mt-s">
+    <div class="card c-cyan frag" data-frag="cp"><h4>dim_customer</h4><p class="small mb0">type, city</p></div>
+    <div class="card c-cyan frag" data-frag="cp"><h4>dim_product</h4><p class="small mb0">category, units per carton</p></div>
+    <div class="card c-purple frag"><h4>dim_supplier</h4><p class="small mb0">type 2: one row per version, with its dates</p></div>
+    <div class="card c-teal frag"><h4>date</h4><p class="small mb0">order_date, and its month</p></div>
   </div>
-  <div class="cols cols-2 gap-s mt">
-    <div class="card c-purple"><h4>dim_supplier (type 2)</h4><p class="small mb0">one row per version: country valid from, valid to</p></div>
-    <div class="card c-teal"><h4>date</h4><p class="small mb0">order_date, and the month derived from it</p></div>
-  </div>
-  <aside class="notes"><p>Draw it on the board with the room. The supplier key points to a version, not to a supplier: that is how question 3 works without a special query. Date is kept as a column here; a full date dimension (holidays, fiscal periods) is the usual next step.</p></aside>
+  <p class="small mt frag">One fact table in the middle, dimensions around it: a <dfn data-term="star schema|star schemas">star schema</dfn>.</p>
+  <aside class="notes"><p>Draw it on the board with the room: name a column and ask where it goes. Press 1: the fact table, keys first, then the numbers. Press 2: customer and product. Press 3: supplier. The supplier key points to a version, not to a supplier: that is how question 3 works without a special query. Press 4: the date, kept as a column here; a full date dimension (holidays, fiscal periods) is the usual next step. Press 5: the name of the shape. From Lab 3.1 step 1.</p></aside>
 </section>
 
-<section class="slide" data-label="Version at the time" id="type-2-join-as-of" data-lo="LO3">
-  <div class="kicker">Lab 3.1 · step 3</div>
-  <h2>The fact points to the supplier version that was valid when the order was created</h2>
+<section class="slide" data-label="Which version" id="type-2-join-as-of" data-lo="LO3">
+  <div class="kicker">A supplier with two versions</div>
+  <h2>Which version of the supplier does an order line point to?</h2>
   <pre class="code s" data-file="building fct_order_line"><code class="language-sql">LEFT JOIN mart.dim_supplier s
   ON s.supplier_id = lines.supplier_id
  AND lines.created_at &gt;= s.valid_from      -- the version had started
  AND lines.created_at &lt;  s.valid_to        -- and had not yet ended</code></pre>
-  <ul class="bullets small">
-    <li>It is the same question as Day 1's as-of join: which value held at this row's moment?</li>
-    <li>The fact keeps <code>supplier_key</code>, so a later change of country never rewrites past margin.</li>
+  <ul class="bullets small mt">
+    <li class="frag">The version that was valid when the order was created.</li>
+    <li class="frag">It is Day 1's as-of question: which value held at this row's moment?</li>
+    <li class="frag">The fact table keeps <code>supplier_key</code>, so a later change of country never rewrites past margin.</li>
   </ul>
-  <aside class="notes"><p>A half-open range (from inclusive, to exclusive) gives each moment exactly one version; BETWEEN on both ends gives two versions at the instant of a change. The grain test catches the duplicate. Lab 2.3 built these ranges from the change feed; Lab 1.3 used an as-of join because its credit history had only start dates.</p></aside>
+  <aside class="notes"><p>Let the room read the two conditions on created_at. Press 1: the answer in words. Press 2: the link to the as-of join of Day 1. Ask what happens to August's margin when a supplier moves country in September. Press 3: nothing. A half-open range (from inclusive, to exclusive) gives each moment exactly one version; BETWEEN on both ends gives two versions at the instant of a change. The grain test catches the duplicate. Lab 2.3 built these ranges from the change feed; Lab 1.3 used an as-of join because its credit history had only start dates. From Lab 3.1 step 3.</p></aside>
 </section>
 
-<section class="slide" data-label="Unknown" id="unknown-member" data-lo="LO3">
+<section class="slide" data-label="No customer" id="unknown-member" data-lo="LO3">
   <div class="kicker">The erased customer</div>
-  <h2>An unknown member keeps revenue that has lost its customer</h2>
+  <h2>13 orders have lost their customer. Where does their revenue go?</h2>
   <ul class="bullets">
-    <li>C-1187 asked to be erased: the customer row is gone, 13 orders remain.</li>
-    <li>An inner join drops their 139,619 riyals from some reports and not others.</li>
-    <li>A row <code>'Unknown'</code> in the dimension, and the fact points to it: every report shows the same total, with the unknown visible.</li>
+    <li>C-1187 asked to be erased: the customer row is gone, the orders remain.</li>
+    <li class="frag">An inner join drops their 139,619 riyals from some reports and not others.</li>
+    <li class="frag">Add one row, <code>'Unknown'</code>, to the dimension and point those orders to it. That row is an <dfn data-term="unknown member|unknown members">unknown member</dfn>.</li>
+    <li class="frag">Every report now shows the same total, with the unknown visible.</li>
   </ul>
-  <aside class="notes"><p>The orders stay because they are the wholesaler's own records, but nothing identifies the person any more; AE-207 covers the erasure duties under the Personal Data Protection Law. The unknown member is the modelling half of that answer, and Lab 1.3 kept the same 13 orders with a NULL credit limit for the same reason.</p></aside>
+  <aside class="notes"><p>Ask the heading's question. Press 1: what an inner join does. Ask how to keep the revenue without keeping the person. Press 2: the extra row and its name. Press 3: the result. The orders stay because they are the wholesaler's own records, but nothing identifies the person any more; depth on the erasure duties under the Personal Data Protection Law is in AE-207. Lab 1.3 kept the same 13 orders with a NULL credit limit for the same reason.</p></aside>
 </section>
 
-<section class="slide" data-label="Fan-out" id="freight-fan-out" data-lo="LO3">
-  <div class="kicker">Lab 3.1 · step 3</div>
-  <h2>Join freight per shipment to lines and it is counted 3.9 times</h2>
+<section class="slide" data-label="Freight" id="freight-fan-out" data-lo="LO3">
+  <div class="kicker">A cost at another grain</div>
+  <h2>Join freight, billed per shipment, to the order lines. What is the total?</h2>
   <div class="cols cols-2">
     <div class="stat center"><div class="big">772,575</div><div class="lbl">riyals of freight billed</div></div>
-    <div class="stat center"><div class="big">3,036,762</div><div class="lbl">after joining it to order lines</div></div>
+    <div class="stat center frag"><div class="big">3,036,762</div><div class="lbl">after joining it to order lines</div></div>
   </div>
-  <p class="small mt">Fix: share each shipment's freight among its lines by a stated rule (here, revenue share), or keep a shipment fact at its own grain.</p>
-  <aside class="notes"><p>The planted problem 10. The allocation rule is a business decision: the stretch of the lab allocates by pieces instead and shows that city totals do not move (an order has one city) while category totals do, by up to a fifth for beverages.</p></aside>
+  <p class="small mt frag">A fan-out: each shipment's freight is counted on every one of its lines, 3.9 times on average.</p>
+  <p class="small frag">Fix: share the freight among the lines by a stated rule (here, by revenue), or keep a shipment table at its own grain.</p>
+  <aside class="notes"><p>Ask whether the total stays at 772,575. Press 1: the new total. Ask for the reason. Press 2: the fan-out. Press 3: the two fixes. This is planted problem 10, from Lab 3.1 step 3. The allocation rule is a business decision: the stretch of the lab allocates by pieces instead and shows that city totals do not move (an order has one city) while category totals do, by up to a fifth for beverages.</p></aside>
 </section>
 
-<section class="slide" data-label="Answers" id="five-answers-match" data-lo="LO3">
-  <div class="kicker">Lab 3.1 · step 4</div>
-  <h2>All five answers match finance's key, and question 5 changes the ranking</h2>
+<section class="slide" data-label="After freight" id="five-answers-match" data-lo="LO3">
+  <div class="kicker">Checked against finance's key</div>
+  <h2>Question 5: does freight change the picture by city?</h2>
   <table class="t small">
     <tr><th>City</th><th>Margin</th><th>Freight</th><th>After freight</th></tr>
-    <tr><td>City C2</td><td>5,795,845</td><td>220,754</td><td>5,575,091</td></tr>
-    <tr><td>City C1</td><td>5,547,067</td><td>338,597</td><td>5,208,470</td></tr>
-    <tr><td>City C3</td><td>3,830,144</td><td>211,589</td><td>3,618,555</td></tr>
+    <tr><td>City C2</td><td>5,795,845</td><td class="frag" data-frag="f">220,754</td><td class="frag" data-frag="a">5,575,091</td></tr>
+    <tr><td>City C1</td><td>5,547,067</td><td class="frag" data-frag="f">338,597</td><td class="frag" data-frag="a">5,208,470</td></tr>
+    <tr><td>City C3</td><td>3,830,144</td><td class="frag" data-frag="f">211,589</td><td class="frag" data-frag="a">3,618,555</td></tr>
   </table>
-  <p class="small">Largest difference from the key on any of the five questions: 0.10 riyal, from rounding.</p>
-  <aside class="notes"><p>City C1 pays the most freight per riyal of revenue: the warehouse is in City C2. The unknown member carries 33,718 of margin. These figures come from the course's run of Lab 3.1.</p></aside>
+  <p class="small mt frag">The order holds, but C2's lead over C1 grows from 248,778 to 366,621 riyals.</p>
+  <p class="small frag">All five answers match finance's key; the largest difference is 0.10 riyal, from rounding.</p>
+  <aside class="notes"><p>Show the margins and ask which city pays the most freight. Press 1: City C1; the warehouse is in City C2. Press 2: the margin after freight. Press 3: what changed. Press 4: the check that matters for the lab: all five questions against the key. The unknown member carries 33,718 of margin. These figures come from the course's run of Lab 3.1 step 4.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO3">
@@ -140,66 +143,76 @@
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" data-label="Models" id="models-as-files" data-lo="LO3">
+<section class="slide" data-label="SQL files" id="models-as-files" data-lo="LO3">
   <div class="kicker">Transformations as code</div>
-  <h2>One SQL file per model, in git; the dependencies come from the SQL</h2>
+  <h2>One SQL file per table, kept in git</h2>
   <pre class="code s" data-file="models/stg_order_lines.sql"><code class="language-sql">MODEL (name stg.order_lines, kind FULL, grain (order_id, line_no));
 
 -- the nightly extract re-sent one day's lines: keep one copy of each line
 SELECT CAST(order_id AS BIGINT) AS order_id, CAST(line_no AS INTEGER) AS line_no, …
 FROM raw.order_lines
 QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1</code></pre>
-  <p class="small">Eleven models: six staging, four mart tables, one monthly mart. A review is a diff; a rollback is a revert.</p>
-  <aside class="notes"><p>The course uses SQLMesh (0.236 ran here); dbt is the other common choice and its models look almost the same. The difference that matters today is state: SQLMesh knows which version of each model each environment holds, so it can plan.</p></aside>
+  <ul class="bullets small mt">
+    <li class="frag">One SELECT in a file, and the table a tool builds from it, is a <dfn data-term="SQL model|SQL models">SQL model</dfn>. Here "model" means this, not machine learning.</li>
+    <li class="frag">The tool reads which table needs which from the SQL itself.</li>
+    <li class="frag">Eleven models in all. In git, a review is a diff and a rollback is a revert.</li>
+  </ul>
+  <aside class="notes"><p>Ask what the last line of the SQL does: it numbers the copies of each order line and keeps the first. Press 1: the name; the tables of finance are built by SQL models, the reorder model of the sales team is a machine learning model. Press 2: the dependencies: this file reads raw.order_lines, so it runs after it. Press 3: the project: six staging models, four mart tables, one monthly mart. The course uses SQLMesh (0.236 ran here); dbt is the other common choice and its models look almost the same. The difference that matters today is state: SQLMesh knows which version of each model each environment holds, so it can plan.</p></aside>
 </section>
 
-<section class="slide" data-label="Environments" id="dev-and-prod" data-lo="LO3">
-  <div class="kicker">Lab 3.2 · step 3</div>
-  <h2>Build in dev; promoting to prod moves no data</h2>
+<section class="slide" data-label="Dev and prod" id="dev-and-prod" data-lo="LO3">
+  <div class="kicker">Try it first, then let finance see it</div>
+  <h2>The checked version goes live. How much is rebuilt?</h2>
+  <p class="small">An <dfn data-term="environment|environments">environment</dfn> is a separate place to build in: <b>dev</b> to try a change, <b>prod</b> for what finance reads.</p>
   <div class="flow">
-    <div class="step c-navy"><b>plan dev</b>11 models built</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>check</b>margin equals the key</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>plan prod</b>0 models built</div>
+    <div class="step c-navy frag" data-frag="d"><b>plan dev</b>11 models built</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-cyan frag" data-frag="c"><b>check</b>margin equals the key</div>
+    <div class="arrow frag" data-frag="p">→</div>
+    <div class="step c-teal frag" data-frag="p"><b>plan prod</b>0 models built</div>
   </div>
-  <p class="small mt">Production's views were pointed at the tables dev had built: same model versions, same tables. A virtual environment costs a view per model.</p>
-  <aside class="notes"><p>Contrast with copying a dev schema to prod, or rebuilding prod from scratch after review: both take time and both can differ from what was reviewed. Here what was checked is exactly what is promoted.</p></aside>
+  <p class="small mt frag">Prod now points at the tables dev had built: what was checked is exactly what goes live.</p>
+  <aside class="notes"><p>Press 1: the build in dev. Press 2: the check there. Ask how many of the eleven are built again for prod. Press 3: none. Press 4: why. Contrast with copying a dev schema to prod, or rebuilding prod from scratch after review: both take time and both can differ from what was reviewed. Production's views were pointed at the tables dev had built: same model versions, same tables; a virtual environment costs a view per model. From Lab 3.2 step 3.</p></aside>
 </section>
 
 <section class="slide" data-label="What rebuilds" id="state-aware-rebuild" data-lo="LO3">
-  <div class="kicker">Lab 3.2 · step 4</div>
-  <h2>A change rebuilds what it reaches, and skips the rest</h2>
+  <div class="kicker">After the first build</div>
+  <h2>You change one of the eleven models. How many are rebuilt?</h2>
   <table class="t">
-    <tr><th>Change</th><th>Kind</th><th>Rebuilt</th><th>Skipped</th></tr>
-    <tr><td>New column in stg_products</td><td>non-breaking</td><td>1</td><td>10</td></tr>
-    <tr><td>Filter rows in stg_orders</td><td>breaking</td><td>3: stg.orders, fct_order_line, margin_monthly</td><td>8</td></tr>
+    <tr><th>Change</th><th>Rebuilt</th><th>Skipped</th></tr>
+    <tr><td>New column in stg_products</td><td class="frag" data-frag="n">1</td><td class="frag" data-frag="n">10</td></tr>
+    <tr><td>Filter rows in stg_orders</td><td class="frag" data-frag="b">3: stg.orders, fct_order_line, margin_monthly</td><td class="frag" data-frag="b">8</td></tr>
   </table>
-  <aside class="notes"><p>This is the evidence LO3 asks for: "a rebuild that skips unchanged models". Non-breaking means nothing downstream reads what changed. The breaking change rebuilds its descendants only; customers, products, prices and the dimensions stay as they were.</p></aside>
+  <ul class="bullets small mt">
+    <li class="frag">Models that read the changed one, directly or not, are <dfn>downstream</dfn> of it. A change that alters their rows is a <dfn data-term="breaking change|breaking changes">breaking change</dfn>.</li>
+    <li class="frag">A state-aware tool remembers what it built, so it rebuilds only what a change reaches.</li>
+  </ul>
+  <aside class="notes"><p>Ask for a number for each change. Press 1: a new column that nobody reads yet. Press 2: fewer orders, so every table that counts orders changes. Press 3: the two names; the first change was non-breaking. Press 4: why the tool can skip the rest. This is the evidence LO3 asks for: "a rebuild that skips unchanged models". Customers, products, prices and the dimensions stay as they were. From Lab 3.2 step 4.</p></aside>
 </section>
 
-<section class="slide" data-label="Incremental" id="full-or-incremental" data-lo="LO3">
-  <div class="kicker">Model kinds</div>
-  <h2>Rebuild a model in full, or only the time range that is new</h2>
+<section class="slide" data-label="All or only new" id="full-or-incremental" data-lo="LO3">
+  <div class="kicker">When a table gets large</div>
+  <h2>Rebuild a table in full, or only the part that is new</h2>
   <table class="t small">
     <tr><th>Kind</th><th>Each run</th><th>Use when</th></tr>
-    <tr><td><code>FULL</code></td><td>rebuilds every row</td><td>the table is small, as all of the wholesaler's are</td></tr>
-    <tr><td><code>INCREMENTAL_BY_TIME_RANGE</code></td><td>rebuilds the days it is given</td><td>a fact grows by date and old days do not change</td></tr>
-    <tr><td><code>INCREMENTAL_BY_UNIQUE_KEY</code></td><td>merges changed rows by key</td><td>rows change after they arrive</td></tr>
+    <tr><td><code>FULL</code></td><td class="frag" data-frag="1">rebuilds every row</td><td class="frag" data-frag="1">the table is small, as all of the wholesaler's are</td></tr>
+    <tr><td><code>INCREMENTAL_BY_TIME_RANGE</code></td><td class="frag" data-frag="2">rebuilds the days it is given</td><td class="frag" data-frag="2">the table grows by date and old days do not change</td></tr>
+    <tr><td><code>INCREMENTAL_BY_UNIQUE_KEY</code></td><td class="frag" data-frag="3">merges changed rows by key</td><td class="frag" data-frag="3">rows change after they arrive</td></tr>
   </table>
-  <p class="small">An incremental model filters its source with the run's range, for example <code>WHERE order_date BETWEEN @start_ds AND @end_ds</code>.</p>
-  <aside class="notes"><p>The lab keeps every model FULL: three months of data rebuild in seconds. At a year of lines per day, the fact would become incremental by time range, and a backfill would be a plan over a range of days, the same idea as Lab 3.4's monthly partitions. dbt has the same choice under the name incremental materialisation. Sources: SQLMesh, model kinds.</p></aside>
+  <p class="small mt frag">The last two are <dfn data-term="incremental model|incremental models">incremental models</dfn>: each run reads only its own range, such as <code>WHERE order_date BETWEEN @start_ds AND @end_ds</code>.</p>
+  <aside class="notes"><p>Ask what each kind does on a run from its name, and when it fits. Presses 1 to 3: one kind each. Press 4: the name, and the filter that makes it work; it is the same idea as Day 2's incremental load, applied inside the warehouse. The lab keeps every model FULL: three months of data rebuild in seconds. At a year of lines per day, the fact table would become incremental by time range, and Session 4's monthly partitions use the same idea. dbt has the same choice under the name incremental materialisation. Sources: SQLMesh, model kinds.</p></aside>
 </section>
 
 <section class="slide" data-label="Agent SQL" id="verify-agent-sql" data-lo="LO3">
-  <div class="kicker">Verifying agent-written SQL</div>
-  <h2>A model an assistant wrote runs, has the right grain, and is wrong by 51 million</h2>
+  <div class="kicker">Checking SQL you did not write</div>
+  <h2>An assistant wrote "margin by product". It runs, and the grain is right. Accept it?</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">116,950,038</div><div class="lbl">revenue of the agent's "margin by product"</div></div>
-    <div class="stat center"><div class="big">65,500,535</div><div class="lbl">revenue of the tested mart</div></div>
+    <div class="stat center frag"><div class="big">116,950,038</div><div class="lbl">revenue in the assistant's table</div></div>
+    <div class="stat center frag"><div class="big">65,500,535</div><div class="lbl">revenue of the tested mart</div></div>
   </div>
-  <p class="small mt">Three defects: prices joined without dates, cancelled orders kept, the discount missing. The grain test passes; the reconciliation fails.</p>
-  <aside class="notes"><p>From the stretch of Lab 3.2. Assistants write plausible SQL quickly. The rule for the course: an assistant's model enters the project only after the project's tests and one reconciliation with a trusted number pass. That is why Lab 1.2 was AI-off.</p></aside>
+  <p class="small mt frag">Wrong by 51 million. Prices joined without dates, cancelled orders kept, the discount missing.</p>
+  <p class="small frag">The grain test passes; the reconciliation fails. Run both before you accept a generated model.</p>
+  <aside class="notes"><p>Ask who would accept it, and what they would check first. Press 1: its revenue; does anything look wrong? Press 2: the trusted number beside it. Press 3: the gap and the three defects. Press 4: the rule for the course: an assistant's model enters the project only after the project's tests and one reconciliation with a trusted number pass. From the stretch of Lab 3.2. Assistants write plausible SQL quickly. That is why Lab 1.2 was AI-off.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO3">
@@ -229,19 +242,20 @@ QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1</code></pre>
   <div class="kicker">Tests on data</div>
   <h2>Four kinds of test cover most of a staging table</h2>
   <div class="cols cols-4 gap-s">
-    <div class="card c-teal"><h4>Not null</h4><p class="small mb0">every price has an id</p></div>
-    <div class="card c-cyan"><h4>Unique</h4><p class="small mb0">one row per price id</p></div>
-    <div class="card c-coral"><h4>Accepted values</h4><p class="small mb0">SAR, USD or AED</p></div>
-    <div class="card c-purple"><h4>Relationships</h4><p class="small mb0">every product exists</p></div>
+    <div class="card c-teal frag"><h4>Not null</h4><p class="small mb0">every price has an id</p></div>
+    <div class="card c-cyan frag"><h4>Unique</h4><p class="small mb0">one row per price id</p></div>
+    <div class="card c-coral frag"><h4>Accepted values</h4><p class="small mb0">SAR, USD or AED</p></div>
+    <div class="card c-purple frag"><h4>Relationships</h4><p class="small mb0">every product in the prices exists in the product table</p></div>
   </div>
-  <p class="small mt">A test returns the rows that break a rule: zero rows passes.</p>
-  <aside class="notes"><p>In the lab, one negative cost inserted on purpose trips both the unique and the positive-cost tests. Severity matters: an error blocks, a warning reports. Decide per test, in the open. Tests are written by the consumer, about its own tables; a contract is the next step.</p></aside>
+  <p class="small mt frag">A test is a query that returns the rows that break a rule: zero rows passes.</p>
+  <aside class="notes"><p>Ask the room what could be wrong in the staged prices; each answer is usually one of the four kinds. Presses 1 to 4: one kind each. Press 5: how every one of them works. In the lab, one negative cost inserted on purpose trips both the unique and the positive-cost tests. Severity matters: an error blocks, a warning reports. Decide per test, in the open. Tests are written by the consumer, about its own tables; a contract is the next step.</p></aside>
 </section>
 
 <section class="slide" data-label="Contract" id="data-contract-odcs" data-lo="LO4">
   <div class="kicker">A data contract</div>
   <h2>The producer and the consumer agree on the feed, in a file both can read</h2>
-  <pre class="code s" data-file="contracts/supplier_prices.odcs.yaml"><code class="language-yaml">apiVersion: v3.1.0
+  <div class="cols cols-2">
+    <pre class="code s" data-file="contracts/supplier_prices.odcs.yaml"><code class="language-yaml">apiVersion: v3.1.0
 kind: DataContract
 id: supplier-prices
 schema:
@@ -253,43 +267,52 @@ schema:
         quality:
           - id: cost_positive_number
             type: sql
-            query: SELECT count(*) FROM {object} WHERE num({property}) &lt;= 0
+            query: >-
+              SELECT count(*) FROM {object}
+              WHERE num({property}) &lt;= 0
             mustBe: 0</code></pre>
-  <aside class="notes"><p>The Open Data Contract Standard (ODCS), maintained by Bitol under the Linux Foundation; version 3.1.0 at the time of writing. Its quality rules use metrics (nullValues, duplicateValues, invalidValues, rowCount) or SQL, with operators such as mustBe and mustBeLessThan. Sources: bitol-io.github.io/open-data-contract-standard. The owner is named in the contract by role: the procurement data owner. The contract also carries the classification of a field: cost, a supplier's quoted price, is marked restricted before it is loaded. The levels are FN-106's national data classification, applied in AE-207.</p></aside>
+    <ul class="bullets small">
+      <li class="frag">The shape: <code>cost</code> is sent on every record.</li>
+      <li class="frag">The quality rule: no cost is zero or below.</li>
+      <li class="frag">The file follows the Open Data Contract Standard (ODCS), so any tool can read it.</li>
+      <li class="frag">It also names an owner: who to call when it breaks.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Ask the room to find the line that promises the column, and the line that promises its values. Press 1: required. Press 2: the quality rule, with its id. Press 3: the standard, maintained by Bitol under the Linux Foundation; version 3.1.0 at the time of writing. Press 4: the owner, named in the contract by role: the procurement data owner.</p><p>The standard's quality rules use metrics (nullValues, duplicateValues, invalidValues, rowCount) or SQL, with operators such as mustBe and mustBeLessThan. Sources: bitol-io.github.io/open-data-contract-standard. The contract also carries the classification of a field: cost, a supplier's quoted price, is marked restricted before it is loaded. Depth on the national data classification levels is in FN-106, and on applying them in AE-207.</p></aside>
 </section>
 
 <section class="slide" data-label="Compiled" id="contract-to-sql" data-lo="LO4">
-  <div class="kicker">Lab 3.3 · step 3</div>
-  <h2>Each rule compiles to one query that returns one number</h2>
+  <div class="kicker">From agreement to checks</div>
+  <h2>Each rule becomes one query that returns one number</h2>
   <table class="t small">
-    <tr><th>Rule</th><th>Compiled SQL</th></tr>
-    <tr><td><code>nullValues</code></td><td><code>SELECT count(*) FROM t WHERE price_id IS NULL</code></td></tr>
-    <tr><td><code>duplicateValues</code></td><td><code>SELECT count(*) - count(DISTINCT (price_id, updated_at)) FROM t</code></td></tr>
-    <tr><td><code>invalidValues</code></td><td><code>… WHERE currency NOT IN ('SAR', 'USD', 'AED')</code></td></tr>
-    <tr><td><code>required</code></td><td>the column exists in the batch</td></tr>
+    <tr><th>Rule</th><th>The query</th></tr>
+    <tr><td><code>nullValues</code></td><td class="frag"><code>SELECT count(*) FROM t WHERE price_id IS NULL</code></td></tr>
+    <tr><td><code>duplicateValues</code></td><td class="frag"><code>SELECT count(*) - count(DISTINCT (price_id, updated_at)) FROM t</code></td></tr>
+    <tr><td><code>invalidValues</code></td><td class="frag"><code>… WHERE currency NOT IN ('SAR', 'USD', 'AED')</code></td></tr>
+    <tr><td><code>required</code></td><td class="frag">the column exists in the batch</td></tr>
   </table>
-  <p class="small">Seven quality rules and nine required columns: sixteen checks, all passing on the October feed.</p>
-  <aside class="notes"><p>Participants write the compiler for four metrics and compare with the course's (contract_gate.py). Contract tools do the same against many databases; writing it once shows there is no magic. Keep this slide short: the time goes to the rename done right, two slides on.</p></aside>
+  <p class="small mt frag">Seven quality rules and nine required columns: sixteen checks, all passing on the October feed.</p>
+  <aside class="notes"><p>For each rule, ask for the query before you press. Presses 1 to 4: one rule each. Press 5: the whole contract. Participants write the compiler for four metrics in Lab 3.3 step 3 and compare with the course's (contract_gate.py). Contract tools do the same against many databases; writing it once shows there is no magic. Keep this slide short: the time goes to the safe rename, three slides on.</p></aside>
 </section>
 
 <section class="slide" data-label="The gate" id="gate-holds" data-lo="LO4">
-  <div class="kicker">Lab 3.3 · step 4</div>
-  <h2>The November batch breaks the contract and the price table does not move</h2>
+  <div class="kicker">The contract at work</div>
+  <h2>In November <code>cost</code> arrives renamed to <code>unit_cost</code></h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li><code>cost</code> renamed to <code>unit_cost</code>: <code>cost_present</code> fails</li>
-      <li>The cost rule cannot run: it fails too</li>
-      <li>Hidden behind them: a negative cost, -135.30 on PR-00043</li>
-      <li>The fixed batch passes and the refresh runs</li>
+      <li class="frag" data-frag="f">Two checks fail: <code>cost_present</code>, and the cost rule, which cannot run</li>
+      <li class="frag" data-frag="g">The refresh stops. A check that can stop it is a <dfn data-term="quality gate|quality gates">quality gate</dfn></li>
+      <li class="frag" data-frag="h">Hidden behind the rename: a negative cost, -135.30 on PR-00043</li>
+      <li class="frag" data-frag="x">The fixed batch passes and the refresh runs</li>
     </ul>
-    <div class="card c-coral flat"><h4>What the margin reads</h4><p class="small mb0">102 prices before, 102 after the broken batch, unchanged to the halala. October's prices stay until the fix.</p></div>
+    <div class="card c-coral flat frag" data-frag="g"><h4>What the margin reads</h4><p class="small mb0">102 prices before, the same 102 after the broken batch. October's prices stay until the fix.</p></div>
   </div>
-  <aside class="notes"><p>One failure can hide another: the rename stops the cost rule from running, so the negative cost appears only after mapping the column. The stretch quarantines it: 36 rows load, 1 waits. A renamed column is never quarantined; every row is affected.</p></aside>
+  <aside class="notes"><p>Ask which checks of the last slide fail. Press 1: the two failures. Ask what finance's margin reads now. Press 2: the gate, and the price table unchanged to the halala. Press 3: one failure can hide another: the rename stops the cost rule from running, so the negative cost appears only after mapping the column. Press 4: after the fix. The stretch of Lab 3.3 quarantines the negative cost: 36 rows load, 1 waits. A renamed column is never quarantined; every row is affected. From Lab 3.3 step 4.</p></aside>
 </section>
 
 <section class="slide" data-label="Meaning rules" id="meaning-rules-in-contract" data-lo="LO4">
-  <div class="kicker">From Day 2</div>
-  <h2>Day 2's meaning clauses belong in the same contract file</h2>
+  <div class="kicker">Shape and meaning in one file</div>
+  <h2>Day 2's meaning clauses belong in the same kind of file</h2>
   <pre class="code s" data-file="contracts/order_lines.odcs.yaml (part)"><code class="language-yaml">      - name: discount_pct
         required: true
         quality:
@@ -298,43 +321,44 @@ schema:
             type: sql
             query: SELECT avg(CASE WHEN {property} IS NULL THEN 1 ELSE 0 END) FROM {object}
             mustBeLessThan: 0.02</code></pre>
-  <ul class="bullets small">
-    <li>A schema rule fails on a broken feed. A profile rule fails on a feed that changed its meaning.</li>
-    <li>The description is the sentence the producer agreed to; the threshold is the band from history.</li>
+  <ul class="bullets small mt">
+    <li class="frag">The description is the sentence the producer agreed to; the threshold is the band from history.</li>
+    <li class="frag">A schema rule fails on a broken feed. A profile rule fails on a feed that changed its meaning.</li>
   </ul>
-  <aside class="notes"><p>Lab 2.4 held the November order batch with four clauses written in Python. Written into the contract, they run in the same gate as today's schema rules and they are visible to the producer's team, who can test a release against them before it ships. The threshold 0.02 is the band of Lab 2.4 step 3; keep the history it came from next to the contract.</p></aside>
+  <aside class="notes"><p>Ask where the number 0.02 comes from. Press 1: the sentence and the band; both were written on Day 2. Press 2: the two kinds of rule, side by side. Lab 2.4 held the November order batch with four clauses written in Python. Written into the contract, they run in the same gate as today's schema rules and they are visible to the producer's team, who can test a release against them before it ships. The threshold 0.02 is the band of Lab 2.4 step 3; keep the history it came from next to the contract.</p></aside>
 </section>
 
-<section class="slide" data-label="Parallel change" id="expand-migrate-contract" data-lo="LO4">
+<section class="slide" data-label="Safe rename" id="expand-migrate-contract" data-lo="LO4">
   <div class="kicker">A rename that breaks no one</div>
-  <h2>Expand, migrate, then contract: both fields live until the last consumer moves</h2>
+  <h2>The producer must rename <code>freight_sar</code>. How, without breaking a reader?</h2>
   <div class="flow">
     <div class="step c-navy"><b>1.0.0</b>freight_sar only</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>1.1.0 expand</b>add freight_cost; fill both; a rule says they agree</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Migrate</b>consumers move one at a time; freight_sar still filled</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>2.0.0 contract</b>drop freight_sar</div>
+    <div class="arrow frag" data-frag="e">→</div>
+    <div class="step c-cyan frag" data-frag="e"><b>1.1.0 expand</b>add freight_cost; fill both; a rule says they agree</div>
+    <div class="arrow frag" data-frag="m">→</div>
+    <div class="step c-teal frag" data-frag="m"><b>Migrate</b>consumers move one at a time</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-coral frag" data-frag="c"><b>2.0.0 contract</b>drop freight_sar</div>
   </div>
-  <p class="small mt">Adding a field breaks nobody, so it is a minor version. Removing one breaks whoever still reads it, so it waits, and it is a major version.</p>
-  <aside class="notes"><p>The example is a parallel one: the shipment extract renaming freight_sar to freight_cost. The November supplier batch did all three phases in one night, unannounced, which is why the gate had to stop it. The version numbers are the wholesaler's rule for its contracts (minor for an addition, major for a removal); the contract's version field carries them. During the migrate phase the contract gains one quality rule: rows where the two fields differ must be 0. Sources: Danilo Sato, "Parallel Change" (martinfowler.com), which names the three phases expand, migrate and contract.</p></aside>
+  <p class="small mt frag">Both columns live until the last consumer moves: a <dfn data-term="parallel change|parallel changes">parallel change</dfn>.</p>
+  <p class="small frag">Adding breaks nobody: a minor version. Removing breaks whoever still reads it: a major version, and it waits.</p>
+  <aside class="notes"><p>Take proposals for the rename. Press 1: expand. Press 2: migrate. Press 3: contract; here the word means "make smaller", not the agreement. Press 4: the name. Press 5: what the version numbers tell a consumer. The example is a separate one from the supplier prices: the shipment extract renaming freight_sar to freight_cost. The November supplier batch did all three phases in one night, unannounced, which is why the gate had to stop it. The version numbers are the wholesaler's rule for its contracts; the contract's version field carries them. During the migrate phase the contract gains one quality rule: rows where the two fields differ must be 0. Sources: Danilo Sato, "Parallel Change" (martinfowler.com), which names the three phases expand, migrate and contract.</p></aside>
 </section>
 
-<section class="slide" data-label="Cutover" id="cutover-register" data-lo="LO4">
-  <div class="kicker">Read the register, then decide</div>
+<section class="slide" data-label="The last step" id="cutover-register" data-lo="LO4">
+  <div class="kicker">The last step of the rename</div>
   <h2>Can 2.0.0 drop freight_sar today?</h2>
   <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>14 days of 1.1.0</h4><p class="small mb0">729 rows with both fields; 0 where they disagree.</p></div>
     <table class="t small">
       <tr><th>Consumer of the shipment extract</th><th>Reads today</th></tr>
-      <tr><td>fct_order_line (freight allocation)</td><td><code>freight_cost</code></td></tr>
-      <tr><td>Carrier cost review</td><td><code>freight_cost</code></td></tr>
-      <tr><td>Monthly freight file for finance</td><td><code>freight_sar</code></td></tr>
+      <tr><td>fct_order_line (freight)</td><td class="frag" data-frag="r"><code>freight_cost</code></td></tr>
+      <tr><td>Carrier cost review</td><td class="frag" data-frag="r"><code>freight_cost</code></td></tr>
+      <tr><td>Monthly freight file for finance</td><td class="frag" data-frag="r"><code>freight_sar</code></td></tr>
     </table>
-    <div class="card c-teal flat"><h4>Parallel check, 14 days of 1.1.0</h4><p class="small mb0">729 rows with both fields; 0 where they disagree.</p></div>
   </div>
-  <div class="callout warn frag mt"><b>Not yet.</b> The values agree, but one consumer still reads <code>freight_sar</code>. Move it, watch one full cycle of its own run, then ship 2.0.0. Both conditions, every time.</div>
-  <aside class="notes"><p>Ask the room before the reveal. The tempting answer is "yes, 0 mismatches": the check proves the producer writes both fields correctly, not that every consumer has moved. A monthly consumer needs a full month on the new field before the old one goes. Numbers: labs/_tools/freight_cutover.py over the last 14 days of shipments in the data. Lab 3.3's second stretch does the same reading on the supplier feed.</p></aside>
+  <div class="callout warn frag mt"><b>Not yet.</b> The values agree, but one consumer still reads <code>freight_sar</code>. Move it, watch one full cycle of its own run, then ship 2.0.0.</div>
+  <aside class="notes"><p>Show the agreement check and take a vote. The tempting answer is "yes, 0 mismatches". Press 1: the register, what each consumer reads today; vote again. Press 2: the decision. The check proves the producer writes both fields correctly, not that every consumer has moved. Both conditions, every time. A monthly consumer needs a full month on the new field before the old one goes. Numbers: labs/_tools/freight_cutover.py over the last 14 days of shipments in the data. Lab 3.3's second stretch does the same reading on the supplier feed.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO4">
@@ -360,71 +384,79 @@ schema:
 <!-- ======================= SESSION 4 ======================= -->
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" data-label="Assets" id="assets-graph" data-lo="LO4">
-  <div class="kicker">Orchestration</div>
+<section class="slide" data-label="The graph" id="assets-graph" data-lo="LO4">
+  <div class="kicker">From scripts to a nightly run</div>
   <h2>Declare the tables and what they depend on; the graph follows</h2>
   <div class="flow">
-    <div class="step c-navy"><b>supplier_prices</b>retry 3 times</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>november_batch</b>contract check, blocking</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>current_prices</b></div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>fct_order_line</b></div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>margin_monthly</b>by month</div>
+    <div class="step c-navy frag" data-frag="a"><b>supplier_prices</b>retry 3 times</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b>november_batch</b>contract check, blocking</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-teal frag" data-frag="c"><b>current_prices</b></div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-purple frag" data-frag="c"><b>fct_order_line</b></div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-coral frag" data-frag="c"><b>margin_monthly</b>by month</div>
   </div>
-  <aside class="notes"><p>Dagster (1.13 ran here) calls these software-defined assets; Airflow 3 has assets too, and Prefect has flows. The course runs Dagster in the notebook with a temporary instance: no server. The asset view is the point: you schedule tables, not scripts. Lab 3.4 declares the schedule (a job over the four unpartitioned assets and a cron line for every night) and inspects it; no daemon runs in a notebook, so the room launches each run by hand. Say that in production the daemon or the platform fires the same job.</p></aside>
+  <ul class="bullets small mt">
+    <li class="frag">A table declared with what it depends on is an <dfn data-term="asset|assets">asset</dfn>.</li>
+    <li class="frag">The tool that runs assets in order, on a schedule, is an <dfn data-term="orchestrator|orchestrators|orchestration">orchestrator</dfn>.</li>
+  </ul>
+  <aside class="notes"><p>Ask in what order tonight's tables must be built. Press 1: the load, which may be tried again. Press 2: the contract check, which can stop everything after it. Press 3: the three tables that wait for it. Press 4: the name for each box. Press 5: the tool. Dagster (1.13 ran here) calls these software-defined assets; Airflow 3 has assets too, and Prefect has flows. The course runs Dagster in the notebook with a temporary instance: no server. The asset view is the point: you schedule tables, not scripts. Lab 3.4 declares the schedule (a job over the four unpartitioned assets and a cron line for every night) and inspects it; no daemon runs in a notebook, so the room launches each run by hand. Say that in production the daemon or the platform fires the same job.</p></aside>
 </section>
 
-<section class="slide" data-label="Retry or block" id="retry-or-block" data-lo="LO4">
-  <div class="kicker">Lab 3.4 · steps 2 and 3</div>
-  <h2>Retry the transport; block on the data</h2>
+<section class="slide" data-label="Two failures" id="retry-or-block" data-lo="LO4">
+  <div class="kicker">When a step fails</div>
+  <h2>Two failures in one night: try again, or stop?</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Retried: the API answers 503 twice</h4><p class="small mb0"><code>RetryPolicy(max_retries=3, delay=0.2)</code>. Two failures, two retries, 127 versions loaded.</p></div>
-    <div class="card c-coral"><h4>Blocked: the contract fails</h4><p class="small mb0"><code>blocking=True</code>. current_prices and fct_order_line: "Not executing".</p></div>
+    <div class="card c-teal"><h4>The API answers "busy" (503) twice</h4><p class="small mb0 frag"><b>Retry.</b> <code>RetryPolicy(max_retries=3, delay=0.2)</code>: two failures, two retries, 127 versions loaded.</p></div>
+    <div class="card c-coral"><h4>The contract check fails</h4><p class="small mb0 frag"><b>Block.</b> <code>blocking=True</code>: current_prices and fct_order_line are "Not executing".</p></div>
   </div>
-  <p class="small mt">A second try can fix a timeout. It cannot fix a renamed column.</p>
-  <aside class="notes"><p>The run log line the lab asks for is the evidence of LO4: what was caught, what was not refreshed, what stays in place. Read one aloud. Dagster's own error log says "Dependencies for step current_prices failed. Not executing."</p></aside>
+  <p class="small mt frag">A second try can fix a timeout. It cannot fix a renamed column.</p>
+  <aside class="notes"><p>Take a vote on each card. Press 1: the first. Press 2: the second. Ask for the rule that separates them. Press 3: the rule: retry the transport, block on the data. The run log line the lab asks for is the evidence of LO4: what was caught, what was not refreshed, what stays in place. Read one aloud. Dagster's own error log says "Dependencies for step current_prices failed. Not executing." From Lab 3.4 steps 2 and 3.</p></aside>
 </section>
 
-<section class="slide" data-label="Partitions" id="partitions-backfill" data-lo="LO4">
-  <div class="kicker">Lab 3.4 · step 4</div>
-  <h2>Partition the margin by month and a backfill touches one month</h2>
+<section class="slide" data-label="After the fix" id="partitions-backfill" data-lo="LO4">
+  <div class="kicker">After the fix</div>
+  <h2>October was blocked and is now fixed. What must run again?</h2>
+  <p class="small">The margin is partitioned by month: one part, one run.</p>
   <table class="t small">
-    <tr><th>Month</th><th>Margin</th><th>Built by run</th></tr>
-    <tr><td>2026-08</td><td>5,413,128</td><td>the first month's run</td></tr>
-    <tr><td>2026-09</td><td>4,807,938</td><td>the second month's run</td></tr>
-    <tr><td>2026-10</td><td>4,985,708</td><td><b>the backfill</b></td></tr>
+    <tr><th>Month</th><th>Margin</th><th>Built by</th></tr>
+    <tr><td>2026-08</td><td>5,413,128</td><td class="frag" data-frag="old">its own first run</td></tr>
+    <tr><td>2026-09</td><td>4,807,938</td><td class="frag" data-frag="old">its own first run</td></tr>
+    <tr><td>2026-10</td><td class="frag" data-frag="new">4,985,708</td><td class="frag" data-frag="new">the new run</td></tr>
   </table>
-  <p class="small">The backfill rebuilt October only; August and September keep the runs that built them.</p>
-  <aside class="notes"><p>Each partition deletes its month and inserts it again: idempotent, so a backfill can run twice. All three equal finance's reference after the fix. In production a backfill is launched over a range of partitions; the lab launches one.</p></aside>
+  <p class="small mt frag">Only October. Running a past period again after a fix or a change is a <dfn data-term="backfill|backfills|backfilled|backfilling">backfill</dfn>.</p>
+  <aside class="notes"><p>Ask the heading's question; some will say "everything, to be safe". Press 1: August and September keep the runs that built them. Press 2: October's new run. Press 3: the answer and its name. Each partition deletes its month and inserts it again: idempotent, so a backfill can run twice. All three equal finance's reference after the fix. In production a backfill is launched over a range of partitions; the lab launches one. From Lab 3.4 step 4.</p></aside>
 </section>
 
-<section class="slide" data-label="Lineage" id="lineage-events" data-lo="LO4">
-  <div class="kicker">Lineage</div>
-  <h2>Every run can say what it read and what it wrote</h2>
+<section class="slide" data-label="Where from" id="lineage-events" data-lo="LO4">
+  <div class="kicker">The auditor's question</div>
+  <h2>Which run, from which inputs, produced this number?</h2>
   <pre class="code s" data-file="one OpenLineage-style event"><code class="language-json">{"eventType": "COMPLETE",
  "run": {"runId": "6e655101-…"},
  "job": {"namespace": "wholesale", "name": "fct_order_line"},
  "inputs": [{"namespace": "wholesale", "name": "current_prices"}],
  "outputs": [{"namespace": "wholesale", "name": "fct_order_line"}]}</code></pre>
-  <p class="small">Lineage answers the auditor's question: which run, from which inputs, produced the number on the report.</p>
-  <aside class="notes"><p>OpenLineage is the open standard for these events; Marquez is a reference server that stores them. The stretch of Lab 3.4 builds the events from Dagster's materialisations and the graph.</p></aside>
+  <ul class="bullets small mt">
+    <li class="frag">Every run writes down what it read and what it wrote.</li>
+    <li class="frag">Follow these records backwards from the report and you have the number's <dfn data-term="lineage|data lineage">lineage</dfn>.</li>
+  </ul>
+  <aside class="notes"><p>Ask the room to answer the heading from the event: the run, the input, the output. Press 1: what each run records. Press 2: the chain, and its name. OpenLineage is the open standard for these events; Marquez is a reference server that stores them. The stretch of Lab 3.4 builds the events from Dagster's materialisations and the graph.</p></aside>
 </section>
 
 <section class="slide" data-label="Alert" id="alert-owner-can-act" data-lo="LO4">
   <div class="kicker">After the block</div>
-  <h2>An alert the owner can act on says what failed, what was held and what stayed</h2>
+  <h2>What must an alert say, so that its reader can act?</h2>
   <table class="t small">
     <tr><th>Field</th><th>The November supplier batch</th></tr>
-    <tr><td>Contract and rule</td><td>supplier-prices, cost_present</td></tr>
-    <tr><td>Batch</td><td>batch_2026-11-01, 37 rows, kept in raw</td></tr>
-    <tr><td>Not refreshed</td><td>current_prices and fct_order_line: "Not executing"</td></tr>
-    <tr><td>In place</td><td>October's prices, from the last run that passed</td></tr>
-    <tr><td>Who acts</td><td>the supplier feed's owner, named in the contract</td></tr>
+    <tr><td>Contract and rule</td><td class="frag">supplier-prices, cost_present</td></tr>
+    <tr><td>Batch</td><td class="frag">batch_2026-11-01, 37 rows, kept in raw</td></tr>
+    <tr><td>Not refreshed</td><td class="frag">current_prices and fct_order_line</td></tr>
+    <tr><td>In place</td><td class="frag">October's prices, from the last run that passed</td></tr>
+    <tr><td>Who acts</td><td class="frag">the supplier feed's owner, named in the contract</td></tr>
   </table>
-  <aside class="notes"><p>An alert that says only "pipeline failed" sends the on-call engineer to read logs at night. One that names the rule, the batch and what stayed in place can go straight to the producer, and finance can be told that the report is one day old and why. Build the message from the run log of Lab 3.4; the lineage events on the previous slide give the "not refreshed" list.</p></aside>
+  <aside class="notes"><p>Ask what they would want to read when an alert wakes them. Presses 1 to 5: one field each: what failed, what was held, what was not refreshed, what stayed, who acts. An alert that says only "pipeline failed" sends the on-call engineer to read logs at night. One that names the rule, the batch and what stayed in place can go straight to the producer, and finance can be told that the report is one day old and why. Build the message from the run log of Lab 3.4; the lineage events on the previous slide give the "not refreshed" list.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO4">
@@ -435,7 +467,7 @@ schema:
     <div class="opts">
       <div class="opt" data-ok>The supplier API timed out after 30 seconds</div>
       <div class="opt" data-why="Retries a data problem; the same batch fails the same rule again">The contract found a negative cost</div>
-      <div class="opt" data-why="Retries a code defect; the model fails the same way every time">A model divides by a column that was renamed</div>
+      <div class="opt" data-why="Retries a code defect; the model fails the same way every time">A SQL model divides by a column that was renamed</div>
       <div class="opt" data-why="Retries a capacity problem with more load on the same disk">The warehouse disk is full</div>
     </div>
     <div class="callout tip why"><b>Why.</b> A retry helps only when a second attempt can succeed with nothing changed. A timeout can; a bad batch, a broken model or a full disk cannot.</div>
@@ -451,21 +483,22 @@ schema:
   <div class="kicker">Day 3</div>
   <h2>Three things to keep from today</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Grain, then the star</h4><p class="small mb0">One sentence, tested; facts at that grain; unknown members; history by version.</p></div>
-    <div class="card c-cyan"><h4>Models with state</h4><p class="small mb0">Files in git, environments, rebuilds that reach only what changed.</p></div>
-    <div class="card c-coral"><h4>Fail safely</h4><p class="small mb0">A contract with an owner, a blocking check, retries for the transport, backfills by partition.</p></div>
+    <div class="card c-teal frag"><h4>Grain, then the star</h4><p class="small mb0">One sentence, tested; numbers at that grain; unknown members; history by version.</p></div>
+    <div class="card c-cyan frag"><h4>Models with state</h4><p class="small mb0">Files in git, environments, rebuilds that reach only what changed.</p></div>
+    <div class="card c-coral frag"><h4>Fail safely</h4><p class="small mb0">A contract with an owner, a blocking check, retries for the transport, backfills by month.</p></div>
   </div>
-  <aside class="notes"><p>The capstone starts here: the starter in labs/capstone/ names the lab each step reuses, and labs/models/ and labs/contracts/ hold today's models and contract. Orchestrating the steps as assets (Lab 3.4) is the participant's own work. Tomorrow adds the open table, scale, streaming and the feature pipelines that feed training and serving.</p></aside>
+  <aside class="notes"><p>Ask the room for each one first. Press 1: Session 1. Press 2: Session 2. Press 3: Sessions 3 and 4. The capstone starts here: the starter in labs/capstone/ names the lab each step reuses, and labs/models/ and labs/contracts/ hold today's models and contract. Orchestrating the steps as assets (Lab 3.4) is the participant's own work. Tomorrow adds the open table, scale, streaming and the feature pipelines that feed training and serving.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-scale">
   <div class="kicker">Day 4 · Scale and production</div>
-  <h2>Tomorrow the mart leaves DuckDB's file and becomes an open table</h2>
+  <h2>Tomorrow the mart leaves DuckDB's own file and opens to other engines</h2>
   <ul class="bullets">
-    <li>An Iceberg table that a second engine reads, at today's snapshot and at last week's</li>
-    <li>When a distributed engine pays, measured on a laptop</li>
-    <li>Shipment events that arrive late, and the reorder model's features computed one way for training and serving</li>
+    <li class="frag">One table that two engines read, as it is today and as it was last week</li>
+    <li class="frag">When several machines pay, measured on a laptop</li>
+    <li class="frag">Shipment events that arrive late</li>
+    <li class="frag">The reorder model's features, computed one way for training and serving</li>
   </ul>
   <p class="small">Before tomorrow: run <code>uv run python -c "import pyiceberg, dask"</code>, or open Lab 4.1 in Colab once.</p>
-  <aside class="notes"><p>Lab 4.1 needs DuckDB's iceberg extension, which DuckDB downloads on first use: check the network on the training room's machines before the day.</p></aside>
+  <aside class="notes"><p>Presses 1 to 4: one session each. Lab 4.1 needs DuckDB's iceberg extension, which DuckDB downloads on first use: check the network on the training room's machines before the day.</p></aside>
 </section>
