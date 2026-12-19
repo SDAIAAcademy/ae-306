@@ -17,18 +17,18 @@
   <h2>The wholesaler's margin mart, from the raw extracts to an Iceberg table</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li><b>Ingest</b> the API and the change feed; supplier history as type 2.</li>
-      <li><b>Model</b> a star at order-line grain, cost as of the order date.</li>
-      <li><b>Test</b> and reconcile with finance's five answers.</li>
+      <li class="frag" data-frag="in"><b>Ingest</b> the API and the change feed; supplier history as type 2.</li>
+      <li class="frag" data-frag="model"><b>Model</b> a star at order-line grain, cost as of the order date.</li>
+      <li class="frag" data-frag="model"><b>Test</b> and reconcile with finance's five answers.</li>
     </ul>
     <ul class="bullets small">
-      <li><b>Gate</b> each batch with the contract: a broken one changes nothing.</li>
-      <li><b>Store</b> the mart as Iceberg, read by a second engine.</li>
-      <li><b>Feed</b> the reorder model: features as of each order, one definition, a parity test.</li>
+      <li class="frag" data-frag="gate"><b>Gate</b> each batch with the contract: a broken one changes nothing.</li>
+      <li class="frag" data-frag="out"><b>Store</b> the mart as Iceberg, read by a second engine.</li>
+      <li class="frag" data-frag="out"><b>Feed</b> the reorder model: features as of each order, one definition, a parity test.</li>
     </ul>
   </div>
-  <div class="callout note small mt"><b>Starter:</b> <code>labs/capstone/pipeline.py</code> has the nine steps, each naming the lab it reuses. The first is done.</div>
-  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). Each bullet is one lab they have already done: 2.1 and 2.3 for ingestion, 3.1 and 3.2 for the model, 3.3 for the gate, 3.4 for orchestration, 4.1 for Iceberg, 1.3 and 4.4 for the features. The capstone is the first time the pieces run in one pipeline, in order, on one database. The trainer's reference solution is labs/solutions/capstone_pipeline.py: it runs end to end in under two minutes on a laptop and passes 14 tests, 15 with the backfill; do not share it before the defences.</p></aside>
+  <div class="callout note small mt frag"><b>Starter:</b> <code>labs/capstone/pipeline.py</code> has the nine steps, each naming the lab it reuses. The first is done.</div>
+  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). Before each press, ask which lab did this part. Press 1: ingest, Labs 2.1 and 2.3. Press 2: model and test, Labs 3.1 and 3.2. Press 3: the gate, Lab 3.3, orchestrated as in Lab 3.4. Press 4: the Iceberg table, Lab 4.1, and the features, Labs 1.3 and 4.4. Press 5: the starter. The capstone is the first time the pieces run in one pipeline, in order, on one database. The trainer's reference solution is labs/solutions/capstone_pipeline.py: it runs end to end in under two minutes on a laptop and passes 14 tests, 15 with the backfill; do not share it before the defences.</p></aside>
 </section>
 
 <section class="slide" data-label="What the assessor re-runs" id="rerun" data-lo="LO3 LO4">
@@ -72,12 +72,12 @@ uv run python capstone/pipeline.py --backfill 2026-10</code></pre></div>
   <div class="kicker">Format</div>
   <h2>Eight minutes for each defence</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>3 · One modelling decision</h4><p class="small mb0">What you chose, the alternative, and the number that shows you were right.</p></div>
-    <div class="card c-cyan"><h4>3 · A transformation we pick</h4><p class="small mb0">What it reads, what it writes, and what would break it.</p></div>
-    <div class="card c-coral"><h4>2 · The broken batch</h4><p class="small mb0">The run log: what was caught, what stayed in place.</p></div>
+    <div class="card c-teal frag"><h4>3 · One modelling decision</h4><p class="small mb0">What you chose, the alternative, and the number that shows you were right.</p></div>
+    <div class="card c-cyan frag"><h4>3 · A transformation we pick</h4><p class="small mb0">What it reads, what it writes, and what would break it.</p></div>
+    <div class="card c-coral frag"><h4>2 · The broken batch</h4><p class="small mb0">The run log: what was caught, what stayed in place.</p></div>
   </div>
-  <div class="callout note mt"><b>AI-full.</b> Coding agents were allowed. Explaining what they wrote is part of the defence.</div>
-  <aside class="notes"><p>Pick the transformation from their repository before the talk starts, ideally one with a join or a window: the freight allocation and the as-of cost lookup are good choices. If an agent wrote it and the participant cannot say what it reads and writes, note it: authorship is the point of this part. Keep strictly to time; questions come after the eight minutes.</p></aside>
+  <div class="callout note mt frag"><b>AI-full.</b> Coding agents were allowed. Explaining what they wrote is part of the defence.</div>
+  <aside class="notes"><p>Presses 1 to 3: the three parts, with their minutes. Press 4: the AI policy. Pick the transformation from their repository before the talk starts, ideally one with a join or a window: the freight allocation and the as-of cost lookup are good choices. If an agent wrote it and the participant cannot say what it reads and writes, note it: authorship is the point of this part. Keep strictly to time; questions come after the eight minutes.</p></aside>
 </section>
 
 <section class="slide order" data-label="Running order" id="running-order">
@@ -118,21 +118,21 @@ uv run python capstone/pipeline.py --backfill 2026-10</code></pre></div>
   <div class="kicker">Trainer review</div>
   <h2>What the defences showed</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several marts got right.</p></div>
-    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most would fix next.</p></div>
-    <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
+    <div class="card c-teal frag"><h4>Strongest patterns</h4><p class="small mb0">What several marts got right.</p></div>
+    <div class="card c-coral frag"><h4>Common gaps</h4><p class="small mb0">What most would fix next.</p></div>
+    <div class="card c-purple frag"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
   </div>
-  <aside class="notes"><p>Fill these in from your scoring notes during the last break. Name repositories for strengths; keep gaps anonymous. Gaps worth checking for: freight joined at line grain again, costs from the current price instead of the price on the order date, and reorder features computed with today's customer row or with the order being scored counted in its own window.</p></aside>
+  <aside class="notes"><p>Fill these in from your scoring notes during the last break, and tell one example per press. Press 1: strengths; name repositories. Press 2: gaps; keep them anonymous. Press 3: the surprise. Gaps worth checking for: freight joined at line grain again, costs from the current price instead of the price on the order date, and reorder features computed with today's customer row or with the order being scored counted in its own window.</p></aside>
 </section>
 
 <section class="slide" data-label="What next" id="what-next">
   <div class="kicker">What next</div>
-  <h2>The follow-up task, and the AE Associate badge</h2>
+  <h2>Take one contract gate back to work</h2>
   <ul class="bullets">
-    <li><b>Follow-up task.</b> Within four weeks, put one contract gate in front of a feed at work and report what it caught.</li>
-    <li><b>Keep the repository.</b> It is the evidence the AE Associate badge looks at.</li>
+    <li class="frag"><b>Follow-up task.</b> Within four weeks, put one contract gate in front of a feed at work and report what it caught.</li>
+    <li class="frag"><b>Keep the repository.</b> It shows a pipeline you built, tested and can explain, to anyone who asks what you can do.</li>
   </ul>
-  <aside class="notes"><p>The catalog names a tracked follow-up task for this format; confirm its exact wording and deadline with the programme office before the cohort, then replace the first bullet if it differs.</p></aside>
+  <aside class="notes"><p>Press 1: the follow-up task. Ask each participant to name the feed they will start with. Confirm the wording and the deadline of the task with the programme office before the cohort, and replace the first bullet if they differ. Press 2: the repository; remind them to keep it public and its README current.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Thank you" id="thanks">
