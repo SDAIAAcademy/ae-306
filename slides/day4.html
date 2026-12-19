@@ -52,12 +52,12 @@
     <div class="step c-purple frag" data-frag="d"><b>Parquet</b>one file per month here</div>
   </div>
   <p class="small mt frag">A write prepares new files, then moves the catalogue's pointer in one step. Until then readers see the old snapshot.</p>
-  <aside class="notes"><p>The reader walks down. Press 1: the catalogue. Press 2: the metadata file. Press 3: the manifests. Press 4: the data. Before press 5, ask what a reader sees while a write is half done. Press 5: the old snapshot, always whole. Walk the folder live: metadata/ holds three metadata files after two appends (each commit writes a new one), the manifest list, the manifests; data/ holds one folder per order_month. The lab's catalogue is a SQLite file; in production a REST catalogue (Polaris, Nessie, Glue and others) holds the pointer. From Lab 4.1 step 2.</p></aside>
+  <aside class="notes"><p>The reader walks down. Press 1: the catalogue. Press 2: the metadata file. Press 3: the manifests. Press 4: the data. Before press 5, ask which single step makes a finished write visible. Press 5: the old snapshot, always whole. Walk the folder live: metadata/ holds three metadata files after two appends (each commit writes a new one), the manifest list, the manifests; data/ holds one folder per order_month. The lab's catalogue is a SQLite file; in production a REST catalogue (Polaris, Nessie, Glue and others) holds the pointer. From Lab 4.1 step 2.</p></aside>
 </section>
 
 <section class="slide" data-label="Partitions" id="hidden-partitioning" data-lo="LO5">
-  <div class="kicker">The partition a query never names</div>
-  <h2>Partition by month of the order date; filter on the date</h2>
+  <div class="kicker">Partitions the table keeps</div>
+  <h2>The table is partitioned by month. What must a query filter on?</h2>
   <pre class="code s" data-file="PyIceberg"><code class="language-python">table = catalog.create_table("mart.margin_lines", schema=lines.schema)
 with table.update_spec() as spec:
     spec.add_field("order_date", MonthTransform(), "order_month")
@@ -66,10 +66,10 @@ table.append(august_and_september)          # 11,590 lines, 2 files</code></pre>
     <li class="frag">The table knows that the month comes from <code>order_date</code>, so a filter on the date skips the other months. This is <dfn>hidden partitioning</dfn>.</li>
     <li class="frag">It fixes Day 1's checkpoint, where a filter on the date read every folder.</li>
   </ul>
-  <aside class="notes"><p>Point at add_field: the column, the rule, the name. Ask what a query must filter on to read one month. Press 1: the date itself, and the name. Press 2: the link to Day 1's checkpoint. The table knows how order_month derives from order_date, so readers never need to. Changing the rule later (month to day) affects new data only, with no rewrite. From Lab 4.1 step 1.</p></aside>
+  <aside class="notes"><p>Point at add_field: the column, the rule, the name. Ask the heading's question, for a query that wants one month. Press 1: the date itself, and the name. Press 2: the link to Day 1's checkpoint. The table knows how order_month derives from order_date, so readers never need to. Changing the rule later (month to day) affects new data only, with no rewrite. From Lab 4.1 step 1.</p></aside>
 </section>
 
-<section class="slide" data-label="Column ids" id="schema-evolution-ids" data-lo="LO5">
+<section class="slide" data-label="October's column" id="schema-evolution-ids" data-lo="LO5">
   <div class="kicker">A table that changes shape</div>
   <h2>October adds a freight column. What happens to August's files?</h2>
   <div class="cols cols-2">
@@ -178,14 +178,14 @@ table.append(august_and_september)          # 11,590 lines, 2 files</code></pre>
 
 <section class="slide" data-label="When" id="when-a-cluster" data-lo="LO4">
   <div class="kicker">The decision</div>
-  <h2>Choose a cluster when one machine cannot do the work, not before</h2>
+  <h2>When is a cluster worth it?</h2>
   <ul class="bullets">
     <li class="frag">The data, with the query's working space, no longer fits one machine's memory and disk.</li>
     <li class="frag">A deadline that one machine cannot meet, shown by a measurement.</li>
     <li class="frag">Many independent jobs at once, where the cluster is shared.</li>
   </ul>
-  <div class="callout warn small frag"><b>The wholesaler:</b> three months of lines are a few megabytes. Ten years would be under a gigabyte. One node.</div>
-  <aside class="notes"><p>Ask for a reason that would justify a cluster, then show the three. Presses 1 to 3: one reason each. Before press 4, ask which of the three the wholesaler has. Press 4: none. The size estimate: 17,665 lines a quarter; even a hundred times the wholesaler's volume fits a laptop. Ask the room to estimate their own largest table before Lab 4.2, then compare with the measurement.</p></aside>
+  <div class="callout warn small frag"><b>Until then, one node.</b> The wholesaler's three months of lines are a few megabytes. Ten years would be under a gigabyte.</div>
+  <aside class="notes"><p>Ask for a reason that would justify a cluster, then show the three. Presses 1 to 3: one reason each. Before press 4, ask which of the three the wholesaler has. Press 4: none, and the rule: not before one machine cannot do the work. The size estimate: 17,665 lines a quarter; even a hundred times the wholesaler's volume fits a laptop. Ask the room to estimate their own largest table before Lab 4.2, then compare with the measurement.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO4">
@@ -308,7 +308,7 @@ table.append(august_and_september)          # 11,590 lines, 2 files</code></pre>
     <tr><td>Written by</td><td class="frag" data-frag="3">the data team, in SQL</td><td class="frag" data-frag="3">often the app team, in the app's language</td></tr>
     <tr><td>Fails how</td><td class="frag" data-frag="4">a value from the future</td><td class="frag" data-frag="4">another definition, or an old value</td></tr>
   </table>
-  <aside class="notes"><p>One row per press; ask the row's question first. Press 1: when each path runs. Press 2: what it reads. Press 3: who writes it. Press 4: how it fails; the first failure is Lab 1.3's, the second is today's. Both paths are needed: a model is trained on thousands of past moments and scored on one moment at a time. The risk is not that there are two runtimes; it is that there are two definitions. Ask the room who writes the request path in their organisation, and whether that team has ever seen the training SQL.</p></aside>
+  <aside class="notes"><p>Ask when each path runs. Press 1: the times. Press 2: what each reads. Press 3: who writes it, as in the pilot. Ask what went wrong on the training side on Day 1, and what can go wrong on the other. Press 4: how each fails; the first failure is Lab 1.3's, the second is today's. Both paths are needed: a model is trained on thousands of past moments and scored on one moment at a time. The risk is not that there are two runtimes; it is that there are two definitions. Ask the room who writes the request path in their organisation, and whether that team has ever seen the training SQL.</p></aside>
 </section>
 
 <section class="slide" data-label="Compare" id="parity-replayed-requests" data-lo="LO6">
@@ -340,17 +340,17 @@ table.append(august_and_september)          # 11,590 lines, 2 files</code></pre>
 <section class="slide" data-label="One definition" id="one-definition-two-callers" data-lo="LO6">
   <div class="kicker">The fix</div>
   <h2>Write the feature once, and let both paths call it</h2>
-  <pre class="code s" data-file="the feature definition, in one place"><code class="language-python">def features_sql(requests: str) -> str:   # any table of (order_id, customer_id, t)
+  <pre class="code s" data-file="the feature definition, in one place"><code class="language-python">def features_sql(requests: str) -> str:
     return f"""... FROM {requests} q LEFT JOIN past p
                ON p.customer_id = q.customer_id AND p.created_at &lt; q.t ..."""
 
-backfill = con.sql(features_sql("training"))       # 4,682 past moments
-one = serve("C-1044", 51877, now)                    # a one-row table, the same SQL</code></pre>
+backfill = con.sql(features_sql("training"))
+one = serve("C-1044", 51877, now)</code></pre>
   <ul class="bullets small mt">
     <li class="frag">Training: the same 4,682 rows come out again.</li>
     <li class="frag">Serving: 50 single requests against those rows, 0 mismatches.</li>
   </ul>
-  <aside class="notes"><p>Ask what the two calls at the bottom share, and what differs: the same SQL, thousands of rows against one. Press 1: the check on the training side. Press 2: the parity test again. "One definition" can be a SQL function, a shared library both teams import, or a definition in a tool that generates both computations. What matters is that a change to the definition reaches both paths in one commit, and that the parity test runs on every change. The customer and order id on the slide are an example call. From Lab 4.4 step 4.</p></aside>
+  <aside class="notes"><p>Walk the two calls at the bottom: the first runs the SQL over the 4,682 past moments, the second over a one-row table. Ask how to prove that the change is safe on each side. Press 1: the check on the training side. Press 2: the parity test again. "One definition" can be a SQL function, a shared library both teams import, or a definition in a tool that generates both computations. What matters is that a change to the definition reaches both paths in one commit, and that the parity test runs on every change. The customer and order id on the slide are an example call. From Lab 4.4 step 4.</p></aside>
 </section>
 
 <section class="slide" data-label="New feature" id="backfill-new-feature" data-lo="LO6">
@@ -391,7 +391,7 @@ one = serve("C-1044", 51877, now)                    # a one-row table, the same
     <div class="card c-purple frag"><h4>Materialisation</h4><p class="small mb0">The job that copies fresh values from offline to online.</p></div>
   </div>
   <p class="small mt frag">Together they are a <dfn data-term="feature store|feature stores">feature store</dfn>. Your tests still apply: parity, nothing from the future, freshness.</p>
-  <aside class="notes"><p>For each card, ask which lab or slide already did this by hand. Press 1: Lab 4.4's one definition. Press 2: Lab 1.3's training set. Press 3: the previous slide. Press 4: the nightly batch. Press 5: the name. Open source (Feast) and cloud platforms offer it. A feature store is worth its operating cost when many models share features or many teams serve them; for one model, a shared definition and a parity test, as in the lab, give most of the benefit. Feast's documentation describes the point-in-time join as looking back from each entity row's timestamp, with a time-to-live that limits how far back. Sources: Feast, point-in-time joins.</p></aside>
+  <aside class="notes"><p>As each card appears, ask which lab or slide already did this by hand. Press 1: Lab 4.4's one definition. Press 2: Lab 1.3's training set. Press 3: the previous slide. Press 4: the nightly batch. Press 5: the name. Open source (Feast) and cloud platforms offer it. A feature store is worth its operating cost when many models share features or many teams serve them; for one model, a shared definition and a parity test, as in the lab, give most of the benefit. Feast's documentation describes the point-in-time join as looking back from each entity row's timestamp, with a time-to-live that limits how far back. Sources: Feast, point-in-time joins.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-train-serve" data-lo="LO6">

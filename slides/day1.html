@@ -76,7 +76,7 @@
     <tr><td>DuckDB (columns)</td><td class="frag" data-frag="look">1.87 ms</td><td class="frag" data-frag="agg">56 ms</td></tr>
   </table>
   <p class="small mt frag">Each engine wins its own question by more than ten times. Your numbers will differ; the direction will not.</p>
-  <aside class="notes"><p>Ask the room to bet on a winner for each column, and by how much. Press 1: the lookup. Press 2: the sum. Press 3: the claim. These come from the course's full run of Lab 1.1 on one laptop (the lines repeated 30 times). In quick mode the room sees smaller numbers in the same direction. The point is not that one engine is better: each layout serves one access pattern.</p></aside>
+  <aside class="notes"><p>The last slide says which engine should win each column. Ask the room to guess by how many times. Press 1: the lookup. Press 2: the sum. Press 3: the claim. These come from the course's full run of Lab 1.1 on one laptop (the lines repeated 30 times). In quick mode the room sees smaller numbers in the same direction. The point is not that one engine is better: each layout serves one access pattern.</p></aside>
 </section>
 
 <section class="slide" data-label="Copy first" id="elt-load-then-transform" data-lo="LO1">
@@ -89,7 +89,7 @@
     <div class="arrow frag" data-frag="t">→</div>
     <div class="step c-teal frag" data-frag="t"><b>Transform</b>SQL in the analytical engine</div>
   </div>
-  <p class="mt frag">This order is <dfn data-term="ELT">ELT</dfn>: extract, load, transform. It keeps the evidence: a wrong rule can be fixed and re-run on the raw copy.</p>
+  <p class="mt frag">This order is called ELT: extract, load, transform. It keeps the evidence: a wrong rule can be fixed and re-run on the raw copy.</p>
   <aside class="notes"><p>Press 1: extract; the copy is taken once a night, so the order database is disturbed once. Press 2: load, with nothing changed. Press 3: transform, on the engine built for scans. Press 4: the name, and why the order matters. ETL transformed before loading because storage was expensive. With cheap storage the order flipped. The wholesaler's old report is ETL in a spreadsheet: the raw data is gone after the macro runs, so nobody can say where a number came from.</p></aside>
 </section>
 
@@ -111,7 +111,7 @@
   <table class="t small">
     <tr><th>Storage</th><th>Read by</th><th>Good at</th><th>Shape</th></tr>
     <tr class="frag"><td>the engine's own format</td><td>that engine</td><td>modelled, tested tables</td><td><dfn data-term="warehouse|data warehouse">Warehouse</dfn></td></tr>
-    <tr class="frag"><td>open files (Parquet, JSON) in cheap cloud storage (object storage)</td><td>any engine</td><td>raw history; files, not tables</td><td><dfn data-term="lake|data lake">Lake</dfn></td></tr>
+    <tr class="frag"><td>open files (Parquet, JSON) in cheap cloud storage (object storage)</td><td>any engine</td><td>raw history; files, not tables</td><td>Lake</td></tr>
     <tr class="frag"><td>the same open files, plus a layer that makes them tables</td><td>several engines</td><td>real tables over open files</td><td><dfn>Lakehouse</dfn></td></tr>
   </table>
   <aside class="notes"><p>One row per press, read from left to right, the name last. Press 1: the warehouse. Press 2: the lake; object storage is the cloud's file store, paid by the gigabyte and by the request. Press 3: the lakehouse; the layer is an open table format, which Day 4 opens up. Examples, not endorsements: warehouses (BigQuery, Snowflake, Redshift, DuckDB as a local one); table formats (Apache Iceberg, Delta Lake, Apache Hudi). Day 4 Lab 4.1 writes the mart as an Iceberg table and reads it from DuckDB: the lakehouse in one notebook.</p></aside>
@@ -140,28 +140,28 @@
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" data-label="In process" id="duckdb-in-process" data-lo="LO1">
-  <div class="kicker">An analytical engine in your notebook</div>
-  <h2>DuckDB runs inside Python and reads files where they are</h2>
+<section class="slide" data-label="First query" id="duckdb-in-process" data-lo="LO1">
+  <div class="kicker">Raw extracts, first look</div>
+  <h2>Query a CSV file from a notebook</h2>
   <pre class="code" data-file="count orders by status"><code class="language-python">import duckdb
 con = duckdb.connect()
 con.sql("""
   SELECT status, count(*) AS orders
   FROM read_csv('data/raw/extracts/orders.csv')
   GROUP BY ALL""")</code></pre>
-  <p class="small frag">No server, no load step: a CSV, Parquet or JSON file is a table.</p>
+  <p class="small frag">No server, no login, no load: DuckDB runs inside Python, and a CSV, Parquet or JSON file is a table.</p>
   <aside class="notes"><p>Ask what is missing from this code compared with a database: a server, a login, a load. Press 1: the answer. The same SQL later runs on a warehouse. Other in-process engines: Polars (SQL and dataframes; the setup check runs it), chDB, DataFusion. DuckDB is the course's default because its SQL is close to the warehouses' and it reads every format we use. Show SUMMARIZE live: one line summarises a whole file.</p></aside>
 </section>
 
 <section class="slide" data-label="Before any sum" id="profile-before-query" data-lo="LO1">
   <div class="kicker">Before any sum</div>
-  <h2>Two counts come before any total</h2>
+  <h2>One row should be one order line. Is it?</h2>
   <div class="cols cols-2">
     <div class="stat center frag"><div class="big">18,630</div><div class="lbl">lines in the extract</div></div>
     <div class="stat center frag"><div class="big">18,403</div><div class="lbl">distinct (order, line) keys</div></div>
   </div>
   <p class="small mt frag">227 lines are there twice. To <dfn data-term="profile|profiles|profiling|profiled">profile</dfn> a table is to describe it with a few counts like these before you use it.</p>
-  <aside class="notes"><p>Ask: one row should be one order line; how would you check that with one query? Press 1: the rows. Press 2: the distinct keys; let the room subtract. Press 3: the difference, and the name for the habit. From Lab 1.2 step 1: count(*) against count(DISTINCT key). Do it for every new table; Day 3 turns it into a test that runs on every build.</p></aside>
+  <aside class="notes"><p>Ask: one row should be one order line; how would you check that with one query? Press 1: the rows. Press 2: the distinct keys; let the room subtract. Press 3: the difference, and the name for the habit: these two counts come before any total. From Lab 1.2 step 1: count(*) against count(DISTINCT key). Do it for every new table; Day 3 turns it into a test that runs on every build.</p></aside>
 </section>
 
 <section class="slide" data-label="Joins" id="joins-that-multiply" data-lo="LO1">
@@ -200,7 +200,7 @@ con.sql("""
     <tr><td>Finance's reference</td><td>22,305,918</td><td class="frag" data-frag="pct">24.27</td></tr>
   </table>
   <p class="small mt frag">Revenue is 4.1 percent too high, and the percentage hides it: revenue and cost are inflated together.</p>
-  <aside class="notes"><p>Show the two revenues and ask: will the margin percentage show the same gap? Press 1: the percentages, almost equal. Press 2: why. This is why "the margin percentage looks right" is not evidence. From the full run of Lab 1.2. Ask the room what could inflate revenue and cost by the same proportion: extra rows. Do not give the two defects away; the lab finds them.</p></aside>
+  <aside class="notes"><p>Show the two revenues and ask: will the margin percentage show the same gap? Press 1: the percentages, almost equal. Press 2: why. This is why "the margin percentage looks right" is not evidence. From the full run of Lab 1.2. Ask the room what could inflate revenue and cost by the same proportion. Take ideas and do not confirm them: the lab finds the two defects.</p></aside>
 </section>
 
 <section class="slide" data-label="AI-off" id="ai-off-lab" data-lo="LO1">
@@ -254,20 +254,20 @@ con.sql("""
   <aside class="notes"><p>Sales wants a weekly list of customers who are about to go quiet. Each confirmed order is one training row, and its moment t is when the order was created. Read the recap line; it is all the room needs about models today (depth is in AE-201).</p><p>Press 1: what the model may see. Press 2: the moment. Press 3: the label, which lies after it. Before press 4, ask what goes wrong if one value from the right-hand box slips into the left-hand one. Press 4: the name. A modelling course treats leakage as a modelling mistake; today it is a data engineering job: the training set is a table we build, and the moment of each row is a column in it. Ask the room what "known at t" means for a nightly extract; the stretch of Lab 1.3 answers it.</p></aside>
 </section>
 
-<section class="slide" data-label="Closed window" id="label-window-closed" data-lo="LO6">
-  <div class="kicker">When is the answer known?</div>
-  <h2>A label needs a window that has closed</h2>
-  <p>The data ends on 31 October. An order of 28 October has had three days to be followed by another.</p>
+<section class="slide" data-label="The label" id="label-window-closed" data-lo="LO6">
+  <div class="kicker">The end of the data</div>
+  <h2>Which label does an order of 28 October get?</h2>
+  <p>The label says whether the customer orders again within 7 days. The data ends on 31 October.</p>
   <div class="cols cols-3 gap-s">
-    <div class="stat center frag"><div class="big">368</div><div class="lbl">orders after 24 October: left out</div></div>
-    <div class="stat center frag"><div class="big">4,682</div><div class="lbl">orders with a closed 7-day window</div></div>
+    <div class="stat center frag"><div class="big">368</div><div class="lbl">orders after 24 October: no label yet, left out</div></div>
+    <div class="stat center frag"><div class="big">4,682</div><div class="lbl">orders whose 7 days are over: a closed window</div></div>
     <div class="stat center frag"><div class="big">19.2%</div><div class="lbl">of them: no reorder within 7 days</div></div>
   </div>
-  <aside class="notes"><p>Ask which label the order of 28 October should get. "No reorder" would be a mistake: we do not know yet. Press 1: the orders whose seven days are not over, left out. Press 2: the orders we can label. Press 3: the share with a quiet week. From Lab 1.3 step 1.</p><p>The label window is part of the label's definition: write it next to the label, with the date the data ends. The same rule applies to any outcome that takes time: a payment that may still arrive, a return that may still be made. Ask: what happens to the share if the 368 open orders are kept? It rises, because most of them have not had time to be followed.</p></aside>
+  <aside class="notes"><p>Ask the heading's question. "No reorder" would be a mistake: the order has had three days, so we do not know yet. Press 1: the orders whose seven days are not over, left out. Press 2: the orders we can label. Press 3: the share with a quiet week. From Lab 1.3 step 1.</p><p>The label window is part of the label's definition: write it next to the label, with the date the data ends. The same rule applies to any outcome that takes time: a payment that may still arrive, a return that may still be made. Ask: what happens to the share if the 368 open orders are kept? It rises, because most of them have not had time to be followed.</p></aside>
 </section>
 
 <section class="slide" data-label="Today's table" id="todays-table-leaks" data-lo="LO6">
-  <div class="kicker">A tempting shortcut</div>
+  <div class="kicker">A candidate feature</div>
   <h2>Join today's customer table to past orders</h2>
   <div class="cols cols-2">
     <table class="t small">
@@ -294,7 +294,7 @@ ASOF LEFT JOIN credit_hist h
     <li class="frag">Each label row gets at most one history row, so no fan-out.</li>
     <li class="frag">LEFT keeps a row with no history and gives it NULL.</li>
   </ul>
-  <aside class="notes"><p>Say the problem first: the credit limit changes, and we want the one that held when the order was placed. Read the two conditions aloud. Press 1: the name. Press 2: ask how many rows come out for one label; at most one. Press 3: ask what happens to a customer with no history.</p><p>Session 2 joined each line to the price valid on its date with BETWEEN valid_from AND valid_to. That needs both ends of every range. A history table often has only the date a value took effect; the as-of join finds the latest one without computing valid_to first. Other engines: a window with LEAD to build valid_to, then BETWEEN; pandas merge_asof. Sources: DuckDB, AS OF joins.</p></aside>
+  <aside class="notes"><p>Say the problem first: the credit limit changes, and we want the one that held when the order was placed. Read the two conditions aloud. Press 1: the name. Press 2: the join cannot repeat a label row, because only the latest limit is kept. Before press 3, ask what happens to a customer with no history. Press 3: the row stays, with NULL.</p><p>Session 2 joined each line to the price valid on its date with BETWEEN valid_from AND valid_to. That needs both ends of every range. A history table often has only the date a value took effect; the as-of join finds the latest one without computing valid_to first. Other engines: a window with LEAD to build valid_to, then BETWEEN; pandas merge_asof. Sources: DuckDB, AS OF joins.</p></aside>
 </section>
 
 <section class="slide" data-label="Then and now" id="as-of-measured" data-lo="LO6">
@@ -321,7 +321,7 @@ epoch(w.t - max(p.created_at)) / 86400           AS days_since_prev</code></pre>
     <li class="frag"><code>orders_30d</code>: the customer's orders in the 30 days before <code>t</code></li>
     <li class="frag"><code>days_since_prev</code>: the gap to the latest earlier order</li>
   </ul>
-  <aside class="notes"><p>Point at the join condition first: only orders before t come in. Then ask what each of the two last lines measures. Press 1: the count over 30 days. Press 2: the gap in days. The code is shortened; Lab 1.3 step 4 rounds both and adds a third feature, the revenue of the 30 days.</p><p>The join-and-group form is easy to read and to test. A window with RANGE BETWEEN INTERVAL 30 DAY PRECEDING AND CURRENT ROW gives the same count only if you then subtract the current row: the frame includes it. Group by the training row's key, not GROUP BY ALL, so that the row count is decided by you. Depth on history features and how to test them in Python is in AE-201.</p></aside>
+  <aside class="notes"><p>Point at the join condition first: only orders before t come in. Then read the two last lines as sentences with the room. Press 1: the count over 30 days. Press 2: the gap in days. The code is shortened; Lab 1.3 step 4 rounds both and adds a third feature, the revenue of the 30 days.</p><p>The join-and-group form is easy to read and to test. A window with RANGE BETWEEN INTERVAL 30 DAY PRECEDING AND CURRENT ROW gives the same count only if you then subtract the current row: the frame includes it. Group by the training row's key, not GROUP BY ALL, so that the row count is decided by you. Depth on history features and how to test them in Python is in AE-201.</p></aside>
 </section>
 
 <section class="slide" data-label="One character" id="boundary-off-by-one" data-lo="LO6">
@@ -365,7 +365,7 @@ epoch(w.t - max(p.created_at)) / 86400           AS days_since_prev</code></pre>
 
 <section class="slide" id="checkpoint-future-feature" data-lo="LO6">
   <div class="kicker">Checkpoint</div>
-  <h2>Which feature reads the future?</h2>
+  <h2>Too good on past data</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
     <p class="lead">A training set predicts whether an order is paid late. Its features come from the orders before each order, the customer's segment from today's customer table, and the price valid on the order date. Accuracy on past data is far above the pilot's. Where do you look first?</p>
     <div class="opts">
@@ -387,7 +387,7 @@ epoch(w.t - max(p.created_at)) / 86400           AS days_since_prev</code></pre>
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide" data-label="Three choices" id="layout-after-format" data-lo="LO5">
-  <div class="kicker">File layout</div>
+  <div class="kicker">The bytes a query reads</div>
   <h2>The same rows in Parquet can be cheap or dear to read</h2>
   <div class="cols cols-3 gap-s">
     <div class="card c-navy frag"><h4>The format</h4><p class="small mb0">Parquet: a scan reads only the columns it names.</p></div>
@@ -410,7 +410,7 @@ epoch(w.t - max(p.created_at)) / 86400           AS days_since_prev</code></pre>
     <tr><td>Q5: revenue, last seven days</td><td>dashboard</td><td class="frag" data-frag="f">order_date</td><td class="frag" data-frag="r">70</td></tr>
     <tr><td>Q6: every line</td><td>audit</td><td class="frag" data-frag="f">nothing</td><td class="frag" data-frag="r">1</td></tr>
   </table>
-  <aside class="notes"><p>Read the five rows. Ask which column each query filters on. Press 1: the filters. Press 2: how often each runs; ask which query deserves the layout. Warehouses keep a query history (an information schema view or a system table); an engine without one gets a log line per query. The week here is supplied in data/reference/query_log.json, and Lab 1.4 starts from it. Ask the room which of these their own reports look like: most are "one period" or "one entity" queries.</p></aside>
+  <aside class="notes"><p>Read the five rows. Press 1: the column behind each filter. Ask which query they would design the files for, then press. Press 2: how often each one runs; take the vote again. Warehouses keep a query history (an information schema view or a system table); an engine without one gets a log line per query. The week here is supplied in data/reference/query_log.json, and Lab 1.4 starts from it. Ask the room which of these their own reports look like: most are "one period" or "one entity" queries.</p></aside>
 </section>
 
 <section class="slide" data-label="Shares" id="filter-shares" data-lo="LO5">
@@ -431,12 +431,12 @@ epoch(w.t - max(p.created_at)) / 86400           AS days_since_prev</code></pre>
   <h2>Four tests for a partition column</h2>
   <div class="cols cols-4 gap-s">
     <div class="card c-teal frag"><h4>Filtered often</h4><p class="small mb0">Month: 99% of runs, through the date.</p></div>
-    <div class="card c-cyan frag"><h4>Few values</h4><p class="small mb0">3 months, against 92 days and 240 customers.</p></div>
+    <div class="card c-cyan frag"><h4>Few values</h4><p class="small mb0">3 months, against 92 days.</p></div>
     <div class="card c-purple frag"><h4>Never updated</h4><p class="small mb0">An order's month does not change, so rows never move folder.</p></div>
     <div class="card c-coral frag"><h4>Big files</h4><p class="small mb0">Opening a file must cost little beside reading it.</p></div>
   </div>
   <p class="small mt frag">Customer fails two: one run in four filters on it, and it has 240 values.</p>
-  <aside class="notes"><p>Ask the room for a candidate column, then test it. Presses 1 to 4: one test each, with month as the example. Press 5: ask which tests customer_id fails, then show them. Write the choice down with the shares from the log: a reviewer can then check it against next quarter's log. A partition column that is updated (a status, an owner) forces rows to move between folders, which is a delete and an insert. Partition count grows over time: by month, a year is 12 folders; by day it is 365.</p></aside>
+  <aside class="notes"><p>Ask the room for a candidate column, then test it. Presses 1 to 4: one test each, with month as the example. Before press 5, ask which tests customer_id fails. Press 5: two of them. Write the choice down with the shares from the log: a reviewer can then check it against next quarter's log. A partition column that is updated (a status, an owner) forces rows to move between folders, which is a delete and an insert. Partition count grows over time: by month, a year is 12 folders; by day it is 365.</p></aside>
 </section>
 
 <section class="slide" data-label="Inside a file" id="row-group-statistics" data-lo="LO5">
@@ -456,11 +456,11 @@ epoch(w.t - max(p.created_at)) / 86400           AS days_since_prev</code></pre>
   <aside class="notes"><p>Press 1: the block and its name. Press 2: the footer, the index at the end of the file. Then ask how many groups a query for 14 September must open when the rows are shuffled. Press 3: all of them, because every group spans every date. Ask again for sorted rows. Press 4: two, because each group covers a few days. Show parquet_metadata live: one row per row group and column with stats_min and stats_max. Sorting on write is free compared with what it saves on every read that filters on that column. From Lab 1.4 step 2.</p></aside>
 </section>
 
-<section class="slide" data-label="Sort inside" id="sort-inside-partitions" data-lo="LO5">
+<section class="slide" data-label="Sales' query" id="sort-inside-partitions" data-lo="LO5">
   <div class="kicker">The second filter</div>
-  <h2>Sort inside each partition by the next most common filter</h2>
+  <h2>Sales filters on <code>customer_id</code>. How can the layout help?</h2>
   <ul class="bullets">
-    <li class="frag">Inside the month folder, write the rows ordered by <code>customer_id</code>, then <code>order_date</code>.</li>
+    <li class="frag">Sort inside each partition: in the month folder, write the rows ordered by <code>customer_id</code>, then <code>order_date</code>.</li>
     <li class="frag">Sales' query for one customer then opens one or two row groups of each month.</li>
     <li class="frag">The partition serves 99% of runs, when a date filter also names the month; the sort serves the next 27%, with no extra file.</li>
   </ul>
@@ -469,7 +469,7 @@ epoch(w.t - max(p.created_at)) / 86400           AS days_since_prev</code></pre>
 
 <section class="slide" data-label="Folders" id="hive-partitions" data-lo="LO5">
   <div class="kicker">One folder per month</div>
-  <h2>A filter on the folder's column skips whole files</h2>
+  <h2>Three folders, one month asked for: what is read?</h2>
   <pre class="code s" data-file="write by month, read one month"><code class="language-sql">COPY big TO 'by_month' (FORMAT parquet, PARTITION_BY (month));
 -- by_month/month=2026-08/…  month=2026-09/…  month=2026-10/…
 SELECT … FROM read_parquet('by_month/*/*.parquet', hive_partitioning = true)
@@ -479,15 +479,15 @@ WHERE month = '2026-09'</code></pre>
   <aside class="notes"><p>Ask how many of the three folders the query opens. Press 1: one, and the name. Press 2: the honest measurement: locally, 23 ms against 27 ms is noise. Pruning pays when the data is large or remote. The plan line "Scanning Files: 1/3" is the proof, from the stretch of Lab 1.4; the lab writes these folders in step 3.</p></aside>
 </section>
 
-<section class="slide" data-label="Small files" id="too-many-small-files" data-lo="LO5">
-  <div class="kicker">The opposite mistake</div>
+<section class="slide" data-label="More folders" id="too-many-small-files" data-lo="LO5">
+  <div class="kicker">Finer partitions</div>
   <h2>What if we partition by day and by customer?</h2>
   <div class="cols cols-2">
     <div class="stat center frag"><div class="big">3,841</div><div class="lbl">files, most under a kilobyte</div></div>
     <div class="stat center frag"><div class="big">15 ms → 2,725 ms</div><div class="lbl">a full scan: one file against all of them</div></div>
   </div>
   <p class="small mt frag">180 times slower: every file has a footer to open and a request to make.</p>
-  <aside class="notes"><p>Ask for a guess: how many files, and is a full scan faster or slower? Press 1: the files. Press 2: the time. Press 3: the reason. From Lab 1.4 step 4. Frequent small appends make small files too; Day 4 shows how table formats answer. Ask: which of the wholesaler's columns would you partition the order lines by? Month, and nothing else at this size.</p></aside>
+  <aside class="notes"><p>Ask for a guess: how many files, and is a full scan faster or slower? Press 1: the files. Press 2: the time. Press 3: the reason. From Lab 1.4 step 4. Frequent small appends make small files too; Day 4 shows how table formats answer. For the wholesaler's order lines: month, and nothing else at this size.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO5">

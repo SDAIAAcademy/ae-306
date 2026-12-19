@@ -5,12 +5,12 @@
 Pacing revision: the course now stands on its own, names each term only after the problem it solves, and reveals its points step by step.
 
 - Added: two slides on Day 1, `course-map` (the week on one page) and `course-assumes` (what the course expects you to know). Every other slide keeps its id, its outcome and its place.
-- Changed: each term is defined once, on the slide where it is first needed (72 terms, listed in `course.json` under `terms`). Earlier slides, checkpoints, practice items and labs no longer use a term before its definition.
+- Changed: each term is defined once, on the slide where it is first needed (70 terms, listed in `course.json` under `terms`). Earlier slides, checkpoints, practice items and labs no longer use a term before its definition.
 - Changed: content slides reveal their points in steps, five at most, and the notes say what each press shows and what to ask first. Headings that gave the answer away are now questions.
 - Changed: no slide or note sends the trainer to another course to explain something; other courses are named only as places to go deeper.
 - Changed: lab and step numbers moved from the slides to the notes.
 - Changed: the Day 5 slide `what-next` states the follow-up task in the course's own words.
-- Changed: wording in two practice items (de-lo1-incremental, de-lo4-block), a gloss in de-lo1-copy-for-finance, and the text of Labs 1.2, 1.4, 2.2 and 2.3. No key, code, data or figure changed.
+- Changed: wording in two practice items (de-lo1-incremental, de-lo4-block), a gloss in de-lo1-copy-for-finance, and the text of Labs 1.2, 1.4, 2.2 and 2.3. The item de-lo1-incremental moves to Day 2 Session 1, where its idea is taught. No key, code, data or figure changed.
 
 ## 2027.3.1 (2026-12-15)
 

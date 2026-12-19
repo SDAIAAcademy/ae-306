@@ -38,7 +38,7 @@
     <li class="frag">Its <dfn>cursor</dfn> is a bookmark to the next page: send it back, never parse it.</li>
     <li class="frag">Corrections come later: the same <code>price_id</code>, a newer <code>updated_at</code>.</li>
   </ul>
-  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). Read the request and one record. Press 1: the name for this kind of service. Ask how the program gets the next twenty. Press 2: the cursor. Ask what happens when a supplier corrects a price. Press 3: the same id comes again with a newer time.</p><p>The API runs inside the notebook (Q.SupplierAPI) so no participant depends on a network or a key. It behaves like a real one: pagination, a Retry-After header when it is called too often, and from October a new field. Show one request live in Lab 2.1 step 1.</p></aside>
+  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). Read the request and one record. Press 1: the name for this kind of service. Ask the room to find, in the reply, what the program needs to get the next twenty. Press 2: the cursor. Ask what happens when a supplier corrects a price. Press 3: the same id comes again with a newer time.</p><p>The API runs inside the notebook (Q.SupplierAPI) so no participant depends on a network or a key. It behaves like a real one: pagination, a Retry-After header when it is called too often, and from October a new field. Show one request live in Lab 2.1 step 1.</p></aside>
 </section>
 
 <section class="slide" data-label="Paging" id="paging-and-backoff" data-lo="LO2">
@@ -48,7 +48,7 @@
     resp = requests.get(f"{base}/prices", params=params, timeout=10)
     if resp.status_code == 429:
         time.sleep(float(resp.headers.get("Retry-After", "1")))
-        continue                       # same params: same page
+        continue
     resp.raise_for_status()
     page = resp.json(); records += page["data"]
     if not page["next_cursor"]:
@@ -82,7 +82,7 @@
     <tr><td>After 31 October</td><td class="frag" data-frag="3">28: 3 new prices, 25 corrections</td><td class="frag" data-frag="3">2</td></tr>
   </table>
   <p class="small mt frag">Raw keeps both versions of each corrected price: 102 prices, 127 versions.</p>
-  <aside class="notes"><p>Ask for each run before you press. Press 1: the first run. Press 2: the same run again adds nothing. Press 3: only the new versions. Press 4: what raw now holds. From the course's run of Lab 2.1 step 4. Ask why raw keeps the first version of a corrected price: it is what the report used at the time, and an auditor will ask why last month's margin changed.</p></aside>
+  <aside class="notes"><p>Press 1: the first run. Before press 2, ask what the two decisions of the last slide promise for the second. Press 2: the same run again adds nothing. Before press 3, ask for a guess. Press 3: only the new versions. Press 4: what raw now holds. From the course's run of Lab 2.1 step 4. Ask why raw keeps the first version of a corrected price: it is what the report used at the time, and an auditor will ask why last month's margin changed.</p></aside>
 </section>
 
 <section class="slide" data-label="A crash in between" id="rows-and-cursor-together" data-lo="LO2">
@@ -144,11 +144,11 @@ pipeline.run(supplier_prices(api.url))</code></pre>
     <li class="frag">You state the key and the cursor; the library does the steps. That style is <dfn>declarative</dfn>.</li>
     <li class="frag">To <dfn data-term="merge|merges|merged">merge</dfn> is to update the rows whose key exists and insert the rest.</li>
   </ul>
-  <aside class="notes"><p>Ask the room to find their own two decisions from Session 1 in this code: the key is in the first line, the stored cursor in the fourth. Press 1: the name for this style. Press 2: what the write setting "merge" does; ask what happens to the old version of a corrected price (it is replaced). From Lab 2.2 step 1. dlt is the course's example; Airbyte, Meltano and Fivetran are others (connectors run by a service or a platform). The comparison that matters: what each one stores about a load and where. dlt 1.31 was the version run for this course.</p></aside>
+  <aside class="notes"><p>Ask the room to find their own two decisions from Session 1 in this code: the key is in the first line, the stored cursor in the fourth. Press 1: the name for this style. Before press 2, ask what the write setting "merge" does to the old version of a corrected price. Press 2: it is replaced. From Lab 2.2 step 1. dlt is the course's example; Airbyte, Meltano and Fivetran are others (connectors run by a service or a platform). The comparison that matters: what each one stores about a load and where. dlt 1.31 was the version run for this course.</p></aside>
 </section>
 
 <section class="slide" data-label="What it stores" id="dlt-state-and-loads" data-lo="LO2">
-  <div class="kicker">State and load history</div>
+  <div class="kicker">After the first load</div>
   <h2>What does the library keep about each load?</h2>
   <table class="t small">
     <tr><th>Table it creates</th><th>Holds</th><th>In Lab 2.1</th></tr>
@@ -160,7 +160,7 @@ pipeline.run(supplier_prices(api.url))</code></pre>
   <aside class="notes"><p>Show the four table names and let the room guess which one holds the cursor. Press 1: the data. Press 2: the state. Press 3: the load history. Press 4: the schema versions. The load history is what you did not write in Lab 2.1: which load brought which row. When finance asks why a price changed on 17 October, _dlt_load_id answers. The state lives in the destination, so a fresh machine resumes where the data says, not where a laptop's file says. From Lab 2.2 step 2.</p></aside>
 </section>
 
-<section class="slide" data-label="New column" id="schema-evolution" data-lo="LO2">
+<section class="slide" data-label="The October field" id="schema-evolution" data-lo="LO2">
   <div class="kicker">The source changes its shape</div>
   <h2>In October the supplier starts sending one more field</h2>
   <div class="cols cols-2">
@@ -174,7 +174,7 @@ pipeline.run(supplier_prices(api.url))</code></pre>
       <tr><td>CIF</td><td class="frag" data-frag="col">10</td></tr>
       <tr><td>DAP</td><td class="frag" data-frag="col">9</td></tr>
       <tr><td>FOB</td><td class="frag" data-frag="col">15</td></tr>
-      <tr><td>none sent</td><td class="frag" data-frag="null">68</td></tr>
+      <tr class="frag" data-frag="null"><td>none sent</td><td>68</td></tr>
     </table>
   </div>
   <aside class="notes"><p>The first run loaded the API as of September: 93 prices and no incoterm. Ask what the second run should do with the new field. Press 1: the library adds the column; the counts of the three values. Ask what the older rows hold. Press 2: NULL, on 68 prices. From Lab 2.2 step 3.</p><p>Ask whether a NULL incoterm on a September price means "unknown" or "none". It means "not sent": a modelling decision for Day 3. The codes are international delivery terms: under FOB the wholesaler pays the sea freight, under DAP the supplier does, so the field matters to margin.</p></aside>
@@ -190,19 +190,19 @@ pipeline.run(supplier_prices(api.url))</code></pre>
     <div class="card c-purple frag"><h4>discard row</h4><p class="small mb0">Skip the whole record.</p></div>
   </div>
   <p class="small mt frag">Evolve in raw; after raw, decide on purpose.</p>
-  <aside class="notes"><p>Collect the room's answers first; most will name two of the four. Presses 1 to 4: one mode each; ask what is lost in each case. Press 5: the rule. These are the four modes of the library. The stretch of Lab 2.2 freezes the columns: a record with an unknown field fails the load and the table is unchanged. Day 3 goes further: the columns, types and rules that the producer promises are written down, and a broken promise blocks the mart while raw still records what arrived.</p></aside>
+  <aside class="notes"><p>The last slide showed one answer. Collect the others first; most rooms find one more. Presses 1 to 4: one mode each; ask when it would be the right choice. Press 5: the rule. These are the four modes of the library. The stretch of Lab 2.2 freezes the columns: a record with an unknown field fails the load and the table is unchanged. Day 3 goes further: the columns, types and rules that the producer promises are written down, and a broken promise blocks the mart while raw still records what arrived.</p></aside>
 </section>
 
 <section class="slide" data-label="Prove it" id="merge-proves-itself" data-lo="LO2">
   <div class="kicker">Evidence for a merge</div>
-  <h2>Prove the merge against the source, not against the library's word</h2>
+  <h2>The library says the merge worked. How would you prove it?</h2>
   <div class="cols cols-3 gap-s">
     <div class="stat center frag"><div class="big">102</div><div class="lbl">prices stored</div></div>
     <div class="stat center frag"><div class="big">0</div><div class="lbl">price ids stored twice</div></div>
     <div class="stat center frag"><div class="big">0</div><div class="lbl">prices not at their latest version</div></div>
   </div>
   <p class="small mt frag">The reference comes from the source file: the latest version of each price id. All 25 corrections are applied.</p>
-  <aside class="notes"><p>A load report that says "loaded" is not evidence. Ask which two queries would be. Press 1: the count. Press 2: no key twice. Press 3: every stored value equal to the latest source value. Press 4: where the reference comes from. From Lab 2.2 step 4; Lab 3.3 turns both queries into tests.</p></aside>
+  <aside class="notes"><p>A load report that says "loaded" is not evidence: the proof comes from the source. Ask which two queries would give it. Press 1: the count. Press 2: no key twice. Press 3: every stored value equal to the latest source value. Press 4: where the reference comes from. From Lab 2.2 step 4; Lab 3.3 turns both queries into tests.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO2">
@@ -228,12 +228,12 @@ pipeline.run(supplier_prices(api.url))</code></pre>
 <!-- ======================= SESSION 3 ======================= -->
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" data-label="The log" id="log-based-cdc" data-lo="LO2">
+<section class="slide" data-label="A live table" id="log-based-cdc" data-lo="LO2">
   <div class="kicker">Copying a table that keeps changing</div>
-  <h2>Read the database's log, not its tables</h2>
-  <p class="small">Asking the table "what changed since?" misses deletions, and every change between two questions.</p>
+  <h2>Procurement edits a table all day. How do you keep a copy current?</h2>
+  <p class="small frag">Asking the table "what changed since?" misses deletions, and every change between two questions.</p>
   <div class="flow">
-    <div class="step c-navy frag" data-frag="a"><b>Supplier table</b>procurement edits</div>
+    <div class="step c-navy frag" data-frag="b"><b>Supplier table</b>procurement edits</div>
     <div class="arrow frag" data-frag="b">→</div>
     <div class="step c-cyan frag" data-frag="b"><b>Database log</b>every change, in order</div>
     <div class="arrow frag" data-frag="c">→</div>
@@ -241,8 +241,8 @@ pipeline.run(supplier_prices(api.url))</code></pre>
     <div class="arrow frag" data-frag="d">→</div>
     <div class="step c-purple frag" data-frag="d"><b>Your copy</b>merged, with history</div>
   </div>
-  <p class="small mt frag">Copying a table from its log is <dfn data-term="change data capture|CDC">change data capture</dfn> (CDC).</p>
-  <aside class="notes"><p>Ask how the room would copy a table that procurement edits all day; most will poll it. Read the line about what polling misses. Press 1: the table. Press 2: the log (the write-ahead log), which the database writes before it changes any table. Press 3: each change becomes one event. Press 4: your copy. Press 5: the name. Debezium is the common open-source example (on Kafka Connect); managed databases offer their own change streams. The course's feed has Debezium's envelope so the shape transfers: op, before, after, source with the log position, ts_ms.</p></aside>
+  <p class="small mt frag">So read the log, not the table. Copying a table this way is <dfn data-term="change data capture|CDC">change data capture</dfn> (CDC).</p>
+  <aside class="notes"><p>Ask the heading's question; most will poll the table. Press 1: what polling misses. Press 2: the table and its log (the write-ahead log), which the database writes before it changes any table. Press 3: each change becomes one event. Press 4: your copy. Press 5: the name. Debezium is the common open-source example (on Kafka Connect); managed databases offer their own change streams. The course's feed has Debezium's envelope so the shape transfers: op, before, after, source with the log position, ts_ms.</p></aside>
 </section>
 
 <section class="slide" data-label="One event" id="change-event-envelope" data-lo="LO2">
@@ -258,11 +258,11 @@ pipeline.run(supplier_prices(api.url))</code></pre>
     <li class="frag"><code>source.lsn</code> is the <dfn data-term="log position|log positions|log sequence number|LSN">log position</dfn>: the order in which the database saved the changes.</li>
     <li class="frag">The outer <code>ts_ms</code> is only when the event was sent.</li>
   </ul>
-  <aside class="notes"><p>Ask what changed for supplier S-07: it moved from the UAE to Saudi Arabia on 1 September. Then ask what "before" holds for a new supplier. Press 1: creates and deletes. Press 2: the log position (log sequence number, LSN). Press 3: the send time, which is not the same thing. Every order before that date belongs to "AE" in finance's question by supplier country, every order after to "SA". The values are the real event from the feed.</p></aside>
+  <aside class="notes"><p>Ask the room to read the two rows and say what changed for supplier S-07: it moved from the UAE to Saudi Arabia on 1 September. Then ask what "before" holds for a new supplier. Press 1: creates and deletes. Press 2: the log position (log sequence number, LSN). Press 3: the send time, which is not the same thing. Every order before that date belongs to "AE" in finance's question by supplier country, every order after to "SA". The values are the real event from the feed.</p></aside>
 </section>
 
-<section class="slide" data-label="Order" id="order-by-log-position" data-lo="LO2">
-  <div class="kicker">Which change is the newest?</div>
+<section class="slide" data-label="Three events" id="order-by-log-position" data-lo="LO2">
+  <div class="kicker">Applying the events</div>
   <h2>Three events for supplier S-15, in the order they arrived</h2>
   <table class="t small">
     <tr><th>Arrival</th><th>Change</th><th>Log position</th></tr>
@@ -292,9 +292,9 @@ WHEN NOT MATCHED AND s.op &lt;&gt; 'd' THEN INSERT (…) VALUES (…)</code></pr
   <aside class="notes"><p>Read the three WHEN lines as sentences. Then say: 18 suppliers at the start, S-12 deleted, S-19 and S-20 created; ask how many rows the copy holds. Press 1: 19. Ask how we know they are the right 19. Press 2: reconciliation, here with EXCEPT in both directions. latest is one row per supplier: the highest log position, which also removes the repeats. MERGE is in DuckDB since 1.4, and in every warehouse. Reconciliation with the source is the test that matters; without it the copy can drift for months. From Lab 2.3 steps 2 and 3.</p></aside>
 </section>
 
-<section class="slide" data-label="History" id="scd-type-2" data-lo="LO2 LO3">
-  <div class="kicker">History</div>
-  <h2>The copy forgets the past. Keep one row per version instead</h2>
+<section class="slide" data-label="Supplier S-07" id="scd-type-2" data-lo="LO2 LO3">
+  <div class="kicker">The copy and an older order</div>
+  <h2>An August order of supplier S-07: which country does the copy give?</h2>
   <table class="t small">
     <tr><th>supplier</th><th>country</th><th>valid_from</th><th>valid_to</th></tr>
     <tr class="frag" data-frag="s7"><td>S-07</td><td>AE</td><td>1 Aug</td><td>1 Sep</td></tr>
@@ -303,9 +303,10 @@ WHEN NOT MATCHED AND s.op &lt;&gt; 'd' THEN INSERT (…) VALUES (…)</code></pr
   </table>
   <ul class="bullets small mt">
     <li class="frag"><code>valid_from</code> is included, <code>valid_to</code> is not: every moment belongs to one version.</li>
-    <li class="frag">This is a <dfn data-term="type 2|slowly changing dimension|SCD">type 2 slowly changing dimension</dfn>: a change adds a row and never overwrites one.</li>
+    <li class="frag">A <dfn data-term="dimension|dimensions">dimension</dfn> is a table you group and filter by, such as suppliers.</li>
+    <li class="frag">Kept like this, it is a <dfn data-term="type 2|slowly changing dimension|SCD">type 2 slowly changing dimension</dfn>: a change adds a row and never overwrites one.</li>
   </ul>
-  <aside class="notes"><p>Ask which country the copy gives for an August order of supplier S-07: Saudi Arabia, which is wrong. Press 1: two versions of S-07. Press 2: the deleted supplier; its last version ends and nothing is removed, so older orders of S-12 still find their supplier. Press 3: the ends of the ranges. Press 4: the name. A dimension is a table you group and filter by: customers, products, suppliers; Day 3 builds them.</p><p>Type 1 overwrites (the MERGE copy); type 2 adds a version. In the lab: 52 versions, 19 current, no overlapping ranges. The test: no two versions of one supplier overlap, and exactly one is current per live supplier. From Lab 2.3 step 4.</p></aside>
+  <aside class="notes"><p>Ask the heading's question. The copy gives Saudi Arabia, today's country, and the order was placed before the move: the copy forgets the past. Press 1: keep one row per version instead; two versions of S-07. Press 2: the deleted supplier; its last version ends and nothing is removed, so older orders of S-12 still find their supplier. Press 3: the ends of the ranges. Press 4: what a dimension is; customers and products are the others, and Day 3 builds them. Press 5: the name for one that keeps its history.</p><p>Type 1 overwrites (the MERGE copy); type 2 adds a version. In the lab: 52 versions, 19 current, no overlapping ranges. The test: no two versions of one supplier overlap, and exactly one is current per live supplier. From Lab 2.3 step 4.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO2">
@@ -338,30 +339,30 @@ WHEN NOT MATCHED AND s.op &lt;&gt; 'd' THEN INSERT (…) VALUES (…)</code></pr
   <table class="t small">
     <tr><th>1 to 7 November</th><th>Revenue (SAR)</th><th>Margin</th></tr>
     <tr><td>As loaded</td><td class="frag" data-frag="in">6,092,150</td><td class="frag" data-frag="in">49.6%</td></tr>
-    <tr><td>As the producer corrected it</td><td class="frag" data-frag="fix">5,237,566</td><td class="frag" data-frag="fix">22.4%</td></tr>
+    <tr class="frag" data-frag="fix"><td>After the order app's team corrected it</td><td>5,237,566</td><td>22.4%</td></tr>
   </table>
   <p class="small mt frag">The order app shipped a new release on 1 November, and nobody told the data team. The week's margin more than doubled.</p>
-  <aside class="notes"><p>Read the tests and ask: is this batch safe to load? Most will say "the tests passed, so the data is fine": that is the point of the session. Press 1: the week as loaded; remind the room that the margin was about 24% in August, and ask what they would check first. Press 2: the same week after the producer (the team that sends the feed) corrected it. Press 3: what happened. A margin that doubles in a week is not a sales success; it is a change in what the columns mean. Numbers from the full run of Lab 2.4 step 1 (the batch is small, so quick mode gives the same figures).</p></aside>
+  <aside class="notes"><p>Read the tests and ask: is this batch safe to load? Most will say "the tests passed, so the data is fine": that is the point of the session. Press 1: the week as loaded; remind the room that the margin was about 24% in August, and ask what they would check first. Press 2: the same week after the order app's team corrected the file. Press 3: what happened. A margin that doubles in a week is not a sales success; it is a change in what the columns mean. Numbers from the full run of Lab 2.4 step 1 (the batch is small, so quick mode gives the same figures).</p></aside>
 </section>
 
 <section class="slide" data-label="Loud or silent" id="loud-and-silent-changes" data-lo="LO4">
   <div class="kicker">Upstream: in the system that sends the data</div>
   <h2>Two ways a change upstream can hurt you</h2>
+  <p class="small">A loud change breaks the load. A <dfn data-term="silent change|silent changes">silent change</dfn> keeps the shape and breaks the meaning.</p>
   <table class="t small">
-    <tr><th></th><th>Loud change</th><th><dfn data-term="silent change|silent changes">Silent change</dfn></th></tr>
-    <tr><td>Example</td><td class="frag" data-frag="ex">a required column disappears; a type no longer parses</td><td class="frag" data-frag="ex">a renamed column arrives empty; a blank is filled in; a unit or tax changes</td></tr>
+    <tr><th></th><th>Loud change</th><th>Silent change</th></tr>
+    <tr><td>Example</td><td class="frag" data-frag="ex">a required column disappears; a type no longer parses</td><td class="frag" data-frag="ex">a renamed column arrives empty; a number changes meaning</td></tr>
     <tr><td>What fails</td><td class="frag" data-frag="fail">the load, or a schema test</td><td class="frag" data-frag="fail">nothing: every value is present and valid</td></tr>
     <tr><td>Who notices</td><td class="frag" data-frag="who">the pipeline, at night</td><td class="frag" data-frag="who">a reader of the report, weeks later</td></tr>
     <tr><td>What catches it</td><td class="frag" data-frag="catch">tests on the columns (Day 3)</td><td class="frag" data-frag="catch">the profile of each batch against accepted ones</td></tr>
   </table>
-  <p class="small mt frag">A loud change breaks the load. A silent change keeps the shape and breaks the meaning.</p>
-  <aside class="notes"><p>One row per press; ask the row's question first. Press 1: examples. Press 2: what fails. Press 3: who notices. Press 4: what catches it. Press 5: the definition in one line. Day 3 Lab 3.3 is the loud case: the supplier feed renames cost to unit_cost and the load stops. Today's case is the quiet one, which is more common and more expensive: by the time someone doubts the number, it has been in three monthly reports. Ask the room for a silent change they have lived through: a currency, a time zone, a status code reused with a new meaning.</p></aside>
+  <aside class="notes"><p>Read the two definitions. Ask for an example of each. Press 1: examples. Press 2: what fails, which follows from the definitions. Ask who finds out, and when. Press 3: who notices. Ask what could catch the silent kind. Press 4: what catches each. Day 3 Lab 3.3 is the loud case: the supplier feed renames cost to unit_cost and the load stops. Today's case is the quiet one, which is more common and more expensive: by the time someone doubts the number, it has been in three monthly reports. Ask the room for a silent change they have lived through: a currency, a time zone, a status code reused with a new meaning.</p></aside>
 </section>
 
 <section class="slide" data-label="Rename" id="rename-arrives-empty" data-lo="LO4">
   <div class="kicker">Silent change 1</div>
   <h2>The file renames a column. Follow it into revenue</h2>
-  <pre class="code s" data-file="the loader and staging, as they ran"><code class="language-sql">-- loader: declared columns by name; missing ones become NULL, extra ones are dropped
+  <pre class="code s" data-file="the loader and staging, as they ran"><code class="language-sql">-- loader: reads the declared columns by name
 CAST(NULL AS INTEGER) AS discount_pct      -- the file now says discount_percent
 -- staging, written months ago for a different reason:
 qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue</code></pre>
@@ -369,25 +370,25 @@ qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue</code></
     <li class="frag">The column arrives empty: lines with no discount value went from 0% to 100% in one batch.</li>
     <li class="frag">Staging turns empty into zero, so every discount disappeared: 68,961 riyals of extra revenue in one week.</li>
   </ul>
-  <aside class="notes"><p>Walk the two pieces of code. Ask what discount_pct holds after the loader. Press 1: nothing, on every line. Ask what revenue becomes. Press 2: the full price, with no discount. Each piece was reasonable alone: the loader tolerates a missing optional column, and the coalesce was written for old lines with a blank discount. Together they turn a rename into a quiet price rise. The schema modes of Session 2 apply here: "discard value" dropped discount_percent without a word. The number that catches it is the share of lines with no discount_pct.</p></aside>
+  <aside class="notes"><p>Walk the loader's line: the declared name is missing from the file, so it writes NULL, and it drops the extra column. Press 1: what that did to the batch. Then point at the staging line and ask what revenue becomes. Press 2: the full price, with no discount. Each piece was reasonable alone: the loader tolerates a missing optional column, and the coalesce was written for old lines with a blank discount. Together they turn a rename into a quiet price rise. The schema modes of Session 2 apply here: "discard value" dropped discount_percent without a word. The number that catches it is the share of lines with no discount_pct.</p></aside>
 </section>
 
-<section class="slide" data-label="Default fill" id="default-fill" data-lo="LO4">
+<section class="slide" data-label="Blank unit" id="default-fill" data-lo="LO4">
   <div class="kicker">Silent change 2</div>
-  <h2>A blank becomes a plausible value</h2>
+  <h2>The new app saves a blank unit as a piece. Why does the margin rise?</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>The old app refused a line without a unit. The new one saves a blank unit as <code>piece</code>: a default fill.</li>
+      <li>The old app refused a line without a unit. The new one fills in <code>piece</code>: a default fill.</li>
       <li class="frag">One carton line in four is now booked as pieces, at the carton's price.</li>
       <li class="frag">Cost is counted per piece, so cost fell and the margin rose by about a million riyals.</li>
     </ul>
-    <table class="t small">
+    <table class="t small frag">
       <tr><th>Week</th><th>Lines in pieces</th></tr>
       <tr><td>4 to 25 October (four weeks)</td><td>14.1% to 16.1%</td></tr>
-      <tr><td>1 to 7 November</td><td class="frag">37.2%</td></tr>
+      <tr><td>1 to 7 November</td><td>37.2%</td></tr>
     </table>
   </div>
-  <aside class="notes"><p>Ask what the new rule does to a carton line whose unit was left blank. Press 1: it is booked as one piece at a carton's price. Press 2: the effect on cost and margin. Ask how the batch could show it. Press 3: the share of lines in pieces. NULL says "we do not know". A default says "we know, and it is this", which is false. The not-null test now passes better than before. Defaults to look for: 0 for amounts, 1970-01-01 or 1900-01-01 for dates, "UNKNOWN" or the first item of a drop-down for categories. The fix belongs upstream: reject the blank, or send it as NULL.</p></aside>
+  <aside class="notes"><p>Ask the heading's question; give the room a carton line with a blank unit to follow. Press 1: it is booked as one piece at a carton's price. Press 2: the effect on cost and margin. Ask which number about the batch could show it. Press 3: the share of lines in pieces. NULL says "we do not know". A default says "we know, and it is this", which is false. The not-null test now passes better than before. Defaults to look for: 0 for amounts, 1970-01-01 or 1900-01-01 for dates, "UNKNOWN" or the first item of a drop-down for categories. The fix belongs upstream: reject the blank, or send it as NULL.</p></aside>
 </section>
 
 <section class="slide" data-label="New meaning" id="changed-meaning-vat" data-lo="LO4">
@@ -411,10 +412,10 @@ qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue</code></
     <tr><td>Lines with no discount</td><td>0.000</td><td class="frag" data-frag="1">1.000</td><td class="frag" data-frag="1">the rename</td></tr>
     <tr><td>Share of lines in pieces</td><td>0.141 to 0.161</td><td class="frag" data-frag="2">0.372</td><td class="frag" data-frag="2">the default fill</td></tr>
     <tr><td>Price ÷ list price, median</td><td>1.00</td><td class="frag" data-frag="3">1.15</td><td class="frag" data-frag="3">the tax</td></tr>
-    <tr><td>Same ratio, piece lines, 95th percentile</td><td>1.0</td><td class="frag" data-frag="4">27.6</td><td class="frag" data-frag="4">the default fill</td></tr>
+    <tr><td>Same ratio, piece lines, 95th percentile (95 lines in 100 are at or under it)</td><td>1.0</td><td class="frag" data-frag="4">27.6</td><td class="frag" data-frag="4">the default fill</td></tr>
   </table>
   <p class="small mt frag">Plus one check on the file itself: a column nobody announced, <code>discount_percent</code>.</p>
-  <aside class="notes"><p>For each row, ask which of the three changes it would catch. Presses 1 to 4: one metric each. Press 5: the check on the file. A profile is cheap: one query per batch, stored with the batch. Choose metrics that follow meaning, not only shape: shares of empty values, shares of each category value, ratios to a reference, row counts, distinct counts of keys.</p><p>The 95th percentile is the value that 95 lines in 100 stay at or under. It jumps to 27.6 because a carton price sits on a piece line: 24 pieces' worth of price, plus tax (24 × 1.15 = 27.6), for one piece. From Lab 2.4 step 2.</p></aside>
+  <aside class="notes"><p>For each row, ask which of the three changes it would catch. Presses 1 to 4: one metric each. Press 5: the check on the file. A profile is cheap: one query per batch, stored with the batch. Choose metrics that follow meaning, not only shape: shares of empty values, shares of each category value, ratios to a reference, row counts, distinct counts of keys.</p><p>The 95th percentile jumps to 27.6 because a carton price sits on a piece line: 24 pieces' worth of price, plus tax (24 × 1.15 = 27.6), for one piece. From Lab 2.4 step 2.</p></aside>
 </section>
 
 <section class="slide" data-label="How far is too far" id="bands-from-history" data-lo="LO4">
@@ -432,21 +433,21 @@ qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue</code></
       <tr><td>Price ÷ list price, median</td><td class="frag" data-frag="b">0.97 to 1.03</td></tr>
     </table>
   </div>
-  <p class="small mt frag">The producer's corrected file falls inside every band.</p>
+  <p class="small mt frag">The corrected file falls inside every band.</p>
   <aside class="notes"><p>The accepted weeks had 14.1% to 16.1% of lines in pieces. Ask: would you stop a week at 17%? At 25%? Press 1: the band. Press 2: the two ways to get it wrong. Press 3: the three bands of Lab 2.4 step 3. Press 4: the test of a good band; the corrected file passes. Four weeks is a small history; widen the allowance until you have more, and review the bands monthly. Keep the accepted batches' profiles: they are the history the next band comes from. Depth on tuning thresholds against false alarms for a model in production is in AE-305; here the question is simpler: does this one batch look like the batches we accepted?</p></aside>
 </section>
 
 <section class="slide" data-label="Clauses" id="meaning-in-the-contract" data-lo="LO4">
-  <div class="kicker">Tell the producer what you rely on</div>
-  <h2>Write the meaning down, so the producer can see it too</h2>
+  <div class="kicker">Tell the sending team what you rely on</div>
+  <h2>Write the meaning down, so the team that sends the data sees it too</h2>
   <table class="t small">
-    <tr><th>Clause</th><th>Meaning, in the producer's words</th></tr>
+    <tr><th>Clause</th><th>Meaning, in the sending team's words</th></tr>
     <tr><td><code>no_undeclared_column</code></td><td class="frag">A new or renamed column is announced before it is sent.</td></tr>
     <tr><td><code>discount_present</code></td><td class="frag">discount_pct is sent on every line, 0 for no discount; empty is not 0.</td></tr>
     <tr><td><code>unit_as_entered</code></td><td class="frag">A blank unit is rejected, never filled with a default.</td></tr>
     <tr><td><code>prices_before_vat</code></td><td class="frag">unit_price_sar is the price before tax, as on the price list.</td></tr>
   </table>
-  <p class="small mt frag">Clauses like these belong in a <dfn data-term="data contract|data contracts">data contract</dfn>: a written agreement between the producer of a feed and its consumers.</p>
+  <p class="small mt frag">Clauses like these belong in a <dfn data-term="data contract|data contracts">data contract</dfn>: a written agreement between a feed's producer, the team that sends it, and its consumers.</p>
   <aside class="notes"><p>The producer is the team that sends the feed; the consumers are everyone who reads it. Show the four clause names; ask the room to say each one as a sentence the order app's team would understand. Presses 1 to 4: the sentences. Press 5: where they live. Each clause has an id, a check the pipeline runs and a sentence the producer can agree to. Day 3 writes the supplier feed's contract in the Open Data Contract Standard; these clauses go into a contract file as quality rules. The sentence matters as much as the check: it is what the order app's team reads before their next release. From Lab 2.4 step 4.</p></aside>
 </section>
 
@@ -501,7 +502,7 @@ qty * unit_price_sar * (1 - coalesce(discount_pct, 0) / 100) AS revenue</code></
   <div class="kicker">Day 3 · Model and test</div>
   <h2>Tomorrow the loaded data becomes the tables finance reads, tested and scheduled</h2>
   <ul class="bullets">
-    <li class="frag">Grain first: one row per line of a confirmed order</li>
+    <li class="frag">Grain first: one sentence that says what a row is</li>
     <li class="frag">Each table built by a SQL file in git, rebuilt only where it changed</li>
     <li class="frag">A contract on the supplier feed that holds when the feed breaks at night</li>
   </ul>

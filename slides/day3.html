@@ -46,7 +46,7 @@
     <div class="card c-teal frag"><h4>The wholesaler's grain</h4><p class="mb0">One row per line of a confirmed order.</p></div>
     <ul class="bullets small">
       <li class="frag">The numbers that add up at that grain (pieces, revenue, cost, freight) go into a <dfn data-term="fact table|fact tables">fact table</dfn>.</li>
-      <li class="frag">What you group and filter by (customer, product, supplier) goes into a <dfn data-term="dimension|dimensions">dimension</dfn>.</li>
+      <li class="frag">What you group and filter by (customer, product, supplier) goes into the dimensions.</li>
       <li class="frag">A number at another grain, such as freight per shipment, must be brought to this one or get its own table.</li>
     </ul>
   </div>
@@ -72,14 +72,14 @@
   <h2>Which version of the supplier does an order line point to?</h2>
   <pre class="code s" data-file="building fct_order_line"><code class="language-sql">LEFT JOIN mart.dim_supplier s
   ON s.supplier_id = lines.supplier_id
- AND lines.created_at &gt;= s.valid_from      -- the version had started
- AND lines.created_at &lt;  s.valid_to        -- and had not yet ended</code></pre>
+ AND lines.created_at &gt;= s.valid_from
+ AND lines.created_at &lt;  s.valid_to</code></pre>
   <ul class="bullets small mt">
     <li class="frag">The version that was valid when the order was created.</li>
     <li class="frag">It is Day 1's as-of question: which value held at this row's moment?</li>
     <li class="frag">The fact table keeps <code>supplier_key</code>, so a later change of country never rewrites past margin.</li>
   </ul>
-  <aside class="notes"><p>Let the room read the two conditions on created_at. Press 1: the answer in words. Press 2: the link to the as-of join of Day 1. Ask what happens to August's margin when a supplier moves country in September. Press 3: nothing. A half-open range (from inclusive, to exclusive) gives each moment exactly one version; BETWEEN on both ends gives two versions at the instant of a change. The grain test catches the duplicate. Lab 2.3 built these ranges from the change feed; Lab 1.3 used an as-of join because its credit history had only start dates. From Lab 3.1 step 3.</p></aside>
+  <aside class="notes"><p>Let the room turn the two conditions on created_at into a sentence: the version had started, and had not yet ended. Press 1: the answer in words. Press 2: the link to the as-of join of Day 1. Ask what happens to August's margin when a supplier moves country in September. Press 3: nothing. A half-open range (from inclusive, to exclusive) gives each moment exactly one version; BETWEEN on both ends gives two versions at the instant of a change. The grain test catches the duplicate. Lab 2.3 built these ranges from the change feed; Lab 1.3 used an as-of join because its credit history had only start dates. From Lab 3.1 step 3.</p></aside>
 </section>
 
 <section class="slide" data-label="No customer" id="unknown-member" data-lo="LO3">
@@ -95,7 +95,7 @@
 </section>
 
 <section class="slide" data-label="Freight" id="freight-fan-out" data-lo="LO3">
-  <div class="kicker">A cost at another grain</div>
+  <div class="kicker">Adding freight</div>
   <h2>Join freight, billed per shipment, to the order lines. What is the total?</h2>
   <div class="cols cols-2">
     <div class="stat center"><div class="big">772,575</div><div class="lbl">riyals of freight billed</div></div>
@@ -148,7 +148,7 @@
   <h2>One SQL file per table, kept in git</h2>
   <pre class="code s" data-file="models/stg_order_lines.sql"><code class="language-sql">MODEL (name stg.order_lines, kind FULL, grain (order_id, line_no));
 
--- the nightly extract re-sent one day's lines: keep one copy of each line
+-- the nightly extract re-sent one day's lines
 SELECT CAST(order_id AS BIGINT) AS order_id, CAST(line_no AS INTEGER) AS line_no, …
 FROM raw.order_lines
 QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1</code></pre>
@@ -200,7 +200,7 @@ QUALIFY row_number() OVER (PARTITION BY order_id, line_no) = 1</code></pre>
     <tr><td><code>INCREMENTAL_BY_UNIQUE_KEY</code></td><td class="frag" data-frag="3">merges changed rows by key</td><td class="frag" data-frag="3">rows change after they arrive</td></tr>
   </table>
   <p class="small mt frag">The last two are <dfn data-term="incremental model|incremental models">incremental models</dfn>: each run reads only its own range, such as <code>WHERE order_date BETWEEN @start_ds AND @end_ds</code>.</p>
-  <aside class="notes"><p>Ask what each kind does on a run from its name, and when it fits. Presses 1 to 3: one kind each. Press 4: the name, and the filter that makes it work; it is the same idea as Day 2's incremental load, applied inside the warehouse. The lab keeps every model FULL: three months of data rebuild in seconds. At a year of lines per day, the fact table would become incremental by time range, and Session 4's monthly partitions use the same idea. dbt has the same choice under the name incremental materialisation. Sources: SQLMesh, model kinds.</p></aside>
+  <aside class="notes"><p>Ask for a table that would suit each kind. Presses 1 to 3: one kind each. Press 4: the name, and the filter that makes it work; it is the same idea as Day 2's incremental load, applied inside the warehouse. The lab keeps every model FULL: three months of data rebuild in seconds. At a year of lines per day, the fact table would become incremental by time range, and Session 4's monthly partitions use the same idea. dbt has the same choice under the name incremental materialisation. Sources: SQLMesh, model kinds.</p></aside>
 </section>
 
 <section class="slide" data-label="Agent SQL" id="verify-agent-sql" data-lo="LO3">
@@ -388,9 +388,9 @@ schema:
   <div class="kicker">From scripts to a nightly run</div>
   <h2>Declare the tables and what they depend on; the graph follows</h2>
   <div class="flow">
-    <div class="step c-navy frag" data-frag="a"><b>supplier_prices</b>retry 3 times</div>
+    <div class="step c-navy frag" data-frag="a"><b>supplier_prices</b>loads from the API</div>
     <div class="arrow frag" data-frag="b">→</div>
-    <div class="step c-cyan frag" data-frag="b"><b>november_batch</b>contract check, blocking</div>
+    <div class="step c-cyan frag" data-frag="b"><b>november_batch</b>runs the contract check</div>
     <div class="arrow frag" data-frag="c">→</div>
     <div class="step c-teal frag" data-frag="c"><b>current_prices</b></div>
     <div class="arrow frag" data-frag="c">→</div>
@@ -402,7 +402,7 @@ schema:
     <li class="frag">A table declared with what it depends on is an <dfn data-term="asset|assets">asset</dfn>.</li>
     <li class="frag">The tool that runs assets in order, on a schedule, is an <dfn data-term="orchestrator|orchestrators|orchestration">orchestrator</dfn>.</li>
   </ul>
-  <aside class="notes"><p>Ask in what order tonight's tables must be built. Press 1: the load, which may be tried again. Press 2: the contract check, which can stop everything after it. Press 3: the three tables that wait for it. Press 4: the name for each box. Press 5: the tool. Dagster (1.13 ran here) calls these software-defined assets; Airflow 3 has assets too, and Prefect has flows. The course runs Dagster in the notebook with a temporary instance: no server. The asset view is the point: you schedule tables, not scripts. Lab 3.4 declares the schedule (a job over the four unpartitioned assets and a cron line for every night) and inspects it; no daemon runs in a notebook, so the room launches each run by hand. Say that in production the daemon or the platform fires the same job.</p></aside>
+  <aside class="notes"><p>Ask in what order tonight's tables must be built. Press 1: the load. Press 2: the batch, with its contract check. Press 3: the three tables that wait for it. Press 4: the name for each box. Press 5: the tool. Dagster (1.13 ran here) calls these software-defined assets; Airflow 3 has assets too, and Prefect has flows. The course runs Dagster in the notebook with a temporary instance: no server. The asset view is the point: you schedule tables, not scripts. Lab 3.4 declares the schedule (a job over the four unpartitioned assets and a cron line for every night) and inspects it; no daemon runs in a notebook, so the room launches each run by hand. Say that in production the daemon or the platform fires the same job.</p></aside>
 </section>
 
 <section class="slide" data-label="Two failures" id="retry-or-block" data-lo="LO4">
@@ -422,8 +422,8 @@ schema:
   <p class="small">The margin is partitioned by month: one part, one run.</p>
   <table class="t small">
     <tr><th>Month</th><th>Margin</th><th>Built by</th></tr>
-    <tr><td>2026-08</td><td>5,413,128</td><td class="frag" data-frag="old">its own first run</td></tr>
-    <tr><td>2026-09</td><td>4,807,938</td><td class="frag" data-frag="old">its own first run</td></tr>
+    <tr><td>2026-08</td><td class="frag" data-frag="old">5,413,128</td><td class="frag" data-frag="old">its own first run</td></tr>
+    <tr><td>2026-09</td><td class="frag" data-frag="old">4,807,938</td><td class="frag" data-frag="old">its own first run</td></tr>
     <tr><td>2026-10</td><td class="frag" data-frag="new">4,985,708</td><td class="frag" data-frag="new">the new run</td></tr>
   </table>
   <p class="small mt frag">Only October. Running a past period again after a fix or a change is a <dfn data-term="backfill|backfills|backfilled|backfilling">backfill</dfn>.</p>
@@ -450,11 +450,11 @@ schema:
   <h2>What must an alert say, so that its reader can act?</h2>
   <table class="t small">
     <tr><th>Field</th><th>The November supplier batch</th></tr>
-    <tr><td>Contract and rule</td><td class="frag">supplier-prices, cost_present</td></tr>
-    <tr><td>Batch</td><td class="frag">batch_2026-11-01, 37 rows, kept in raw</td></tr>
-    <tr><td>Not refreshed</td><td class="frag">current_prices and fct_order_line</td></tr>
-    <tr><td>In place</td><td class="frag">October's prices, from the last run that passed</td></tr>
-    <tr><td>Who acts</td><td class="frag">the supplier feed's owner, named in the contract</td></tr>
+    <tr class="frag"><td>Contract and rule</td><td>supplier-prices, cost_present</td></tr>
+    <tr class="frag"><td>Batch</td><td>batch_2026-11-01, 37 rows, kept in raw</td></tr>
+    <tr class="frag"><td>Not refreshed</td><td>current_prices and fct_order_line</td></tr>
+    <tr class="frag"><td>In place</td><td>October's prices, from the last run that passed</td></tr>
+    <tr class="frag"><td>Who acts</td><td>the supplier feed's owner, named in the contract</td></tr>
   </table>
   <aside class="notes"><p>Ask what they would want to read when an alert wakes them. Presses 1 to 5: one field each: what failed, what was held, what was not refreshed, what stayed, who acts. An alert that says only "pipeline failed" sends the on-call engineer to read logs at night. One that names the rule, the batch and what stayed in place can go straight to the producer, and finance can be told that the report is one day old and why. Build the message from the run log of Lab 3.4; the lineage events on the previous slide give the "not refreshed" list.</p></aside>
 </section>
