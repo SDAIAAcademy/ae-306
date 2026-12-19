@@ -222,7 +222,7 @@ Q.check(count("SELECT count(*) FROM raw_suppliers.supplier_prices WHERE price_id
 #
 # 1. The supplier adds a column. What should the pipeline do?
 #    <details><summary>Answer</summary>Depends on the layer: raw evolves and records the change (nothing is lost);
-#    a contract on the curated layer may freeze and alert, so a downstream model does not change meaning silently.
+#    a contract on the curated layer may freeze and alert, so a table built from it does not change meaning silently.
 #    Lab 3.3 writes that contract.</details>
 # 2. Where does dlt keep the cursor, and why there?
 #    <details><summary>Answer</summary>In the destination (<code>_dlt_pipeline_state</code>), so a fresh machine
@@ -231,4 +231,4 @@ Q.check(count("SELECT count(*) FROM raw_suppliers.supplier_prices WHERE price_id
 #    <details><summary>Answer</summary>The append. Merge keeps the latest version only; history then needs a type 2
 #    table (Lab 2.3) or the raw versions.</details>
 #
-# **Carry forward.** Lab 3.3 puts these prices behind a data contract; it starts from the source file, not from this database.
+# **Carry forward.** Lab 3.3 puts these prices behind a data contract (a written agreement with the producer); it starts from the source file, not from this database.

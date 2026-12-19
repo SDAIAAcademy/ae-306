@@ -63,7 +63,7 @@
     {
       "id": "de-lo1-incremental",
       "type": "tf",
-      "prompt": "An incremental load that selects rows with updated_at greater than the last stored value can miss rows that arrive late with an older updated_at.",
+      "prompt": "A nightly load reads only the rows whose updated_at is later than the last value it stored. It can miss rows that arrive late with an older updated_at.",
       "options": [
         "True",
         "False"
@@ -71,7 +71,7 @@
       "correct": [
         0
       ],
-      "explanation": "A strict high-water mark skips any row stamped before the stored value, which is why loads keep a look-back window or a key-based merge.",
+      "explanation": "Such a load skips any row stamped before the stored value. That is why loads read a little further back each night and use a key to avoid storing a row twice.",
       "misconceptions": [
         "",
         "A row written late can carry an earlier timestamp than rows already loaded; the predicate never selects it again."
@@ -322,7 +322,7 @@
       "correct": [
         3
       ],
-      "explanation": "A blocking check keeps a broken feed from reaching the mart; the owner fixes the feed and the month is backfilled.",
+      "explanation": "A blocking check keeps a broken feed from reaching the mart; the owner fixes the feed and the month is run again.",
       "misconceptions": [
         "Silent drops hide the defect from the feed's owner, so it returns next month.",
         "Once loaded, the wrong cost reaches finance's report before anyone reviews it.",
@@ -565,7 +565,7 @@
     {
       "id": "de-lo1-copy-for-finance",
       "type": "single",
-      "prompt": "A food distributor's sales app reads and writes its order database all day, and its 95th percentile response time is 8 ms. The sales manager has a target that the app stays under 50 ms during working hours. In the month-end week, finance runs a margin query on the same database 30 times during working hours. Each run scans every order line for 14 minutes, and the app's 95th percentile rises to 140 ms while it runs. The finance controller needs the query on demand, because each run answers a different question from the auditors. A columnar copy, refreshed every night, would answer the same query in 40 seconds. Finance accepts figures that are one day old, and the infrastructure budget allows one more database. What should the data team do?",
+      "prompt": "A food distributor's sales app reads and writes its order database all day, and its 95th percentile response time is 8 ms (95 requests in 100 are answered within it). The sales manager has a target that the app stays under 50 ms during working hours. In the month-end week, finance runs a margin query on the same database 30 times during working hours. Each run scans every order line for 14 minutes, and the app's 95th percentile rises to 140 ms while it runs. The finance controller needs the query on demand, because each run answers a different question from the auditors. A columnar copy, refreshed every night, would answer the same query in 40 seconds. Finance accepts figures that are one day old, and the infrastructure budget allows one more database. What should the data team do?",
       "options": [
         "Add an index on the order date and keep running finance's query on the order database",
         "Run finance's query only at night on the order database, so the two never meet",

@@ -8,14 +8,14 @@
 #
 # **AI-tutor.** An AI assistant may give hints in this lab; it does not write your queries, models or tests.
 #
-# **Reference state.** `data/raw/suppliers/suppliers_2026-08-01.csv` (the snapshot the feed starts from),
+# **Reference state.** `data/raw/suppliers/suppliers_2026-08-01.csv` (the copy taken on 1 August, where the feed starts),
 # `supplier_changes.jsonl` (the feed), `suppliers_2026-10-31.csv` (the source table at the end, for the
 # reconciliation). Nothing from another lab is needed.
 #
 # **Tasks**
 # - [ ] 1 · Read the feed: duplicates and out-of-order events (5')
 # - [ ] 2 · Latest state per supplier with MERGE (7')
-# - [ ] 3 · Reconcile with the source snapshot (4')
+# - [ ] 3 · Reconcile with the source table (4')
 # - [ ] 4 · Type 2 history with valid ranges (9')
 # - [ ] ✱ Stretch · As-of join: margin by supplier country at order time
 
@@ -79,7 +79,7 @@ Q.check(dupes == 3 and late == 1, "three duplicates and one late event")
 # ## 2 · Latest state per supplier with MERGE (7')
 #
 # ✏️ **Exercise** · Build `latest`: one row per supplier, the change with the highest `lsn` (duplicates gone),
-# with `op` and the `after` fields as columns. Then `MERGE INTO suppliers` (a copy of the snapshot): delete on
+# with `op` and the `after` fields as columns. Then `MERGE INTO suppliers` (a copy of the table `snapshot`, the 1 August rows): delete on
 # `d`, update when matched, insert when not matched.
 
 # %%
@@ -107,7 +107,7 @@ print(con.sql("SELECT supplier_id, name_en, country, currency, payment_terms_day
 Q.check(n_sup == 19, "18 suppliers, one deleted (S-12), two created (S-19, S-20): 19")
 
 # %% [markdown]
-# ## 3 · Reconcile with the source snapshot (4')
+# ## 3 · Reconcile with the source table (4')
 #
 # The source table at the end of October is the truth. A copy that reconciles has no row in either direction of
 # `EXCEPT`. Then see what arrival order would have given.
@@ -131,11 +131,11 @@ print(con.sql("""SELECT arrival, lsn, changed_at, after.payment_terms_days AS te
 # ## 4 · Type 2 history with valid ranges (9')
 #
 # A type 2 dimension keeps one row per **version** of a supplier: `valid_from` inclusive, `valid_to` exclusive
-# (empty for the current version). The first version of each snapshot supplier starts on 2026-08-01; each change
+# (empty for the current version). The first version of each supplier in `snapshot` starts on 2026-08-01; each change
 # starts a new version at its `changed_at` and ends the one before; a delete ends the last version and starts
 # none.
 #
-# ✏️ **Exercise** · Build `dim_supplier` with the columns of the snapshot plus `valid_from` and `valid_to`.
+# ✏️ **Exercise** · Build `dim_supplier` with the columns of `snapshot` plus `valid_from` and `valid_to`.
 
 # %%
 # BEGIN SOLUTION

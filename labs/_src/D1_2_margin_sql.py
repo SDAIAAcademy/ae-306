@@ -83,7 +83,7 @@ Q.check(int(keys.lines[0]) == 18630 and int(keys.distinct_keys[0]) == 18403, "18
 # ## 2 · Revenue and cost per line, with the price valid on the order date (8')
 #
 # - Revenue: `qty * unit_price_sar * (1 - discount_pct / 100)`.
-# - Cost: pieces times the ERP cost per piece **valid on the order date**. `prices.csv` has one row per price
+# - Cost: pieces times the cost per piece in the price list, **valid on the order date**. `prices.csv` has one row per price
 #   version, `valid_from` to `valid_to` (inclusive; empty means still valid). A line in cartons has
 #   `qty * units_per_carton` pieces (from `products.csv`).
 #

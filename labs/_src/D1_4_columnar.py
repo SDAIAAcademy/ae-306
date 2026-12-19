@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Lab 1.4 · A layout chosen from the query log
 #
-# Day 1 · Session 4 (Partition design for the queries that run) · 25 min. FN-104 chose Parquet for analysis files.
+# Day 1 · Session 4 (Partition design for the queries that run) · 25 min. The files are already Parquet.
 # Here you decide how to lay the order lines out on disk, from the queries that actually run: you read a week of the
 # query log, sort the rows so that row-group statistics can skip, partition by the column most queries filter on,
 # and measure what each layout makes a query read. Then you make too many small files on purpose and measure what
