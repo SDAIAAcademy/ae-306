@@ -52,7 +52,7 @@
     <div class="step c-purple frag" data-frag="d"><b>Parquet</b>one file per month here</div>
   </div>
   <p class="small mt frag">A write prepares new files, then moves the catalogue's pointer in one step. Until then readers see the old snapshot.</p>
-  <aside class="notes"><p>The reader walks down. Press 1: the catalogue. Press 2: the metadata file. Press 3: the manifests. Press 4: the data. Before press 5, ask which single step makes a finished write visible. Press 5: the old snapshot, always whole. Walk the folder live: metadata/ holds three metadata files after the first append (each commit writes one: create the table, set the partitions, append), the manifest list, the manifests; data/ holds one folder per order_month. The lab's catalogue is a SQLite file; in production a REST catalogue (Polaris, Nessie, Glue and others) holds the pointer. From Lab 4.1 step 2.</p></aside>
+  <aside class="notes"><p>The reader walks down. Press 1: the catalogue. Press 2: the metadata file. Press 3: the manifests. Press 4: the data. Before press 5, ask which single step makes a finished write visible. Press 5: moving the catalogue's pointer makes the write visible; until then readers see the old snapshot, always whole. Walk the folder live: metadata/ holds three metadata files after the first append (each commit writes one: create the table, set the partitions, append), the manifest list, the manifests; data/ holds one folder per order_month. The lab's catalogue is a SQLite file; in production a REST catalogue (Polaris, Nessie, Glue and others) holds the pointer. From Lab 4.1 step 2.</p></aside>
 </section>
 
 <section class="slide" data-label="Partitions" id="hidden-partitioning" data-lo="LO5">

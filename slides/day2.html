@@ -302,11 +302,11 @@ WHEN NOT MATCHED AND s.op &lt;&gt; 'd' THEN INSERT (…) VALUES (…)</code></pr
     <tr class="frag" data-frag="s12"><td>S-12</td><td>TR</td><td>1 Aug</td><td>10 Oct (deleted)</td></tr>
   </table>
   <ul class="bullets small mt">
-    <li class="frag"><code>valid_from</code> is included, <code>valid_to</code> is not: every moment belongs to one version.</li>
+    <li class="frag">The copy says SA, which is wrong for August. <code>valid_from</code> is included, <code>valid_to</code> is not: every moment belongs to one version.</li>
     <li class="frag">A <dfn data-term="dimension|dimensions">dimension</dfn> is a table you group and filter by, such as suppliers.</li>
     <li class="frag">Kept like this, it is a <dfn data-term="type 2|slowly changing dimension|SCD">type 2 slowly changing dimension</dfn>: a change adds a row and never overwrites one.</li>
   </ul>
-  <aside class="notes"><p>Ask the heading's question. The copy gives Saudi Arabia, today's country, and the order was placed before the move: the copy forgets the past. Press 1: keep one row per version instead; two versions of S-07. Press 2: the deleted supplier; its last version ends and nothing is removed, so older orders of S-12 still find their supplier. Press 3: the ends of the ranges. Press 4: what a dimension is; customers and products are the others, and Day 3 builds them. Press 5: the name for one that keeps its history.</p><p>Type 1 overwrites (the MERGE copy); type 2 adds a version. In the lab: 52 versions, 19 current, no overlapping ranges. The test: no two versions of one supplier overlap, and exactly one is current per live supplier. From Lab 2.3 step 4.</p></aside>
+  <aside class="notes"><p>Ask the heading's question and take answers. Press 1: keep one row per version instead; two versions of S-07, and the August one is AE. Press 2: the deleted supplier; its last version ends and nothing is removed, so older orders of S-12 still find their supplier. Press 3: the answer. The copy gives SA, today's country, but the order was placed before the move: the copy forgets the past. Then the ends of the ranges. Press 4: what a dimension is; customers and products are the others, and Day 3 builds them. Press 5: the name for one that keeps its history.</p><p>Type 1 overwrites (the MERGE copy); type 2 adds a version. In the lab: 52 versions, 19 current, no overlapping ranges. The test: no two versions of one supplier overlap, and exactly one is current per live supplier. From Lab 2.3 step 4.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO2">
