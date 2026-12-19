@@ -25,86 +25,91 @@
 <!-- ======================= SESSION 1 ======================= -->
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
-<section class="slide" data-label="Why a format" id="why-table-format" data-lo="LO5">
-  <div class="kicker">Open table formats</div>
+<section class="slide" data-label="More than files" id="why-table-format" data-lo="LO5">
+  <div class="kicker">What files alone cannot do</div>
   <h2>A folder of Parquet files is not a table</h2>
   <table class="t small">
-    <tr><th>A table needs</th><th>Files alone</th><th>A table format adds</th></tr>
-    <tr><td>Atomic writes</td><td>a reader can see half a write</td><td>a new snapshot appears in one commit</td></tr>
-    <tr><td>A schema that changes</td><td>old files disagree with new</td><td>columns tracked by id</td></tr>
-    <tr><td>Partitions</td><td>folder names, filter by hand</td><td>a partition spec, hidden from queries</td></tr>
-    <tr><td>History</td><td>overwritten</td><td>snapshots you can query by id</td></tr>
+    <tr><th>A table needs</th><th>Files alone</th><th>What a layer on top adds</th></tr>
+    <tr><td>Writes that appear whole</td><td>a reader can see half a write</td><td class="frag">each write makes a new <dfn data-term="snapshot|snapshots">snapshot</dfn>: the table as of that write</td></tr>
+    <tr><td>History</td><td>overwritten</td><td class="frag">query an earlier snapshot: <dfn>time travel</dfn></td></tr>
+    <tr><td>A schema that changes</td><td>old files disagree with new</td><td class="frag">columns tracked by id, not by name</td></tr>
+    <tr><td>Partitions</td><td>folder names, filtered by hand</td><td class="frag">the table knows its own partitions</td></tr>
   </table>
-  <aside class="notes"><p>Apache Iceberg is the course's example (PyIceberg 0.12 ran here); Delta Lake and Apache Hudi solve the same problems. Day 1's lakehouse slide promised this: open files that several engines read as tables.</p></aside>
+  <p class="small mt frag">That layer is an <dfn data-term="open table format|open table formats|table format|table formats">open table format</dfn>: shared rules for the files that describe the data files.</p>
+  <aside class="notes"><p>Read the first two columns: what goes wrong with files alone. For each row, ask what would fix it. Presses 1 to 4: one row each. Press 5: the name. Apache Iceberg is the course's example (PyIceberg 0.12 ran here); Delta Lake and Apache Hudi solve the same problems. Day 1's lakehouse row promised this: open files that several engines read as tables.</p></aside>
 </section>
 
-<section class="slide" data-label="Three layers" id="iceberg-metadata-layers" data-lo="LO5">
-  <div class="kicker">Lab 4.1 · step 2</div>
-  <h2>Catalogue, metadata, manifests, data files: a reader walks down</h2>
+<section class="slide" data-label="The walk" id="iceberg-metadata-layers" data-lo="LO5">
+  <div class="kicker">Inside an Iceberg table</div>
+  <h2>How does a reader find the right data files?</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Catalogue</b>points to the current metadata file</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>metadata.json</b>schema, partition spec, snapshots</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Manifests</b>data files with column statistics</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Parquet</b>one file per month here</div>
+    <div class="step c-navy frag" data-frag="a"><b>Catalogue</b>points to the current metadata file</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b>metadata.json</b>schema, partitions, snapshots</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-teal frag" data-frag="c"><b>Manifests</b>lists of data files, with column statistics</div>
+    <div class="arrow frag" data-frag="d">→</div>
+    <div class="step c-purple frag" data-frag="d"><b>Parquet</b>one file per month here</div>
   </div>
-  <p class="small mt">The lab's catalogue is a SQLite file; in production a REST catalogue (Polaris, Nessie, Glue and others) holds the pointer.</p>
-  <aside class="notes"><p>Walk the folder live: metadata/ holds three metadata files after two appends (each commit writes a new one), the manifest list, the manifests; data/ holds one folder per order_month. A commit is one atomic swap of the catalogue's pointer.</p></aside>
+  <p class="small mt frag">A write prepares new files, then moves the catalogue's pointer in one step. Until then readers see the old snapshot.</p>
+  <aside class="notes"><p>The reader walks down. Press 1: the catalogue. Press 2: the metadata file. Press 3: the manifests. Press 4: the data. Before press 5, ask what a reader sees while a write is half done. Press 5: the old snapshot, always whole. Walk the folder live: metadata/ holds three metadata files after two appends (each commit writes a new one), the manifest list, the manifests; data/ holds one folder per order_month. The lab's catalogue is a SQLite file; in production a REST catalogue (Polaris, Nessie, Glue and others) holds the pointer. From Lab 4.1 step 2.</p></aside>
 </section>
 
-<section class="slide" data-label="Hidden partitions" id="hidden-partitioning" data-lo="LO5">
-  <div class="kicker">Lab 4.1 · step 1</div>
+<section class="slide" data-label="Partitions" id="hidden-partitioning" data-lo="LO5">
+  <div class="kicker">The partition a query never names</div>
   <h2>Partition by month of the order date; filter on the date</h2>
   <pre class="code s" data-file="PyIceberg"><code class="language-python">table = catalog.create_table("mart.margin_lines", schema=lines.schema)
 with table.update_spec() as spec:
     spec.add_field("order_date", MonthTransform(), "order_month")
 table.append(august_and_september)          # 11,590 lines, 2 files</code></pre>
-  <p class="small">A query on <code>order_date</code> prunes months without naming a partition column: the fix for Day 1's checkpoint about the filter that read every folder.</p>
-  <aside class="notes"><p>Hidden partitioning: the table knows how order_month derives from order_date, so readers never need to. Changing the spec later (month to day) affects new data only, with no rewrite.</p></aside>
+  <ul class="bullets small mt">
+    <li class="frag">The table knows that the month comes from <code>order_date</code>, so a filter on the date skips the other months. This is <dfn>hidden partitioning</dfn>.</li>
+    <li class="frag">It fixes Day 1's checkpoint, where a filter on the date read every folder.</li>
+  </ul>
+  <aside class="notes"><p>Point at add_field: the column, the rule, the name. Ask what a query must filter on to read one month. Press 1: the date itself, and the name. Press 2: the link to Day 1's checkpoint. The table knows how order_month derives from order_date, so readers never need to. Changing the rule later (month to day) affects new data only, with no rewrite. From Lab 4.1 step 1.</p></aside>
 </section>
 
-<section class="slide" data-label="Evolution" id="schema-evolution-ids" data-lo="LO5">
-  <div class="kicker">Lab 4.1 · step 3</div>
-  <h2>Add freight in October: a metadata change, not a rewrite</h2>
+<section class="slide" data-label="Column ids" id="schema-evolution-ids" data-lo="LO5">
+  <div class="kicker">A table that changes shape</div>
+  <h2>October adds a freight column. What happens to August's files?</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>The new column gets the next id (14); August's files have no column 14 and read it as null.</li>
-      <li>The lab checks that every data file of the first snapshot is still there, unchanged.</li>
-      <li>A rename changes the name, not the id: old files keep reading correctly.</li>
+      <li class="frag">Nothing is rewritten: every data file of the first snapshot is still there, unchanged.</li>
+      <li class="frag">The new column gets the next id, 14. August's files have no column 14, so they read it as null.</li>
+      <li class="frag">A rename changes the name, not the id: old files keep reading correctly.</li>
     </ul>
-    <div class="card c-teal flat"><h4>Two snapshots</h4><p class="small mb0">The first: August and September. The current: three months with freight.</p></div>
+    <div class="card c-teal flat frag"><h4>Two snapshots</h4><p class="small mb0">The first: August and September. The current: three months, with freight.</p></div>
   </div>
-  <aside class="notes"><p>Contrast with a folder of Parquet: a renamed column makes old files look like they lack it; engines differ in how they reconcile. Ids end the guessing.</p></aside>
+  <aside class="notes"><p>Take guesses: rewritten, or left alone? Press 1: left alone; the lab checks it. Press 2: how the reader copes. Ask what a rename would do. Press 3: nothing to the files. Press 4: the two states of the table that the next slide reads. Contrast with a folder of Parquet: a renamed column makes old files look like they lack it; engines differ in how they reconcile. Ids end the guessing. From Lab 4.1 step 3.</p></aside>
 </section>
 
 <section class="slide" data-label="Two engines" id="two-engines-same-answer" data-lo="LO5">
-  <div class="kicker">Lab 4.1 · step 4</div>
-  <h2>PyIceberg and DuckDB give identical answers at both snapshots</h2>
+  <div class="kicker">The test of an open table</div>
+  <h2>Two engines, two snapshots: do the answers match?</h2>
   <table class="t small">
     <tr><th>Margin (SAR)</th><th>PyIceberg</th><th>DuckDB</th></tr>
-    <tr><td>Current, 2026-10</td><td>4,985,707.94</td><td>4,985,707.94</td></tr>
-    <tr><td>Current, 2026-08</td><td>5,413,127.73</td><td>5,413,127.73</td></tr>
-    <tr><td>First snapshot</td><td>2 months, no October</td><td>2 months, no October</td></tr>
+    <tr><td>Current, 2026-10</td><td>4,985,707.94</td><td class="frag" data-frag="now">4,985,707.94</td></tr>
+    <tr><td>Current, 2026-08</td><td>5,413,127.73</td><td class="frag" data-frag="now">5,413,127.73</td></tr>
+    <tr><td>First snapshot</td><td>2 months, no October</td><td class="frag" data-frag="then">2 months, no October</td></tr>
   </table>
   <pre class="code s" data-file="DuckDB"><code class="language-sql">SELECT … FROM iceberg_scan('…/metadata/00002-….metadata.json',
                            snapshot_from_id = 8043377048285445159)</code></pre>
-  <aside class="notes"><p>This is LO5's evidence: identical results from two engines and a query against an earlier snapshot. Both read the same files; nothing was exported. The snapshot id differs on every run; read it from table.inspect.snapshots().</p></aside>
+  <p class="small mt frag">Same files, nothing exported, the same answer at both moments.</p>
+  <aside class="notes"><p>Show the first engine's answers and ask what a second engine, which did not write the table, will say. Press 1: the current table. Press 2: the earlier snapshot, read with the query on the slide. Press 3: the claim. This is LO5's evidence: identical results from two engines and a query against an earlier snapshot. The snapshot id differs on every run; read it from table.inspect.snapshots(). From Lab 4.1 step 4.</p></aside>
 </section>
 
 <section class="slide" data-label="Maintenance" id="deletes-compaction-expiry" data-lo="LO5">
   <div class="kicker">Deletes and maintenance</div>
-  <h2>A deleted row stays in its file until maintenance removes it</h2>
+  <h2>You delete a row from the table. Is it gone from the files?</h2>
   <table class="t small">
     <tr><th>Operation</th><th>What it writes</th><th>What it leaves behind</th></tr>
-    <tr><td>Delete or update a row</td><td>a rewritten data file, or a <b>deletion vector</b> marking the row's position</td><td>the old file, still read by earlier snapshots</td></tr>
-    <tr><td>Many small appends</td><td>many small data files</td><td>slow scans: Day 1's small-files problem</td></tr>
-    <tr><td><b>Compaction</b></td><td>fewer, larger files with the deletes applied</td><td>the replaced files, until they expire</td></tr>
-    <tr><td>Expire snapshots</td><td>shorter history</td><td>nothing: files no snapshot needs are deleted</td></tr>
+    <tr><td>Delete a row</td><td class="frag" data-frag="1">a new data file without it, or a <dfn data-term="deletion vector|deletion vectors">deletion vector</dfn>: a list of rows to skip</td><td class="frag" data-frag="1">the old file, still read by earlier snapshots</td></tr>
+    <tr><td>Append many small batches</td><td class="frag" data-frag="2">many small files</td><td class="frag" data-frag="2">slow scans, as on Day 1</td></tr>
+    <tr><td>Merge small files: <dfn data-term="compaction|compact|compacts">compaction</dfn></td><td class="frag" data-frag="3">fewer, larger files, deletes applied</td><td class="frag" data-frag="3">the replaced files, until they expire</td></tr>
+    <tr><td>Expire old snapshots</td><td class="frag" data-frag="4">a shorter history</td><td class="frag" data-frag="4">nothing: unneeded files are deleted</td></tr>
   </table>
-  <p class="small mt">Maintenance is scheduled like any other asset. Until it runs, "deleted" means "hidden from the current snapshot".</p>
-  <aside class="notes"><p>Two ways to delete a row. Copy-on-write rewrites the whole data file without the row. Merge-on-read leaves the file and records which rows are gone: position delete files in version 2 of the Iceberg specification, deletion vectors (one bitmap per data file) in version 3; Delta Lake has deletion vectors too. Compaction rewrites small files into larger ones and applies the pending deletes. The stretch of Lab 4.1 expires a snapshot. The same holds for an erasure request under the Personal Data Protection Law, which AE-207 implements: in a table format it is finished only after the delete, the compaction and the expiry. Source: iceberg.apache.org/spec.</p></aside>
+  <p class="small mt frag">Until the last step runs, "deleted" means "hidden from the current snapshot".</p>
+  <aside class="notes"><p>Take a vote on the heading, then go down the rows; for each, ask what is left behind. Press 1: a delete. Press 2: small appends. Press 3: compaction. Press 4: expiry. Press 5: the answer to the heading. Maintenance is scheduled like any other asset.</p><p>Two ways to delete a row. Copy-on-write rewrites the whole data file without the row. Merge-on-read leaves the file and records which rows are gone: position delete files in version 2 of the Iceberg specification, deletion vectors (one bitmap per data file) in version 3; Delta Lake has deletion vectors too. The stretch of Lab 4.1 expires a snapshot. An erasure request under the Personal Data Protection Law is finished in a table format only after the delete, the compaction and the expiry; depth is in AE-207. Source: iceberg.apache.org/spec.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO5">
@@ -130,53 +135,57 @@ table.append(august_and_september)          # 11,590 lines, 2 files</code></pre>
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" data-label="Concepts" id="partitions-shuffles-stages" data-lo="LO4">
-  <div class="kicker">Distributed processing</div>
-  <h2>Partitions, shuffles and stages</h2>
+<section class="slide" data-label="Many machines" id="partitions-shuffles-stages" data-lo="LO4">
+  <div class="kicker">More than one machine</div>
+  <h2>How do several machines share one query?</h2>
+  <p class="small">A <dfn data-term="cluster|clusters">cluster</dfn> is several machines that work as one. Each runs workers; each worker takes a share of the rows.</p>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Partitions</h4><p class="small mb0">The data split into pieces that workers process in parallel.</p></div>
-    <div class="card c-coral"><h4>Shuffle</h4><p class="small mb0">Rows move between workers so equal keys meet: for joins and group-bys. The expensive step.</p></div>
-    <div class="card c-purple"><h4>Stages</h4><p class="small mb0">The work between two shuffles; a stage ends where data must move.</p></div>
+    <div class="card c-teal frag"><h4>Partitions</h4><p class="small mb0">The data split into pieces that workers process at the same time.</p></div>
+    <div class="card c-coral frag"><h4><dfn data-term="shuffle|shuffles">Shuffle</dfn></h4><p class="small mb0">Rows move between workers so that equal keys meet, for joins and group-bys. The expensive step.</p></div>
+    <div class="card c-purple frag"><h4><dfn data-term="stage|stages">Stage</dfn></h4><p class="small mb0">The work between two moves. It ends where rows must travel.</p></div>
   </div>
-  <aside class="notes"><p>Apache Spark is the production example (Spark 4 at the time of writing; it needs a Java runtime, which is why the lab uses Dask). Ray Data and Daft are others. The vocabulary transfers: partitions, shuffles, stages, broadcast joins.</p></aside>
+  <aside class="notes"><p>Act it out: three participants each hold a third of the order lines and must produce revenue per category. Press 1: the thirds are partitions; the word is Day 1's, here for pieces held by workers. Ask what has to happen before anyone can give a total for one category. Press 2: rows travel; the network is the slow part. Press 3: the work between two journeys. Apache Spark is the production example (Spark 4 at the time of writing; it needs a Java runtime, which is why the lab uses Dask). Ray Data and Daft are others. The vocabulary transfers.</p></aside>
 </section>
 
-<section class="slide" data-label="Broadcast" id="broadcast-join" data-lo="LO4">
-  <div class="kicker">Lab 4.2 · step 3</div>
-  <h2>A small table is broadcast, so the join needs no shuffle</h2>
+<section class="slide" data-label="Big and small" id="broadcast-join" data-lo="LO4">
+  <div class="kicker">A big table and a small one</div>
+  <h2>Every order line needs its price. Must the lines travel?</h2>
   <pre class="code s" data-file="Dask's optimised plan"><code>Sum(TreeReduce)
   Sum(GroupByChunk)
     Filter: valid_from &lt;= order_date &lt;= valid_to
       BlockwiseMerge: on product_id
         FromPandas  npartitions=8   (the lines)
         FromPandas  npartitions=1   (102 prices)</code></pre>
-  <p class="small">Each partition of lines meets the whole price list where it is; the month sums combine in a tree.</p>
-  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). BlockwiseMerge is Dask's broadcast join. Two large tables would force a hash shuffle: every row crosses to the worker that owns its key. Ask: which of the wholesaler's joins would shuffle? Lines to shipments, if both were large.</p></aside>
+  <ul class="bullets small mt">
+    <li class="frag">No: the 102 prices are copied to every worker. This is a <dfn data-term="broadcast join|broadcast joins">broadcast join</dfn>.</li>
+    <li class="frag">Each partition of lines meets the whole price list where it is; only the sums travel.</li>
+  </ul>
+  <aside class="notes"><p>The case organisation is a private importer and wholesaler of food and household goods (the wholesaler). Read the plan from the bottom: eight partitions of lines, one of prices. Ask the heading's question. Press 1: the small table travels instead. Press 2: what is left to move. BlockwiseMerge is Dask's broadcast join. Two large tables would force a hash shuffle: every row crosses to the worker that owns its key. Ask: which of the wholesaler's joins would shuffle? Lines to shipments, if both were large. From Lab 4.2 step 3.</p></aside>
 </section>
 
 <section class="slide" data-label="Measured" id="one-node-wins" data-lo="LO4">
-  <div class="kicker">Lab 4.2 · full run</div>
-  <h2>At a million lines, one node is 160 times faster and uses a 27th of the memory</h2>
+  <div class="kicker">The same query, measured</div>
+  <h2>One machine or a local cluster: which is faster, and from what size?</h2>
   <table class="t">
     <tr><th>Lines</th><th>DuckDB, one node</th><th>Dask, local cluster</th></tr>
-    <tr><td>176,650</td><td>0.13 s</td><td>5.8 s</td></tr>
-    <tr><td>1,059,900</td><td>0.16 s, 9 MB</td><td>26.7 s, 243 MB</td></tr>
-    <tr><td>4,239,600</td><td>0.51 s</td><td>95.8 s</td></tr>
+    <tr><td>176,650</td><td class="frag" data-frag="1">0.13 s</td><td class="frag" data-frag="1">5.8 s</td></tr>
+    <tr><td>1,059,900</td><td class="frag" data-frag="2">0.16 s, 9 MB</td><td class="frag" data-frag="2">26.7 s, 243 MB</td></tr>
+    <tr><td>4,239,600</td><td class="frag" data-frag="3">0.51 s</td><td class="frag" data-frag="3">95.8 s</td></tr>
   </table>
-  <p class="small">The cluster never caught up on a 32 GB laptop. Same answer from both, to the riyal.</p>
-  <aside class="notes"><p>Numbers from the course's full run (peak memory is this process's resident memory above its start). Be fair to Dask: its local cluster here runs threads in one process, so it pays the scheduling overhead without the benefit of more machines. The point is the method: measure on your data before choosing.</p></aside>
+  <p class="small mt frag">Same answer from both, to the riyal. At a million lines, one node is 160 times faster; the cluster never caught up on this laptop.</p>
+  <aside class="notes"><p>A node is one machine. Ask the room to bet on a winner at each size. Presses 1 to 3: one size each; at a million lines the cluster also used 27 times the memory. Press 4: the result. Numbers from the course's full run of Lab 4.2 on a 32 GB laptop (peak memory is this process's resident memory above its start). Be fair to Dask: its local cluster here runs threads in one process, so it pays the scheduling overhead without the benefit of more machines. The point is the method: measure on your data before choosing.</p></aside>
 </section>
 
 <section class="slide" data-label="When" id="when-a-cluster" data-lo="LO4">
   <div class="kicker">The decision</div>
-  <h2>Choose a cluster when one machine cannot hold the work, not before</h2>
+  <h2>Choose a cluster when one machine cannot do the work, not before</h2>
   <ul class="bullets">
-    <li>The data, with the working space of the query, no longer fits one machine's memory and disk.</li>
-    <li>A deadline that one machine cannot meet, shown by a measurement.</li>
-    <li>Many independent jobs at once, where the cluster is shared.</li>
+    <li class="frag">The data, with the query's working space, no longer fits one machine's memory and disk.</li>
+    <li class="frag">A deadline that one machine cannot meet, shown by a measurement.</li>
+    <li class="frag">Many independent jobs at once, where the cluster is shared.</li>
   </ul>
-  <div class="callout warn small"><b>The wholesaler:</b> three months of lines are a few megabytes. Ten years would be under a gigabyte. One node.</div>
-  <aside class="notes"><p>The size estimate: 17,665 lines a quarter; even a hundred times the wholesaler's volume fits a laptop. Ask the room to estimate their own largest table before Lab 4.2, then compare with the measurement.</p></aside>
+  <div class="callout warn small frag"><b>The wholesaler:</b> three months of lines are a few megabytes. Ten years would be under a gigabyte. One node.</div>
+  <aside class="notes"><p>Ask for a reason that would justify a cluster, then show the three. Presses 1 to 3: one reason each. Before press 4, ask which of the three the wholesaler has. Press 4: none. The size estimate: 17,665 lines a quarter; even a hundred times the wholesaler's volume fits a laptop. Ask the room to estimate their own largest table before Lab 4.2, then compare with the measurement.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO4">
@@ -202,56 +211,57 @@ table.append(august_and_september)          # 11,590 lines, 2 files</code></pre>
 <!-- ======================= SESSION 3 ======================= -->
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" data-label="The log" id="log-offsets-groups" data-lo="LO4">
-  <div class="kicker">Streaming fundamentals</div>
-  <h2>A log, offsets and consumer groups</h2>
-  <div class="cols cols-2">
-    <ul class="bullets small">
-      <li>Producers append events; each gets the next <b>offset</b>.</li>
-      <li>A consumer group commits the offset it will read next, so a restart resumes there.</li>
-      <li>Several groups read the same log independently: operations and finance each have their own position.</li>
-    </ul>
-    <div class="card c-navy flat"><h4>Lab 4.3</h4><p class="small mb0">2,312 shipment events, one partition, read in batches of 100, committed after each batch.</p></div>
-  </div>
-  <aside class="notes"><p>Apache Kafka is the production example; Redpanda and the cloud services speak its protocol. The lab's Q.Log is one partition of such a broker, written as a file so it runs anywhere. Partitions in a real topic give ordering per key, not across the topic.</p></aside>
+<section class="slide" data-label="Keeping a place" id="log-offsets-groups" data-lo="LO4">
+  <div class="kicker">Streaming: events handled as they arrive</div>
+  <h2>Shipment events never stop. How does a reader keep its place?</h2>
+  <ul class="bullets">
+    <li class="frag">Producers add each event to the end of a log; its number there is its <dfn data-term="offset|offsets">offset</dfn>.</li>
+    <li class="frag">A reader saves the offset it will read next. After a restart it goes on from there.</li>
+    <li class="frag">Operations and finance read the same log, each with its own place: two <dfn data-term="consumer group|consumer groups">consumer groups</dfn>.</li>
+  </ul>
+  <p class="small frag">In the lab: 2,312 shipment events, read in batches of 100, the place saved after each batch.</p>
+  <aside class="notes"><p>Compare it with a book and a bookmark. Press 1: the page number. Press 2: the bookmark; saving it is called committing the offset. Press 3: two readers, two bookmarks. Press 4: the lab's setting; ask what a crash in the middle of a batch does, which is the next slide. Apache Kafka is the production example; Redpanda and the cloud services speak its protocol. The lab's Q.Log is one partition of such a broker, written as a file so it runs anywhere. Partitions in a real topic give ordering per key, not across the topic.</p></aside>
 </section>
 
-<section class="slide" data-label="At least once" id="at-least-once" data-lo="LO4">
-  <div class="kicker">Lab 4.3 · step 2</div>
-  <h2>A crash before the commit replays the batch: count by key, not by event</h2>
+<section class="slide" data-label="After a crash" id="at-least-once" data-lo="LO4">
+  <div class="kicker">After a crash</div>
+  <h2>The reader crashes at offset 1,049; its saved place is 1,000. What is counted twice?</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">747</div><div class="lbl">deliveries, counting events</div></div>
-    <div class="stat center"><div class="big">709</div><div class="lbl">deliveries, by shipment id</div></div>
+    <div class="stat center frag"><div class="big">747</div><div class="lbl">deliveries, counting events</div></div>
+    <div class="stat center frag"><div class="big">709</div><div class="lbl">deliveries, by shipment id</div></div>
   </div>
-  <p class="small mt">The consumer crashed at offset 1,049 with its last commit at 1,000, and the carriers sent 55 events twice. Keyed by shipment, the replay changes nothing.</p>
-  <aside class="notes"><p>Exactly-once in the strict sense needs transactions between the log and the sink; most pipelines get the same result with at-least-once delivery and idempotent writes, as Day 2's loads did. Ask which Day 2 lab this repeats: 2.1 and 2.3.</p></aside>
+  <ul class="bullets small mt">
+    <li class="frag">The batch is read again, and the carriers also sent 55 events twice. No event is lost, some come more than once: <dfn data-term="at-least-once delivery|at least once">at-least-once delivery</dfn>.</li>
+    <li class="frag">Count by key, not by event, and the repeats change nothing.</li>
+  </ul>
+  <aside class="notes"><p>Let the room work out which events are read again: from 1,000 on. Press 1: the count of events. Press 2: the count of shipments. Press 3: the two sources of repeats, and the name. Press 4: the remedy. Exactly-once in the strict sense needs transactions between the log and the place the results are written; most pipelines get the same result with at-least-once delivery and idempotent writes, as Day 2's loads did. Ask which Day 2 lab this repeats: 2.1 and 2.3. From Lab 4.3 step 2.</p></aside>
 </section>
 
-<section class="slide" data-label="Two clocks" id="event-time-watermark" data-lo="LO4">
-  <div class="kicker">Event time</div>
-  <h2>Window by when it happened; close the window when the watermark passes</h2>
+<section class="slide" data-label="Late events" id="event-time-watermark" data-lo="LO4">
+  <div class="kicker">Late events</div>
+  <h2>When can we publish the count for 21 October?</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Event time</b>delivered on 21 October</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Watermark</b>latest event time minus allowed lateness</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Window closes</b>21 October emitted</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Late event</b>dropped and logged</div>
+    <div class="step c-navy frag" data-frag="a"><b>Event time</b>put each event on the day it happened, not the day it arrived</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b>Wait</b>newest event time seen, minus the lateness we allow: the <dfn data-term="watermark|watermarks">watermark</dfn></div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-teal frag" data-frag="c"><b>Close</b>the watermark passes 21 October: publish that day</div>
+    <div class="arrow frag" data-frag="d">→</div>
+    <div class="step c-coral frag" data-frag="d"><b>Too late</b>an event for that day arrives after: dropped and logged</div>
   </div>
-  <aside class="notes"><p>Arrival time would put a late delivery on the wrong day. Engines that implement watermarks: Apache Flink, Spark Structured Streaming, Kafka Streams, and streaming databases. The lab writes the logic in thirty lines so the idea is visible.</p></aside>
+  <aside class="notes"><p>Some deliveries of 21 October are reported hours or days later. Ask when the count is safe to publish; "never" is an honest answer, so we need a rule. Press 1: which clock to count by; arrival time would put a late delivery on the wrong day. Press 2: how long to wait, and the name. Press 3: the day, called a window, closes. Press 4: what happens to an event that comes after. Engines that implement watermarks: Apache Flink, Spark Structured Streaming, Kafka Streams, and streaming databases. The lab writes the logic in thirty lines so the idea is visible.</p></aside>
 </section>
 
 <section class="slide" data-label="Trade-off" id="watermark-tradeoff" data-lo="LO4">
-  <div class="kicker">Lab 4.3 · step 4 and stretch</div>
-  <h2>A longer watermark answers later and drops less</h2>
+  <div class="kicker">Speed against completeness</div>
+  <h2>How long should we wait for late events?</h2>
   <div class="bars">
-    <div class="row"><span>1 hour</span><div class="bar c-coral" style="--w:100%"></div><span class="val">22 dropped</span></div>
-    <div class="row"><span>1 day</span><div class="bar c-amber" style="--w:41%"></div><span class="val">9 dropped</span></div>
-    <div class="row"><span>3 days</span><div class="bar c-teal" style="--w:1%"></div><span class="val">0 dropped</span></div>
+    <div class="row"><span>1 hour</span><div class="bar c-coral frag" data-frag="1" style="--w:100%"></div><span class="val frag" data-frag="1">22 dropped</span></div>
+    <div class="row"><span>1 day</span><div class="bar c-amber frag" data-frag="2" style="--w:41%"></div><span class="val frag" data-frag="2">9 dropped</span></div>
+    <div class="row"><span>3 days</span><div class="bar c-teal frag" data-frag="3" style="--w:1%"></div><span class="val frag" data-frag="3">0 dropped</span></div>
   </div>
-  <p class="small">Every delivery the stream misses is a late event the watermark dropped; the daily batch recount (709 deliveries) repairs it.</p>
-  <aside class="notes"><p>Reconciliation is the habit: the stream gives operations a fast number, the batch gives finance the final one, and the difference is reported, never hidden. A 3-day watermark would emit each day three days late: no faster than the batch.</p></aside>
+  <p class="small frag">A longer wait drops less and answers later. The daily batch recount, 709 deliveries, finds what the stream dropped.</p>
+  <aside class="notes"><p>Ask for a guess at each wait. Presses 1 to 3: one wait each. Press 4: the trade-off, and the repair. Reconciliation is the habit: the stream gives operations a fast number, the batch gives finance the final one, and the difference is reported, never hidden. A 3-day watermark would publish each day three days late: no faster than the batch. From Lab 4.3 step 4 and its stretch.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO4">
@@ -277,113 +287,111 @@ table.append(august_and_september)          # 11,590 lines, 2 files</code></pre>
 <!-- ======================= SESSION 4 ======================= -->
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" data-label="Two numbers" id="model-sees-two-numbers" data-lo="LO6">
+<section class="slide" data-label="The pilot" id="model-sees-two-numbers" data-lo="LO6">
   <div class="kicker">Back to the reorder model</div>
-  <h2>The model learnt from one number and is scored on another</h2>
-  <div class="cols cols-2">
-    <ul class="bullets small">
-      <li>Lab 1.3 built the training set in the warehouse: orders in the last 30 days, their revenue, days since the previous order.</li>
-      <li>The sales app scores each order the moment it is saved. Its team wrote the same three features in the app's own code.</li>
-      <li>Two pieces of code, one name per feature. AE-201 called the result train-serve skew.</li>
-    </ul>
-    <div class="card c-coral flat"><h4>What sales saw in the pilot</h4><p class="small mb0">Almost no customer was flagged as about to go quiet, though about one order in five is followed by a quiet week.</p></div>
-  </div>
-  <aside class="notes"><p>AE-201 named the risk when it built a model: a feature computed one way for training and another way at serving time. AE-305 monitors it in production. This session is the data engineering part: build the pipeline so that the two values cannot differ, and test that they do not. The pilot story is the case's; the parity numbers on the next slides are the lab's.</p></aside>
+  <h2>One order in five is followed by a quiet week. The pilot flags almost nobody. Why?</h2>
+  <ul class="bullets">
+    <li class="frag">Lab 1.3 built the training features in the warehouse: orders in the last 30 days, their revenue, days since the previous order.</li>
+    <li class="frag">The sales app scores each order the moment it is saved. Its team wrote the same three features in the app's own code.</li>
+    <li class="frag">One name, two pieces of code, two values: the model learnt from one number and is scored on another. This is <dfn data-term="train-serve skew|training-serving skew|skew">train-serve skew</dfn>.</li>
+  </ul>
+  <aside class="notes"><p>Collect suspects first: the model, the data, the threshold. Press 1: where the training values come from. Press 2: where the live values come from. Ask what could differ. Press 3: the cause and its name. This session is the data engineering part of the problem: build the pipeline so that the two values cannot differ, and test that they do not. Depth on the model side is in AE-201, and on monitoring it in production in AE-305. The pilot story is the case's; the numbers on the next slides are the lab's.</p></aside>
 </section>
 
 <section class="slide" data-label="Two paths" id="batch-path-request-path" data-lo="LO6">
   <div class="kicker">Where features are computed</div>
-  <h2>A batch path computes features for training; a request path computes them for serving</h2>
+  <h2>One feature, computed in two places</h2>
   <table class="t small">
-    <tr><th></th><th>Batch path</th><th>Request path</th></tr>
-    <tr><td>When</td><td>once, over every past moment (a backfill)</td><td>for one customer, now, in milliseconds</td></tr>
-    <tr><td>Reads</td><td>the warehouse, loaded nightly</td><td>the order database, or a store of precomputed values</td></tr>
-    <tr><td>Written by</td><td>the data team, in SQL</td><td>often the application team, in the app's language</td></tr>
-    <tr><td>Fails how</td><td>a value from the future (Lab 1.3)</td><td>a different definition, or a stale value</td></tr>
+    <tr><th></th><th>Batch path, for training</th><th>Request path, for serving</th></tr>
+    <tr><td>When</td><td class="frag" data-frag="1">once, over every past moment</td><td class="frag" data-frag="1">for one customer, now, in milliseconds</td></tr>
+    <tr><td>Reads</td><td class="frag" data-frag="2">the warehouse, loaded nightly</td><td class="frag" data-frag="2">the order database, or values computed earlier</td></tr>
+    <tr><td>Written by</td><td class="frag" data-frag="3">the data team, in SQL</td><td class="frag" data-frag="3">often the app team, in the app's language</td></tr>
+    <tr><td>Fails how</td><td class="frag" data-frag="4">a value from the future</td><td class="frag" data-frag="4">another definition, or an old value</td></tr>
   </table>
-  <aside class="notes"><p>Both paths are needed: a model is trained on thousands of past moments and scored on one moment at a time. The risk is not that there are two runtimes; it is that there are two definitions. Ask the room who writes the request path in their organisation, and whether that team has ever seen the training SQL.</p></aside>
+  <aside class="notes"><p>One row per press; ask the row's question first. Press 1: when each path runs. Press 2: what it reads. Press 3: who writes it. Press 4: how it fails; the first failure is Lab 1.3's, the second is today's. Both paths are needed: a model is trained on thousands of past moments and scored on one moment at a time. The risk is not that there are two runtimes; it is that there are two definitions. Ask the room who writes the request path in their organisation, and whether that team has ever seen the training SQL.</p></aside>
 </section>
 
-<section class="slide" data-label="Parity" id="parity-replayed-requests" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · step 2</div>
-  <h2>Replay past requests through both paths and count the disagreements</h2>
+<section class="slide" data-label="Compare" id="parity-replayed-requests" data-lo="LO6">
+  <div class="kicker">Do the two paths agree?</div>
+  <h2>Replay 300 past requests through both paths</h2>
+  <p class="small">Same customer, same moment, each path; equal when they differ by at most 0.05. This is a <dfn data-term="parity test|parity tests">parity test</dfn>.</p>
   <div class="bars">
-    <div class="row"><span>orders_30d</span><div class="bar c-coral" style="--w:100%"></div><span class="val">100% of 300</span></div>
-    <div class="row"><span>revenue_30d</span><div class="bar c-coral" style="--w:100%"></div><span class="val">100% of 300</span></div>
-    <div class="row"><span>days_since_prev</span><div class="bar c-teal" style="--w:5%"></div><span class="val">4.7% of 300</span></div>
+    <div class="row"><span>orders_30d</span><div class="bar c-coral frag" data-frag="1" style="--w:100%"></div><span class="val frag" data-frag="1">100% differ</span></div>
+    <div class="row"><span>revenue_30d</span><div class="bar c-coral frag" data-frag="1" style="--w:100%"></div><span class="val frag" data-frag="1">100% differ</span></div>
+    <div class="row"><span>days_since_prev</span><div class="bar c-teal frag" data-frag="2" style="--w:5%"></div><span class="val frag" data-frag="2">4.7% differ</span></div>
   </div>
-  <p class="small mt">A parity test: the same customer at the same moment, through each path; equal when they differ by at most 0.05.</p>
-  <aside class="notes"><p>Replaying means calling the request path with a past moment, as if the order were being saved now. It works here because the order database is append-only for creation times; where the source is overwritten, log the features the service used at request time and compare those with the batch path instead. Different rates per feature are a clue: a cause that touches every row is in the definition, one that touches a few rows is in the data. AE-201 compared two implementations of one feature; here the comparison runs on 300 past requests and every disagreement is counted.</p></aside>
+  <p class="small mt frag">Every row wrong: look in the definition. A few rows wrong: look in the data.</p>
+  <aside class="notes"><p>Ask for a guess: out of 300, how many disagree for each feature? Press 1: the two 30-day features, all of them. Press 2: the third, a few. Ask what the difference between the rates tells us. Press 3: the clue. From Lab 4.4 step 2.</p><p>Replaying means calling the request path with a past moment, as if the order were being saved now. It works here because the order database is append-only for creation times; where the source is overwritten, log the features the service used at request time and compare those with the batch path instead.</p></aside>
 </section>
 
 <section class="slide" data-label="Causes" id="three-causes-counted" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · step 3</div>
+  <div class="kicker">Why they disagree</div>
   <h2>Three causes, and each one is counted, not guessed</h2>
   <table class="t small">
     <tr><th>The app's code</th><th>The batch definition</th><th>Effect</th></tr>
-    <tr><td><code>created_at &lt;= at</code></td><td>strictly before t</td><td>the scored order counts itself: +1 on every row</td></tr>
-    <tr><td>any status</td><td>confirmed orders only</td><td>+1 per cancelled order; 14 rows with a cancelled "previous order"</td></tr>
-    <tr><td><code>qty * unit_price_sar</code></td><td>after the discount</td><td>revenue higher by the discount, 1.29% of gross on average</td></tr>
+    <tr><td><code>created_at &lt;= at</code></td><td>strictly before t</td><td class="frag">the scored order counts itself: +1 on every row</td></tr>
+    <tr><td>any status</td><td>confirmed orders only</td><td class="frag">+1 per cancelled order; on 14 rows the "previous order" is a cancelled one</td></tr>
+    <tr><td><code>qty * unit_price_sar</code></td><td>after the discount</td><td class="frag">revenue too high by the discount, 1.29% on average</td></tr>
   </table>
-  <p class="small">The check: app minus batch equals 1 plus the cancelled orders in the window, on all 300 rows.</p>
-  <aside class="notes"><p>The first cause is Lab 1.3's off-by-one, written by another team: the app saves the order, then asks for the score, so "orders up to now" includes it. Proving a cause means an equation that holds on every row, not a plausible story about a few. A model trained on the batch values sees orders_30d one higher on every request: frequent customers look even busier, and the "about to go quiet" class almost disappears.</p></aside>
+  <p class="small mt frag">The proof for <code>orders_30d</code>: app minus batch equals 1 plus the cancelled orders in the window, on all 300 rows.</p>
+  <aside class="notes"><p>Show the two definitions side by side and ask for the effect of each difference. Presses 1 to 3: one cause each. Press 4: what counts as proof. The first cause is Lab 1.3's off-by-one, written by another team: the app saves the order, then asks for the score, so "orders up to now" includes it. Proving a cause means an equation that holds on every row, not a plausible story about a few. A model trained on the batch values sees orders_30d one higher on every request: frequent customers look even busier, and the "about to go quiet" class almost disappears. The 1.29% is a share of gross revenue. From Lab 4.4 step 3.</p></aside>
 </section>
 
 <section class="slide" data-label="One definition" id="one-definition-two-callers" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · step 4</div>
-  <h2>One definition, called by the backfill and by the request</h2>
+  <div class="kicker">The fix</div>
+  <h2>Write the feature once, and let both paths call it</h2>
   <pre class="code s" data-file="the feature definition, in one place"><code class="language-python">def features_sql(requests: str) -> str:   # any table of (order_id, customer_id, t)
     return f"""... FROM {requests} q LEFT JOIN past p
                ON p.customer_id = q.customer_id AND p.created_at &lt; q.t ..."""
 
 backfill = con.sql(features_sql("training"))       # 4,682 past moments
 one = serve("C-1044", 51877, now)                    # a one-row table, the same SQL</code></pre>
-  <p class="small">The backfill reproduces all 4,682 training rows; 50 single requests equal the backfill: 0 mismatches.</p>
-  <aside class="notes"><p>"One definition" can be a SQL function, a shared library both teams import, or a feature definition in a feature store that generates both the offline and the online computation. What matters is that a change to the definition reaches both paths in one commit, and that the parity test runs on every change. The customer and order id on the slide are an example call.</p></aside>
+  <ul class="bullets small mt">
+    <li class="frag">Training: the same 4,682 rows come out again.</li>
+    <li class="frag">Serving: 50 single requests against those rows, 0 mismatches.</li>
+  </ul>
+  <aside class="notes"><p>Ask what the two calls at the bottom share, and what differs: the same SQL, thousands of rows against one. Press 1: the check on the training side. Press 2: the parity test again. "One definition" can be a SQL function, a shared library both teams import, or a definition in a tool that generates both computations. What matters is that a change to the definition reaches both paths in one commit, and that the parity test runs on every change. The customer and order id on the slide are an example call. From Lab 4.4 step 4.</p></aside>
 </section>
 
-<section class="slide" data-label="Backfill" id="backfill-new-feature" data-lo="LO6">
+<section class="slide" data-label="New feature" id="backfill-new-feature" data-lo="LO6">
   <div class="kicker">A new feature for an old model</div>
-  <h2>A backfill computes a new feature as of every past moment, not as of today</h2>
-  <div class="cols cols-2">
-    <ul class="bullets small">
-      <li>Sales asks for <code>cancelled_30d</code>. The model needs it for all 4,682 training rows.</li>
-      <li>Each value reads only orders created before its own <code>t</code>.</li>
-      <li>Test: no source timestamp at or after <code>t</code>; one value per training row.</li>
-    </ul>
-    <div class="card c-teal flat"><h4>Backfill or wait?</h4><p class="small mb0">Backfill when the sources keep their history. When they overwrite it, start logging the feature now and train on it later.</p></div>
-  </div>
-  <aside class="notes"><p>The stretch of Lab 4.4: 1,862 of the 4,682 rows have at least one cancelled order in their 30 days. Day 3's orchestration backfilled one month of the mart; a feature backfill is the same mechanism with a stricter rule: every value is computed as of its own row's moment. A source that overwrites rows (a current-status table) cannot be backfilled honestly: that is Lab 1.3's dormant flag.</p></aside>
+  <h2>Sales asks for <code>cancelled_30d</code>. Which value do the 4,682 old rows get?</h2>
+  <ul class="bullets">
+    <li class="frag">The value at each row's own moment: only orders created before its <code>t</code>. Never today's value.</li>
+    <li class="frag">Test the backfill: no source timestamp at or after <code>t</code>, one value per training row.</li>
+    <li class="frag">If the source overwrites its history, you cannot backfill: start logging the feature now and train on it later.</li>
+  </ul>
+  <aside class="notes"><p>The feature counts a customer's cancelled orders in 30 days. Ask the heading's question. Press 1: as of each moment. Press 2: the two tests, the same as Day 1's. Ask when this is impossible. Press 3: when the history is gone. The stretch of Lab 4.4: 1,862 of the 4,682 rows have at least one cancelled order in their 30 days. Day 3 backfilled one month of the mart; a feature backfill is the same mechanism with a stricter rule: every value is computed as of its own row's moment. A current-status table that overwrites rows cannot be backfilled honestly: that is Lab 1.3's dormant flag.</p></aside>
 </section>
 
 <section class="slide" data-label="Freshness" id="online-freshness" data-lo="LO6">
-  <div class="kicker">Serving from precomputed values</div>
-  <h2>A precomputed value is as old as its last refresh</h2>
+  <div class="kicker">Serving in a millisecond</div>
+  <h2>Compute the features before the request: fast, but how fresh?</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Nightly batch</b>computes every customer's features</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Online store</b>one row per customer, keyed for fast reads</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Request</b>reads the row in a millisecond</div>
+    <div class="step c-navy frag" data-frag="a"><b>Nightly batch</b>computes every customer's features</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b><dfn data-term="online store|online stores">Online store</dfn></b>one row per customer, built for fast reads by key</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-teal frag" data-frag="c"><b>Request</b>reads the row in a millisecond</div>
   </div>
   <ul class="bullets small mt">
-    <li>At <time>14:00</time> the row still holds last night's values: today's orders are missing.</li>
-    <li>Train with the same cut-off (Lab 1.3's stretch: 1,221 rows change), or refresh the row from the event stream of Session 3.</li>
+    <li class="frag">At <time>14:00</time> the row still holds last night's values: today's orders are missing.</li>
+    <li class="frag">Train with the same cut-off, or refresh the row from Session 3's event stream.</li>
   </ul>
-  <aside class="notes"><p>Precomputing is how most teams meet a latency target: the request reads, it does not compute. The price is freshness, and freshness is part of the definition: write down how old a value may be and test it. Session 3's consumer can update a customer's row as each order event arrives, which narrows the gap from a day to seconds.</p></aside>
+  <aside class="notes"><p>Press 1: the batch. Press 2: the store. Press 3: the request reads, it does not compute. Ask what the row says about an order placed this morning. Press 4: nothing. Press 5: the two honest answers; in Lab 1.3's stretch, 1,221 training rows change with last night's cut-off. Computing ahead is how most teams meet a latency target. The price is freshness, and freshness is part of the definition: write down how old a value may be and test it. Session 3's consumer can update a customer's row as each order event arrives, which narrows the gap from a day to seconds.</p></aside>
 </section>
 
-<section class="slide" data-label="Feature store" id="feature-store-pattern" data-lo="LO6">
-  <div class="kicker">The pattern, packaged</div>
-  <h2>A feature store packages definitions, an offline store, an online store and point-in-time joins</h2>
+<section class="slide" data-label="Packaged" id="feature-store-pattern" data-lo="LO6">
+  <div class="kicker">The same parts as a product</div>
+  <h2>Four parts you have met, in one package</h2>
   <div class="cols cols-4 gap-s">
-    <div class="card c-navy"><h4>Definitions</h4><p class="small mb0">Each feature written once, with its entity, source and freshness.</p></div>
-    <div class="card c-cyan"><h4>Offline store</h4><p class="small mb0">History for training sets, joined as of each row's timestamp.</p></div>
-    <div class="card c-teal"><h4>Online store</h4><p class="small mb0">The latest value per entity, for requests.</p></div>
-    <div class="card c-purple"><h4>Materialisation</h4><p class="small mb0">The job that copies fresh values from offline to online.</p></div>
+    <div class="card c-navy frag"><h4>Definitions</h4><p class="small mb0">Each feature written once, with its source and how fresh it must be.</p></div>
+    <div class="card c-cyan frag"><h4>Offline store</h4><p class="small mb0">History for training sets, joined as of each row's moment.</p></div>
+    <div class="card c-teal frag"><h4>Online store</h4><p class="small mb0">The latest value per customer, for requests.</p></div>
+    <div class="card c-purple frag"><h4>Materialisation</h4><p class="small mb0">The job that copies fresh values from offline to online.</p></div>
   </div>
-  <p class="small mt">Open source (Feast) and cloud platforms offer it. The tests of this course still apply: parity, no future, freshness.</p>
-  <aside class="notes"><p>A feature store is worth its operating cost when many models share features or many teams serve them; for one model, a shared definition and a parity test, as in the lab, give most of the benefit. Feast's documentation describes the point-in-time join as looking back from each entity row's timestamp, with a time-to-live that limits how far back. Sources: Feast, point-in-time joins.</p></aside>
+  <p class="small mt frag">Together they are a <dfn data-term="feature store|feature stores">feature store</dfn>. Your tests still apply: parity, nothing from the future, freshness.</p>
+  <aside class="notes"><p>For each card, ask which lab or slide already did this by hand. Press 1: Lab 4.4's one definition. Press 2: Lab 1.3's training set. Press 3: the previous slide. Press 4: the nightly batch. Press 5: the name. Open source (Feast) and cloud platforms offer it. A feature store is worth its operating cost when many models share features or many teams serve them; for one model, a shared definition and a parity test, as in the lab, give most of the benefit. Feast's documentation describes the point-in-time join as looking back from each entity row's timestamp, with a time-to-live that limits how far back. Sources: Feast, point-in-time joins.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-train-serve" data-lo="LO6">
@@ -410,21 +418,21 @@ one = serve("C-1044", 51877, now)                    # a one-row table, the same
   <div class="kicker">Day 4</div>
   <h2>Three things to keep from today</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Open tables</h4><p class="small mb0">Snapshots, ids, hidden partitions: two engines, one answer, any point in time.</p></div>
-    <div class="card c-cyan"><h4>Measure before you scale</h4><p class="small mb0">One node until a measurement says otherwise; know your shuffles.</p></div>
-    <div class="card c-coral"><h4>One definition, two paths</h4><p class="small mb0">Training and serving call the same feature code; a parity test proves they agree.</p></div>
+    <div class="card c-teal frag"><h4>Open tables</h4><p class="small mb0">Snapshots, column ids, hidden partitions: two engines, one answer, any point in time.</p></div>
+    <div class="card c-cyan frag"><h4>Measure before you scale</h4><p class="small mb0">One node until a measurement says otherwise; know your shuffles.</p></div>
+    <div class="card c-coral frag"><h4>One definition, two paths</h4><p class="small mb0">Training and serving call the same feature code; a parity test proves they agree.</p></div>
   </div>
-  <aside class="notes"><p>Distributed processing and streaming both served LO4 today: an engine chosen by measurement, and consumers that survive a crash and a late event, are part of a pipeline that fails safely. Idempotent consumers are the same discipline as Day 2's loads.</p></aside>
+  <aside class="notes"><p>Ask the room for each one first. Press 1: Session 1. Press 2: Session 2. Press 3: Session 4. For Session 3, ask how a consumer survives a crash and a late event. Distributed processing and streaming both served LO4 today: an engine chosen by measurement, and consumers that survive a crash and a late event, are part of a pipeline that fails safely. Idempotent consumers are the same discipline as Day 2's loads.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-capstone">
   <div class="kicker">Day 5 · Capstone</div>
   <h2>Tomorrow you build the wholesaler's margin mart from raw sources to an Iceberg table</h2>
   <ul class="bullets">
-    <li>Start from <code>labs/capstone/</code>: the starter, the contract, the reference models</li>
-    <li>The assessor re-runs your pipeline from a clean checkout</li>
-    <li>An eight-minute defence of one modelling decision</li>
+    <li class="frag">Start from <code>labs/capstone/</code>: the starter, the contract, the reference models</li>
+    <li class="frag">The assessor re-runs your pipeline from a clean checkout</li>
+    <li class="frag">An eight-minute defence of one modelling decision</li>
   </ul>
   <p class="small">Before tomorrow: create an empty public GitHub repository for your submission and read <code>labs/capstone/README.md</code>.</p>
-  <aside class="notes"><p>Ask each participant to choose tonight the modelling decision they will defend: the grain, the freight allocation, the type 2 supplier, the unknown member, or the partitioning.</p></aside>
+  <aside class="notes"><p>Press 1: where to start. Press 2: how it is checked. Press 3: how it is defended. Ask each participant to choose tonight the modelling decision they will defend: the grain, the freight allocation, the type 2 supplier, the unknown member, or the partitioning.</p></aside>
 </section>
