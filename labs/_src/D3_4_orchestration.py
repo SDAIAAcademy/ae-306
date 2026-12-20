@@ -236,7 +236,7 @@ run2 = dg.materialize(ASSETS[:4] + [supplier_contract], instance=instance, raise
                       selection=["supplier_prices", "november_batch", "current_prices", "fct_order_line"])
 check = run2.get_asset_check_evaluations()[0]
 ran = sorted({e.step_key for e in run2.all_events if e.event_type_value == "STEP_SUCCESS"})
-skipped = sorted({e.step_key for e in run2.all_events if e.event_type_value == "STEP_SKIPPED"})
+skipped = sorted({"supplier_prices", "november_batch", "current_prices", "fct_order_line"} - set(ran))
 print("check passed:", check.passed, "| failed rules:", check.metadata["failed"].value)
 print("steps that ran:", ran)
 print("steps not run:", skipped or "(none)", "| run success:", run2.success)

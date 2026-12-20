@@ -175,7 +175,7 @@
     {
       "id": "de-lo2-delete",
       "type": "tf",
-      "prompt": "In a change feed, a delete event carries the deleted row's values in its 'before' field, not its 'after' field.",
+      "prompt": "A change feed sends the whole row before and after each change. Its delete event carries the deleted row's values in its 'before' field, not its 'after' field.",
       "options": [
         "True",
         "False"
@@ -183,7 +183,7 @@
       "correct": [
         0
       ],
-      "explanation": "A delete has no after-image; the before-image is the only place the key of the deleted row appears.",
+      "explanation": "A delete has no after-image; the before-image holds the deleted row, with its key.",
       "misconceptions": [
         "",
         "The after field of a delete is empty; reading it loses the key of the deleted supplier."
@@ -229,7 +229,7 @@
     {
       "id": "de-lo3-grain",
       "type": "single",
-      "prompt": "Finance asks for margin by product category and by customer city. What is the coarsest grain of the fact that answers both?",
+      "prompt": "Finance asks for margin by product category and by customer city. Which of these is the coarsest grain of the fact that answers both?",
       "options": [
         "One row per order",
         "One row per order line",
@@ -239,7 +239,7 @@
       "correct": [
         1
       ],
-      "explanation": "Category belongs to the product on the line and city to the customer on the order, so only the line carries both.",
+      "explanation": "Category belongs to the product on the line and city to the customer on the order, so of these four only the line carries both.",
       "misconceptions": [
         "An order mixes products of several categories, so its margin cannot be split by category.",
         "",
@@ -312,7 +312,7 @@
     {
       "id": "de-lo4-block",
       "type": "single",
-      "prompt": "The November supplier batch has 37 rows, and one product arrives with a cost of -4.20. The contract check on the batch fails. What should the pipeline do?",
+      "prompt": "The November supplier batch has 37 rows, and one product arrives with a cost of -135.30. The contract check on the batch fails. What should the pipeline do?",
       "options": [
         "Drop the bad row without telling anyone and load the other 36 rows of the batch",
         "Load the whole batch and flag the bad row for finance to review next week",
@@ -428,7 +428,7 @@
     {
       "id": "de-lo4-owner",
       "type": "tf",
-      "prompt": "A data contract is only useful if the producer of the feed agrees to it and is told when it is broken.",
+      "prompt": "For a data contract to get a broken feed fixed at its source, the producer must agree to it and be told when it is broken.",
       "options": [
         "True",
         "False"
@@ -1098,7 +1098,7 @@
       "correct": [
         1
       ],
-      "explanation": "At 14:00 the nightly value misses about 14 hours of orders, so bursts under three hours are invisible: that explains 0.62 against 0.41. Streaming updates show the last hour, match how the model was trained and cost SAR 25,000, within the 40,000 budget.",
+      "explanation": "At 14:00 the nightly value misses about 14 hours of orders, so bursts under three hours are invisible: that explains the missed cases. The model also meets values unlike those it was trained on, which can explain 0.62 against 0.41. Streaming updates show the last hour, match how the model was trained and cost SAR 25,000, within the 40,000 budget.",
       "misconceptions": [
         "Training on nightly cut-offs removes the skew but still cannot see the last hour, which the risk lead requires.",
         "",

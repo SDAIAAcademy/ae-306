@@ -103,7 +103,7 @@
   </div>
   <p class="small mt frag">A fan-out: each shipment's freight is counted on every one of its lines, 3.9 times on average.</p>
   <p class="small frag">Fix: share the freight among the lines by a stated rule (here, by revenue), or keep a shipment table at its own grain.</p>
-  <aside class="notes"><p>Ask whether the total stays at 772,575. Press 1: the new total. Ask for the reason. Press 2: the fan-out. Press 3: the two fixes. This is planted problem 10, from Lab 3.1 step 3. The allocation rule is a business decision: the stretch of the lab allocates by pieces instead and shows that city totals do not move (an order has one city) while category totals do, by up to a fifth for beverages.</p></aside>
+  <aside class="notes"><p>Ask whether the total stays at 772,575. Press 1: the new total. Ask for the reason. Press 2: the fan-out. Press 3: the two fixes. This is planted problem 10, from Lab 3.1 step 3. The allocation rule is a business decision: the stretch of the lab allocates by pieces instead and shows that city totals do not move (an order has one city) while category totals do, by up to 29% (paper and packaging).</p></aside>
 </section>
 
 <section class="slide" data-label="After freight" id="five-answers-match" data-lo="LO3">
@@ -291,7 +291,7 @@ schema:
     <tr><td><code>invalidValues</code></td><td class="frag"><code>… WHERE currency NOT IN ('SAR', 'USD', 'AED')</code></td></tr>
     <tr><td><code>required</code></td><td class="frag">the column exists in the batch</td></tr>
   </table>
-  <p class="small mt frag">Seven quality rules and nine required columns: sixteen checks, all passing on the October feed.</p>
+  <p class="small mt frag">Seven quality rules and eight required columns: fifteen checks, all passing on the October feed.</p>
   <aside class="notes"><p>For each rule, ask for the query before you press. Presses 1 to 4: one rule each. Press 5: the whole contract. Participants write the compiler for four metrics in Lab 3.3 step 3 and compare with the course's (contract_gate.py). Contract tools do the same against many databases; writing it once shows there is no magic. Keep this slide short: the time goes to the safe rename, three slides on.</p></aside>
 </section>
 

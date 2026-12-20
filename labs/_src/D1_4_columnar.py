@@ -163,7 +163,7 @@ print(f"partitioned: {round(1000 * t_part)} ms; the September folder holds {Q.mb
 Q.check(a == b, "same answer from the single file and the partitions")
 
 # %% [markdown]
-# ## 4 · Too many small files, measured (5')
+# ## 4 · Too many small files, measured (6')
 #
 # Partitioning by a column with many values makes many small files. Each file has a footer to read and a request
 # to make (on object storage, a request costs time and money). Sales' query filters on `customer_id`: partition by it

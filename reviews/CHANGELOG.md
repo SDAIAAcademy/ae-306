@@ -1,5 +1,16 @@
 # Changes
 
+## 2027.4.1 (2026-12-20)
+
+Corrections after every lab solution was run again and each figure compared with the slides, the notes and the answer key. No key, data or check changed.
+
+- Fixed: figures on the slides. `too-many-small-files`: most files are under 4 kilobytes, not under one. `boundary-off-by-one`: with `<=` the gap is 0 on every row, and 4,646 of 4,682 rows change; the other 36 have an earlier order 1 to 7 minutes before. `contract-to-sql`: eight required columns and fifteen checks, not nine and sixteen.
+- Fixed: notes. `paging-and-backoff`: six requests, and why the lab prints 7. `freight-fan-out`: category freight moves by up to 29% (paper and packaging). `sort-inside-partitions`: Iceberg writers should follow the table's sort order but are not required to.
+- Fixed: the capstone brief listed two faults that the old report does not have. It counts cancelled orders and re-sent lines, and it has no freight.
+- Fixed: the answer key, Lab 1.2 (the margin matches within 0.18 SAR) and Lab 2.1 (six requests).
+- Fixed: Lab 3.4 step 3 now prints the two steps that did not run, where it printed "(none)". Lab 1.4 step 4 shows 6 minutes, as in its task list. A comment in `wholesale_data.py` says that one supplier change is out of order, not two.
+- Reworded: de-lo4-owner, de-lo3-grain and de-lo2-delete, so that only the key is right; the explanation of de-lo6-fresh-fraud-feature; the cost in de-lo4-block, now the one in the lab's batch.
+
 ## 2027.4.0 (2026-12-19)
 
 Pacing revision: the course now stands on its own, names each term only after the problem it solves, and reveals its points step by step.

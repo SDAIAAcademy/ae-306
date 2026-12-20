@@ -58,7 +58,7 @@
     <li class="frag">An API that caps how often you may call has a <dfn data-term="rate limit|rate limits">rate limit</dfn>; its answer is 429, too many requests.</li>
     <li class="frag">Wait, then repeat the same request: no page is lost.</li>
   </ul>
-  <aside class="notes"><p>Let the room find the line that moves to the next page (the last one) and the line that ends the loop. Press 1: what 429 means. Ask which page the program should ask for after the wait. Press 2: the same one. From Lab 2.1 step 2, release 1 of the API: 99 records in five pages; the run met one 429 and made seven requests. Real APIs vary: some page by offset, some by link headers, some return 503 under load. A production client adds a cap on retries and exponential backoff with jitter; say so, the lab keeps it short.</p></aside>
+  <aside class="notes"><p>Let the room find the line that moves to the next page (the last one) and the line that ends the loop. Press 1: what 429 means. Ask which page the program should ask for after the wait. Press 2: the same one. From Lab 2.1 step 2, release 1 of the API: 99 records in five pages; the run met one 429 and made six requests (the lab prints 7, because it also counts the request of step 1). Real APIs vary: some page by offset, some by link headers, some return 503 under load. A production client adds a cap on retries and exponential backoff with jitter; say so, the lab keeps it short.</p></aside>
 </section>
 
 <section class="slide" data-label="Safe to repeat" id="two-decisions-idempotent" data-lo="LO2">
