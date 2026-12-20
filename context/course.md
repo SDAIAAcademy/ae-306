@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.4.0"
+version: "2027.4.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -373,7 +373,7 @@ epoch(w.t - max(p.created_at)) / 86400           AS days_since_prev
 | Join condition | The "previous order" it finds | days_since_prev |
 | --- | --- | --- |
 | `p.created_at < w.t` | the last order before it | the real gap: 3.7 days on average |
-| `p.created_at <= w.t` | the order itself | 0, on 4,646 of 4,682 rows |
+| `p.created_at <= w.t` | the order itself | 0 on every row; 4,646 of 4,682 rows change |
 
 > **A model learns the boundary.** Trained on zeros, it meets real gaps when it scores, and every customer looks unusual.
 
@@ -524,7 +524,7 @@ At this size the time hardly changes; on object storage the bytes are the bill.
 
 *Finer partitions*
 
-- **3,841** files, most under a kilobyte
+- **3,841** files, most under 4 kilobytes
 - **15 ms → 2,725 ms** a full scan: one file against all of them
 
 180 times slower: every file has a footer to open and a request to make.
@@ -1408,7 +1408,7 @@ schema:
 | `invalidValues` | `… WHERE currency NOT IN ('SAR', 'USD', 'AED')` |
 | `required` | the column exists in the batch |
 
-Seven quality rules and nine required columns: sixteen checks, all passing on the October feed.
+Seven quality rules and eight required columns: fifteen checks, all passing on the October feed.
 
 #### [day3#gate-holds] In November cost arrives renamed to unit_cost
 

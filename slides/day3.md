@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.4.0"
+version: "2027.4.1"
 deck: "day3"
 day: 3
 language: "en"
@@ -326,7 +326,7 @@ schema:
 | `invalidValues` | `… WHERE currency NOT IN ('SAR', 'USD', 'AED')` |
 | `required` | the column exists in the batch |
 
-Seven quality rules and nine required columns: sixteen checks, all passing on the October feed.
+Seven quality rules and eight required columns: fifteen checks, all passing on the October feed.
 
 #### [day3#gate-holds] In November cost arrives renamed to unit_cost
 

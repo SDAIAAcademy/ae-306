@@ -1,17 +1,17 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-19T20:57:20Z",
-    "version": "2027.4.0",
-    "commit": "e381539"
+    "at": "2026-12-20T06:50:28Z",
+    "version": "2027.4.1",
+    "commit": "7f311f1"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 181,
-    "words": 11938,
+    "words": 11941,
     "notes": 163,
     "notes_ratio": 0.9,
     "activities": 19,
@@ -53,7 +53,7 @@
       "label": "Day 1",
       "title": "Store and query",
       "slides": 48,
-      "words": 3049,
+      "words": 3052,
       "notes": 44,
       "notes_ratio": 0.92,
       "activities": 4,
@@ -175,7 +175,7 @@
           "label": "Session 3",
           "title": "Point-in-time joins",
           "slides": 12,
-          "words": 841,
+          "words": 844,
           "notes": 11,
           "notes_ratio": 0.92,
           "activities": 1,

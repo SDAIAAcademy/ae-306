@@ -1987,6 +1987,18 @@ textarea.ax-input { resize: vertical; }
 .ax-act .ax-opt-why { display: none; order: 1; flex: 1 1 16em; margin-inline-start: .4em; font-size: .72em; line-height: 1.3; color: var(--muted); }
 .quiz.ax-act.ax-scored.revealed .opt:not(.ax-right) .ax-opt-why { display: block; }
 
+/* On a slide the answered checkpoint also holds the reasons, the verdict and the explanation.
+   The room for them comes from the space between and inside the boxes, never from the type size:
+   a slide that fits before the answer then still fits after it, clear of the logo and the
+   footer. :where() keeps these rules lighter than the phone's reading view, which has its own. */
+:where(.deck .slide:is(.ax-act.revealed:not(.ax-act-poll, .ax-act-scale), :has(.ax-act.revealed:not(.ax-act-poll, .ax-act-scale)))) .kicker { margin-bottom: 6px; }
+:where(.deck .slide:is(.ax-act.revealed:not(.ax-act-poll, .ax-act-scale), :has(.ax-act.revealed:not(.ax-act-poll, .ax-act-scale)))) h2 { margin-bottom: 12px; }
+:where(.deck) .quiz.ax-act.revealed:where(:not(.ax-act-poll, .ax-act-scale)) .lead { margin-bottom: 0; }
+:where(.deck) .quiz.ax-act.revealed:where(:not(.ax-act-poll, .ax-act-scale)) .opts { gap: 7px; margin-top: 14px; }
+:where(.deck) .quiz.ax-act.revealed:where(:not(.ax-act-poll, .ax-act-scale)) .opt { padding-block: 6px; line-height: 1.3; }
+:where(.deck) .quiz.ax-act.revealed:where(:not(.ax-act-poll, .ax-act-scale)) .ax-act-foot { margin-top: .35em; }
+:where(.deck) .quiz.ax-act.revealed:where(:not(.ax-act-poll, .ax-act-scale)) .why { margin-top: 8px; padding-block: 10px; }
+
 /* order: the place given, then the right place */
 .ax-act .ax-pos {
   display: inline-flex;

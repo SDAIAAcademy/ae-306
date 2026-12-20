@@ -11,7 +11,7 @@
   if (window.Academy && window.Academy.version) return; // the bundle was loaded twice
 
   var html = document.documentElement;
-  var A = (window.Academy = { version: '1.1.1' });
+  var A = (window.Academy = { version: '1.1.2' });
 
   /* ---------- page facts ---------- */
 
@@ -3752,11 +3752,14 @@ function hash8(text) {
 
     /* ---------- two windows of the same deck ---------- */
 
+    /* with ?check the layout check answers and resets every checkpoint: another window of the
+       deck, perhaps the one the room sees, must not follow */
+    var syncing = !!deck && !A.query.has('check');
     function share(act) {
-      if (!deck || !act.slide) return;
+      if (!syncing || !act.slide) return;
       A.sync.post('activities', { id: act.id, state: stateOf(act) });
     }
-    if (deck) {
+    if (syncing) {
       A.sync.on('activities', function (p) {
         var act = p && byId[p.id];
         if (!act || !p.state || !Array.isArray(p.state.selected)) return;
@@ -5894,8 +5897,8 @@ function hash8(text) {
       return el.tagName.toLowerCase() + (classes.length ? '.' + classes.join('.') : '');
     }
 
-    function measure(slide, issues) {
-      function add(what, px) { issues.push({ n: slide.n, id: slide.id, what: what, px: Math.round(px) }); }
+    function measure(slide, issues, state) {
+      function add(what, px) { issues.push({ n: slide.n, id: slide.id, what: what + (state || ''), px: Math.round(px) }); }
       var body = slide.el.querySelector(':scope > .body');
       if (body && body.scrollHeight > body.clientHeight + TOLERANCE) add('body overflows', body.scrollHeight - body.clientHeight);
       Array.prototype.forEach.call(slide.el.querySelectorAll(selectors.join(', ')), function (el) {
@@ -5910,6 +5913,25 @@ function hash8(text) {
       });
     }
 
+    /* A checkpoint grows when it is answered (the verdict, the reasons, the explanation), so it is
+       measured again with each single answer chosen, or revealed, and put back. The first answer
+       that overflows is the one reported. */
+    function measureAnswered(slide, issues) {
+      var acts = A.plugins.activities;
+      if (!acts || !A.query.has('check')) return; // check() called by hand must not reset the room's answers
+      acts.onSlide(slide.index).forEach(function (act) {
+        var one = act.type === 'single' || act.type === 'tf';
+        var found = [];
+        (one ? act.options : [null]).forEach(function (option) {
+          if (found.length) return;
+          if (option) acts.choose(act.id, option.key); else acts.reveal(act.id);
+          measure(slide, found, option ? ' once ' + option.key + ' is answered' : ' once the answer is shown');
+          acts.reset(act.id);
+        });
+        Array.prototype.push.apply(issues, found);
+      });
+    }
+
     function check() {
       var start = deck.index, issues = [];
       var chain = pageLoaded().then(fontsReady);
@@ -5918,7 +5940,11 @@ function hash8(text) {
           deck.go(slide.index, { step: 'all', source: 'api' });
           void slide.el.offsetHeight; // lay the slide out so it requests its fonts
           return fontsReady();
-        }).then(function () { measure(slide, issues); });
+        }).then(function () {
+          var before = issues.length;
+          measure(slide, issues);
+          if (issues.length === before) measureAnswered(slide, issues);
+        });
       });
       return chain.then(function () {
         deck.go(start, { step: 'all', source: 'api' }); // stay on the first slide, fully built, for screenshots

@@ -41,7 +41,7 @@ PLANTED = """
 6. The supplier API re-sends corrected prices with a later updated_at, and adds "incoterm" in October. Labs 2.1, 2.2.
 7. API costs come per carton or per piece, in SAR, USD or AED, some with Arabic-Indic digits or a decimal comma,
    and supplier names in several Arabic spellings. Labs 3.3, 3.4 (num() reads the digits).
-8. The supplier change feed repeats three events and delivers two out of order. Lab 2.3.
+8. The supplier change feed repeats three events and delivers one out of order. Lab 2.3.
 9. Supplier S-07 moves from the UAE to Saudi Arabia on 2026-09-01; S-12 is deleted on 2026-10-10. Labs 2.3, 3.1.
 10. Freight is per shipment (one per order): joining it to lines repeats it. Lab 3.1.
 11. The November supplier batch renames "cost" to "unit_cost" and carries a negative cost. Labs 3.3, 3.4.

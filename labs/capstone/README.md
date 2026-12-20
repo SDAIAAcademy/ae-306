@@ -8,10 +8,10 @@ assessor selects.
 
 ## The brief
 
-Finance cannot agree with sales on the gross margin. The old report counts cancelled orders and re-sent lines, joins
-freight at the wrong grain and prices every line at today's supplier cost. The wholesaler wants one mart that answers
-the finance team's five questions (`data/reference/finance_answers.json`) and that a broken supplier feed cannot
-corrupt. Sales wants the same pipeline to feed its reorder model without leaking the future into training.
+Finance cannot agree with sales on the gross margin. The old report counts cancelled orders and re-sent lines, and
+it leaves freight out. The wholesaler wants one mart that answers the finance team's five questions
+(`data/reference/finance_answers.json`) and that a broken supplier feed cannot corrupt. Sales wants the
+same pipeline to feed its reorder model without leaking the future into training.
 
 Your mart must:
 
