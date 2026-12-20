@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.4.1"
+version: "2027.5.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-306/index.html"
@@ -19,7 +19,7 @@ Participants build one batch pipeline end to end for a private importer and whol
 
 **Who it is for:** Practitioners: engineers and analysts who already write SQL and work with Python dataframes, and who now need a batch pipeline that is incremental, tested, held by a contract and able to feed both reports and models.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 ## The case study
 
@@ -214,4 +214,4 @@ The margin mart from raw sources to an Apache Iceberg table, built on the course
 
 SDAIA Academy · AI Engineering Track · Modern Data Engineering
 
-Course version 2027.4.1 · engine 1.1.2 · built 2026-12-20 · commit 7f311f1
+Course version 2027.5.0 · engine 1.1.2 · built 2026-12-20 · commit d6edf69

@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.4.1"
+version: "2027.5.0"
 deck: "day2"
 day: 2
 language: "en"

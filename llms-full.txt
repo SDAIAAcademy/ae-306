@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.4.1"
+version: "2027.5.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -247,7 +247,7 @@ Revenue is 4.1 percent too high, and the percentage hides it: revenue and cost a
 *How this lab runs*
 
 - The evidence is your own queries and your note on two defects.
-- The supervised entry and exit checks are AI-off too: 20% of your result. Later labs allow hints.
+- Later labs allow hints. An assistant still does not write your models or tests.
 
 - **Why.** You can only check a generated query if you can write one yourself.
 
@@ -2137,7 +2137,7 @@ uv run python capstone/pipeline.py --backfill 2026-10
 | Table format and features | 10% |
 | Reproducibility | 10% |
 
-> **The repository is 60% of your result** and needs at least 60% on this rubric. The defence is 20%, the supervised checks 20%. The pass mark is 70% overall.
+> **The repository is 75% of your result** and needs at least 60% on this rubric. The defence is 25%. The pass mark is 70% overall.
 
 #### [day5#defence-format] Eight minutes for each defence
 

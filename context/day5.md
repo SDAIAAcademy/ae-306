@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.4.1"
+version: "2027.5.0"
 deck: "day5"
 day: 5
 language: "en"
@@ -78,7 +78,7 @@ uv run python capstone/pipeline.py --backfill 2026-10
 | Table format and features | 10% |
 | Reproducibility | 10% |
 
-> **The repository is 60% of your result** and needs at least 60% on this rubric. The defence is 20%, the supervised checks 20%. The pass mark is 70% overall.
+> **The repository is 75% of your result** and needs at least 60% on this rubric. The defence is 25%. The pass mark is 70% overall.
 
 #### [day5#defence-format] Eight minutes for each defence
 

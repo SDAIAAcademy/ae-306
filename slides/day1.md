@@ -1,7 +1,7 @@
 ---
 course: "Modern Data Engineering"
 code: "AE-306"
-version: "2027.4.1"
+version: "2027.5.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -231,7 +231,7 @@ Revenue is 4.1 percent too high, and the percentage hides it: revenue and cost a
 *How this lab runs*
 
 - The evidence is your own queries and your note on two defects.
-- The supervised entry and exit checks are AI-off too: 20% of your result. Later labs allow hints.
+- Later labs allow hints. An assistant still does not write your models or tests.
 
 - **Why.** You can only check a generated query if you can write one yourself.
 

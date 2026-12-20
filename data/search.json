@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T06:50:28Z",
-    "version": "2027.4.1",
-    "commit": "7f311f1"
+    "at": "2026-12-20T13:25:57Z",
+    "version": "2027.5.0",
+    "commit": "d6edf69"
   },
   "lang": "en",
   "dir": "ltr",
@@ -195,7 +195,7 @@
       "n": 21,
       "session": 2,
       "title": "Lab 1.2 is done without an AI assistant",
-      "text": "How this lab runs Lab 1.2 is done without an AI assistant The evidence is your own queries and your note on two defects. The supervised entry and exit checks are AI-off too: 20% of your result. Later labs allow hints. Why You can only check a generated query if you can write one yourself.",
+      "text": "How this lab runs Lab 1.2 is done without an AI assistant The evidence is your own queries and your note on two defects. Later labs allow hints. An assistant still does not write your models or tests. Why You can only check a generated query if you can write one yourself.",
       "href": "../slides/day1.html#ai-off-lab"
     },
     {
@@ -1572,7 +1572,7 @@
       "n": 5,
       "session": 0,
       "title": "The rubric",
-      "text": "How the repository is scored The rubric Correctness of the mart 25% Ingestion and history 20% Tests and contract 20% Orchestration and recovery 15% Table format and features 10% Reproducibility 10% The repository is 60% of your result and needs at least 60% on this rubric. The defence is 20%, the supervised checks 20%. The pass mark is 70% overall.",
+      "text": "How the repository is scored The rubric Correctness of the mart 25% Ingestion and history 20% Tests and contract 20% Orchestration and recovery 15% Table format and features 10% Reproducibility 10% The repository is 75% of your result and needs at least 60% on this rubric. The defence is 25%. The pass mark is 70% overall.",
       "href": "../slides/day5.html#rubric"
     },
     {
