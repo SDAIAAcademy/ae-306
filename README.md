@@ -9,7 +9,7 @@ Build one tested batch pipeline from raw extracts to an open table, and the poin
 
 Participants build one batch pipeline end to end for a private importer and wholesaler of food and household goods (the case organisation, fictional), whose margin report nobody trusts. They query raw extracts with analytical SQL, lay files out for the queries that run, ingest an API and a database change feed incrementally, guard the feeds against loud and silent upstream changes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. The same data feeds a model: participants build its training set with point-in-time joins and a feature pipeline that gives training and serving the same values. Day four adds distributed processing and streaming.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 **Course page:** https://sdaiaacademy.github.io/ae-306/
 <!-- /academy:title -->
@@ -89,13 +89,12 @@ The margin mart from raw sources to an Apache Iceberg table, built on the capsto
 
 | Part | Share |
 |---|---|
-| Supervised entry and exit checks of SQL and modelling, without AI assistance | 20% |
-| Capstone repository, on the six-criterion rubric above | 60% |
-| Live defence of one modelling decision | 20% |
+| Capstone repository, on the six-criterion rubric above | 75% |
+| Live defence of one modelling decision | 25% |
 
-Passing needs 70% overall and at least 60% on the capstone rubric. The assessor re-runs the pipeline from a clean checkout, compares its row counts with the README, and inspects the commit history and the run logs; in the defence the participant explains one transformation the assessor selects. The certificate is a completion certificate with assessed work. The supervised checks are not in this repository.
+Passing needs 70% overall and at least 60% on the capstone rubric. The assessor re-runs the pipeline from a clean checkout, compares its row counts with the README, and inspects the commit history and the run logs; in the defence the participant explains one transformation the assessor selects. The certificate is a completion certificate with assessed work.
 
-**AI policy.** AI-off in the supervised checks and in Lab 1.2. AI-tutor in the other labs: an assistant may hint, but it does not write models or tests. AI-full in the capstone, where any transformation an agent wrote must pass the participant's own tests and be explained in the defence.
+**AI policy.** AI-off in Lab 1.2. AI-tutor in the other labs: an assistant may hint, but it does not write models or tests. AI-full in the capstone, where any transformation an agent wrote must pass the participant's own tests and be explained in the defence.
 
 **Responsible use.** The data is synthetic and the customers are coded labels. Participants build training sets that read nothing from after the moment of prediction, so a model is not judged on an answer it could not have had, and they prove with a parity test that the model is served the same values it learned from. A batch that breaks its contract, loudly or silently, is held instead of reaching the finance team. Classification and personal data duties are taught in FN-106 and AE-207.
 
@@ -108,6 +107,12 @@ Passing needs 70% overall and at least 60% on the capstone rubric. The assessor 
 - Filters and joins tables with a Python dataframe library
 - Commits with Git from a shell
 - A laptop with [uv](https://docs.astral.sh/uv/), or Google Colab. Run `labs/00_setup_check.ipynb` before Day 1.
+
+## Before Day 1
+
+Revise four topics the course assumes: SQL joins, grouping and simple window functions (FN-104), filtering and joining
+tables with a Python dataframe library, Git from a shell (FN-102), and how a model is evaluated (AE-201). Run
+[`labs/00_setup_check.ipynb`](labs/00_setup_check.ipynb) once. Then try some questions on the [practice page](https://sdaiaacademy.github.io/ae-306/practice.html) as a self-check: no marks.
 
 <!-- academy:tools -->
 ## Tools

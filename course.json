@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-306",
   "code": "AE-306",
-  "version": "2027.4.1",
+  "version": "2027.5.0",
   "lang": "en",
   "title": {
     "en": "Modern Data Engineering",
@@ -74,7 +74,7 @@
     "summary": "A fictional private importer and wholesaler of food and household goods (the case organisation) in three cities, City C1 to City C3, selling to 240 shops, restaurants and hotels and buying from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report. Participants rebuild it as one pipeline: order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream, all synthetic, generated with a fixed seed and planted with the problems the labs find."
   },
   "format": "intensive",
-  "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
+  "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task",
   "hours": {
     "instruction": 6,
     "lab": 7,
