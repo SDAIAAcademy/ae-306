@@ -1,5 +1,11 @@
 # Changes
 
+## 2027.5.1 (2026-12-24)
+
+No outcome, slide id, lab, data or question changed.
+
+- Capstone notes: the deadline of the follow-up task is the one on the slide. The notes no longer ask you to confirm it.
+
 ## 2027.5.0 (2026-12-20)
 
 The public text promises only what the course has. No lab, data, checkpoint or answer key changed.
