@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:25:57Z",
-    "version": "2027.5.0",
-    "commit": "d6edf69"
+    "at": "2026-12-24T07:29:04Z",
+    "version": "2027.5.1",
+    "commit": "d144e41"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-306",
     "code": "AE-306",
-    "version": "2027.5.0",
+    "version": "2027.5.1",
     "title": "Modern Data Engineering",
     "tagline": "Build one tested batch pipeline from raw extracts to an open table, and the point-in-time features a model trains and serves on",
     "description": "Participants build one batch pipeline end to end for a private importer and wholesaler of food and household goods (the case organisation, fictional), whose margin report nobody trusts. They query raw extracts with analytical SQL, lay files out for the queries that run, ingest an API and a database change feed incrementally, guard the feeds against loud and silent upstream changes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. The same data feeds a model: participants build its training set with point-in-time joins and a feature pipeline that gives training and serving the same values. Day four adds distributed processing and streaming.",

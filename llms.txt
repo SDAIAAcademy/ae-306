@@ -1,6 +1,6 @@
 # Modern Data Engineering
 
-> Build one tested batch pipeline from raw extracts to an open table, and the point-in-time features a model trains and serves on. SDAIA Academy course AE-306, version 2027.5.0, in English.
+> Build one tested batch pipeline from raw extracts to an open table, and the point-in-time features a model trains and serves on. SDAIA Academy course AE-306, version 2027.5.1, in English.
 
 Each slide is a heading such as "#### [day1#slide-id] Title": cite slides by that id, and each citation is a link (slides/day1.html#slide-id). These files are what a trainee sees: no speaker notes and no answer keys.
 
